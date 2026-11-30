@@ -144,6 +144,7 @@
     const last=window.PocketRecent.read();
     document.title='Pocket Playroom · Big fun. Pocket edition.';
     main.innerHTML=`<section class="home-hero"><div><div class="eyebrow">Independent games. A little everyday delight.</div><h1>Big fun.<br><em>Pocket edition.</em></h1><p class="hero-copy">A clever turn. A good word. One more sandwich.<br>Find your kind of fun and settle in.</p></div><div class="hero-toy" aria-hidden="true"><span>P</span><span>✳</span><span>0</span><span>1</span></div></section>${last?`<section class="resume" aria-label="Recently played"><p>Last time you were here<strong>${last.name}</strong></p><a class="pill-link" href="${last.route}">Play again →</a></section>`:''}<div class="collection-top"><h2>Pick your little obsession.</h2><span id="game-count">${games.filter(g=>!g.nightOnly).length} games · No account needed</span></div><div class="pocket-filters" role="group" aria-label="Filter pocket games">${pocketCategories.map(label=>`<button type="button" data-pocket-category="${label}" aria-pressed="${label===pocketCategory}">${label}</button>`).join('')}</div><label class="pocket-remember"><input type="checkbox" id="remember-pocket-category" ${rememberCategory?'checked':''}> Remember my category on this browser</label><section class="game-grid" aria-label="Choose a game">${games.filter(g=>!g.nightOnly).map(card).join('')}</section><section class="home-note"><span class="asterisk" aria-hidden="true">✳</span><div><h2>There’s always room.</h2><p>For a fresh thought, a small victory, or something that makes you smile.</p></div></section>`;
+    window.siriusStylePlayer && window.siriusStylePlayer("pocketplayroom", ".home-hero");
   }
   main.addEventListener('click',event=>{const button=event.target.closest('[data-pocket-category]');if(!button)return;pocketCategory=button.dataset.pocketCategory;if(rememberCategory)savePocketCategory();filterPocketGames();});
   main.addEventListener('change',event=>{
@@ -242,7 +243,7 @@ frame=document.getElementById('game-frame');frame.onload=()=>applyNight();return
  if(window.PocketHouseAds?.version==='freepages2'){window.PocketHouseAds.refresh();return;}
  if(!document.getElementById('house-creative-script')){const script=document.createElement('script');script.id='house-creative-script';script.src=new URL('house-promos.js?v=freepages2',location.href).href;document.head.append(script);}
  }
-async function route(){ensureHouseAds();const version=++routeVersion;if(window.PocketChallengeHost?.render())return;
+async function route(){document.getElementById("ss-player")?.remove();ensureHouseAds();const version=++routeVersion;if(window.PocketChallengeHost?.render())return;
     if(location.hash==='#games/tilt-and-tumble'){
       window.PocketRecent.remember('tilt-and-tumble',location.hash);
       location.assign(new URL('games/tilt-and-tumble/index.html?v=controls-20261119',location.href));
