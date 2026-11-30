@@ -178,7 +178,7 @@ body.local #phones{display:flex;gap:14px;padding:14px;overflow-x:auto;align-item
 .smallbtn.wide{width:auto;height:auto;padding:.5em 1em;font-size:.9em}
 .mutebtn{position:fixed;right:10px;top:10px;z-index:50;background:rgba(29,38,70,.92);border-radius:2em;padding:.45em .9em;font-weight:800;font-size:14px;color:#fff;min-height:44px}
 .tv-sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.tv{background:linear-gradient(180deg,rgba(7,5,31,.42),rgba(7,5,31,.72))}
+.tv{background:linear-gradient(180deg,rgba(7,5,31,.06),rgba(7,5,31,.18))}
 .phone-music{flex:0 0 auto;align-self:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:24px;background:rgba(15,22,48,.92);color:var(--ink);font-weight:700}
 .phone-music:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* ---- toy-brick polish ---- */
@@ -213,6 +213,32 @@ body.local #phones{display:flex;gap:14px;padding:14px;overflow-x:auto;align-item
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-.12em)}}
 .confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
 @media (prefers-reduced-motion:reduce){.tile.pop .cv,.tile.pop .lb,.tile.pop .sm,.drift.on i,.driftline .vd,.wcard .trophy,.phone .mebig{animation:none!important}}
+
+.tv .rvhead .logo,.tv .rvhead .sub{background:rgba(8,12,35,.78);border:1px solid rgba(147,160,200,.18);border-radius:10px;padding:.3em .6em}
+/* Approved workspace: the preview receives remaining height; selectors stay on one row. */
+.phone:has(.edprev){--workspace-gap:clamp(4px,.7cqh,7px);gap:var(--workspace-gap);padding:1cqh 3cqw;overflow-y:auto}
+.phone:has(.edprev) .hdr{flex:0 0 44px;min-height:44px}
+.phone:has(.edprev) .edprev{flex:1 0 160px;min-height:160px;border-radius:18px}
+.phone:has(.edprev) .edgrid{width:min(67cqw,29cqh);min-width:144px;flex:0 0 auto;border-radius:14px}
+.phone:has(.edprev) .layers{display:flex;flex:0 0 32px;gap:3px;min-height:32px}
+.phone:has(.edprev) .layers .lbl{flex:0 0 27px;width:27px;font-size:9px}
+.phone:has(.edprev) .layers button{min-width:0;min-height:32px;height:32px;padding:0;flex:1 1 0;font-size:14px}
+.phone:has(.edprev) .pal{display:flex;flex:0 0 34px;gap:4px}
+.phone:has(.edprev) .pal button{min-width:0;min-height:34px;height:34px;flex:1 1 0;border-width:2px;border-radius:9px}
+.phone:has(.edprev) .pal button.on{transform:none;box-shadow:0 0 0 2px #fff}
+.phone:has(.edprev) .acts{flex:0 0 44px;gap:6px}
+.phone:has(.edprev) .acts button{height:44px;min-height:44px;flex-basis:44px}
+.phone:has(.edprev) .acts .done{flex:1}
+.phone:has(.edprev) .phone-music{height:32px;min-height:32px;padding:4px 14px;font-size:13px}
+@container (min-aspect-ratio:1/1){
+ .phone:has(.edprev){display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,30cqw);grid-template-rows:44px 4px minmax(160px,1fr) 32px 34px 44px 32px}
+ .phone:has(.edprev) .hdr,.phone:has(.edprev) .tbar{grid-column:1/-1}
+ .phone:has(.edprev) .edprev{grid-column:1;grid-row:3/8;height:100%}
+ .phone:has(.edprev) .edgrid{grid-column:2;grid-row:3;width:min(100%,29cqh);min-width:144px;justify-self:center}
+ .phone:has(.edprev) .layers,.phone:has(.edprev) .pal,.phone:has(.edprev) .acts,.phone:has(.edprev) .phone-music{grid-column:2}
+ .phone:has(.edprev) .phone-music{justify-self:center}
+}
+
 </style>
 <meta name="description" content="Build it. Pass it. Forget it. Rebuild it. A family party game for 3–8 players, with a TV or laptop and phones.">
 <link rel="canonical" href="https://pocketplayroom.com/games/block-telephone/">
@@ -233,15 +259,9 @@ button,input,a.block-return{min-width:44px;min-height:44px}
 .phone .layers button,.phone .pal button{min-width:0;min-height:44px}
 .phone .layers,.phone .pal,.phone .acts{flex-shrink:0}
 .phone .edprev .rot button,.phone .smallbtn{width:44px;height:44px}
-@container(max-width:440px){
- .phone .layers{display:grid;grid-template-columns:32px repeat(4,minmax(44px,1fr));gap:3px}
- .phone .layers .lbl{grid-row:span 2;align-self:center}
- .phone .pal{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:3px}
- .phone .edprev{flex-basis:17cqh}
- .phone .edgrid{width:min(94cqw,22cqh)}
-}
+
 .landing .join{flex-wrap:wrap;justify-content:center}
-@media(max-height:500px){.phroot{position:absolute;min-height:650px}.phone{font-size:14px}}
+@media(max-height:500px){.phone{font-size:14px}}
 </style>
 </head>
 <body>
@@ -3198,71 +3218,41 @@ function confetti(root) {
 /* ---------------------------------------------------------------------
    Voxel renderer (orthographic, painter's algorithm, no dependencies)
    --------------------------------------------------------------------- */
-/* ---- night-sky board backdrop: drawn once per size, cached, then blitted ---- */
-const _bgc = new Map();
-function spaceBg(W, H) {
-  const key = W + 'x' + H; let c = _bgc.get(key); if (c) return c;
-  if (_bgc.size > 6) _bgc.clear();
-  c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d'), m = Math.min(W, H);
-  let seed = 90731; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  const lg = g.createLinearGradient(0, 0, 0, H); lg.addColorStop(0, '#0a0730'); lg.addColorStop(.55, '#150d45'); lg.addColorStop(1, '#07051f');
-  g.fillStyle = lg; g.fillRect(0, 0, W, H);
-  const blob = (x, y, r, rgb, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${rgb},${a})`); q.addColorStop(.5, `rgba(${rgb},${a * .4})`); q.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
-  g.globalCompositeOperation = 'lighter';
-  blob(W * .18, H * .22, m * .75, '110,50,190', .42); blob(W * .3, H * .3, m * .4, '160,80,230', .28);
-  blob(W * .85, H * .78, m * .8, '20,130,170', .38); blob(W * .75, H * .7, m * .4, '40,190,210', .22);
-  blob(W * .55, H * .05, m * .6, '210,70,150', .2);
-  const ribbon = (y0, col, al) => { g.lineCap = 'round'; for (let i = 0; i < 7; i++) { g.strokeStyle = `rgba(${col},${al / (i + 1.2)})`; g.lineWidth = m * (.015 + i * .012); g.beginPath(); g.moveTo(-10, H * y0); g.bezierCurveTo(W * .25, H * (y0 - .12), W * .55, H * (y0 + .1), W + 10, H * (y0 - .04)); g.stroke(); } };
-  ribbon(.2, '90,230,180', .16); ribbon(.27, '120,160,255', .12);
-  g.globalCompositeOperation = 'source-over';
-  const n = Math.round(W * H / 2200), bright = [];
-  for (let i = 0; i < n; i++) {
-    const x = rnd() * W, y = rnd() * H, b = rnd(), r = (b > .97 ? 1.5 : b > .85 ? 1 : .6) * (m / 380) + .3, t = rnd();
-    const rgb = t < .15 ? '255,236,180' : t < .4 ? '190,220,255' : '255,255,255', a = .45 + rnd() * .55;
-    if (r > 1.1) { bright.push([x, y]); const q = g.createRadialGradient(x, y, 0, x, y, r * 5); q.addColorStop(0, `rgba(${rgb},.5)`); q.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = q; g.fillRect(x - r * 5, y - r * 5, r * 10, r * 10); }
-    g.fillStyle = `rgba(${rgb},${a})`; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+/* Static artwork: load one appropriate image per device, cache each canvas size.
+   The 4K export is upscaled from the approved generated concept. */
+const _bgc = new Map(), _skyImages = new Map();
+let _skyRevision = 0;
+function skyImage(width, tv = false) {
+  const size = tv && width > 1920 ? 3840 : width > 960 ? 1920 : 960;
+  let image = _skyImages.get(size);
+  if (!image) {
+    image = new Image(); image.decoding = 'async';
+    image.onload = () => { _bgc.clear(); _skyRevision++; window.dispatchEvent(new Event('bt-sky-ready')); };
+    image.src = 'assets/cosmic-playroom-' + size + '.webp';
+    _skyImages.set(size, image);
   }
-  bright.sort((a, b) => a[0] - b[0]);
-  if (bright.length > 5) { g.strokeStyle = 'rgba(255,236,180,.28)'; g.lineWidth = Math.max(1, m / 500); g.beginPath(); bright.slice(0, 6).forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
-  // comet
-  { const hx = W * .64, hy = H * .1, tx = W * .36, ty = H * .24, q = g.createLinearGradient(hx, hy, tx, ty);
-    q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(.35, 'rgba(180,225,255,.4)'); q.addColorStop(1, 'rgba(180,225,255,0)');
-    g.strokeStyle = q; g.lineCap = 'round'; g.lineWidth = m * .007; g.beginPath(); g.moveTo(hx, hy); g.lineTo(tx, ty); g.stroke();
-    const hg = g.createRadialGradient(hx, hy, 0, hx, hy, m * .03); hg.addColorStop(0, 'rgba(255,255,255,1)'); hg.addColorStop(1, 'rgba(160,220,255,0)'); g.fillStyle = hg; g.fillRect(hx - m * .03, hy - m * .03, m * .06, m * .06); }
-  // ringed planet
-  { const cx = W * .82, cy = H * .2, R = m * .11;
-    const ring = (arc0, arc1) => { g.save(); g.translate(cx, cy); g.rotate(-.35); [['rgba(230,205,255,.75)', .1], ['rgba(170,130,235,.7)', .06], ['rgba(110,80,190,.6)', .03]].forEach(([col, w], i) => { g.strokeStyle = col; g.lineWidth = R * w; g.beginPath(); g.ellipse(0, 0, R * (1.75 + i * .14), R * (.34 + i * .03), 0, arc0, arc1); g.stroke(); }); g.restore(); };
-    ring(Math.PI, Math.PI * 2);
-    const sg = g.createRadialGradient(cx - R * .38, cy - R * .4, R * .1, cx, cy, R * 1.05); sg.addColorStop(0, '#dcc2ff'); sg.addColorStop(.45, '#8b5fd6'); sg.addColorStop(1, '#25125c');
-    g.fillStyle = sg; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.fill();
-    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.clip();
-    [[-.45, .12, .13], [-.12, .2, .08], [.25, .26, .12], [.58, .18, .07]].forEach(([dy, al, w]) => { g.strokeStyle = `rgba(60,30,130,${al + .08})`; g.lineWidth = R * w; g.beginPath(); g.moveTo(cx - R, cy + dy * R); g.quadraticCurveTo(cx, cy + dy * R + R * .12, cx + R, cy + dy * R); g.stroke(); });
-    g.restore();
-    ring(0, Math.PI); }
-  // moon
-  { const cx = W * .13, cy = H * .72, R = m * .07;
-    const sg = g.createRadialGradient(cx - R * .35, cy - R * .35, R * .1, cx, cy, R * 1.05); sg.addColorStop(0, '#fbf9ff'); sg.addColorStop(.55, '#bdb6d8'); sg.addColorStop(1, '#4a4370');
-    g.fillStyle = sg; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.fill();
-    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.clip();
-    for (let i = 0; i < 7; i++) { const a = rnd() * 6.28, d = rnd() * R * .7, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, r = R * (.07 + rnd() * .12); const q = g.createRadialGradient(x - r * .2, y - r * .2, 0, x, y, r); q.addColorStop(0, 'rgba(70,60,110,.45)'); q.addColorStop(.8, 'rgba(70,60,110,.25)'); q.addColorStop(1, 'rgba(255,255,255,.18)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); }
-    g.restore(); }
-  // drifting bricks
-  const brick = (x, y, sz, rot, top, left, right) => { g.save(); g.translate(x, y); g.rotate(rot);
-    const f = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0] * sz, p[1] * sz) : g.moveTo(p[0] * sz, p[1] * sz)); g.closePath(); g.fill(); };
-    f([[0, -1], [1, -.5], [0, 0], [-1, -.5]], top); f([[-1, -.5], [0, 0], [0, 1], [-1, .5]], left); f([[0, 0], [1, -.5], [1, .5], [0, 1]], right); g.restore(); };
-  brick(W * .09, H * .46, m * .035, -.2, '#ff8a7a', '#d9534f', '#b53b38');
-  brick(W * .9, H * .5, m * .03, .25, '#ffd34d', '#d9a82a', '#b58a1c');
-  brick(W * .3, H * .92, m * .028, .1, '#7be08a', '#3fae52', '#2d8a3e');
-  // vignette
-  const vg = g.createRadialGradient(W / 2, H / 2, m * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,12,0)'); vg.addColorStop(1, 'rgba(0,0,12,.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  return image;
+}
+function spaceBg(W, H, tv = false) {
+  const image = skyImage(W, tv), key = W + 'x' + H + ':' + (tv ? 'tv' : 'viewer');
+  let c = _bgc.get(key); if (c) return c;
+  if (_bgc.size >= 4) _bgc.delete(_bgc.keys().next().value);
+  c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0b0d29'; g.fillRect(0, 0, W, H);
+  if (image.complete && image.naturalWidth) {
+    // The viewer has a different aspect ratio: preserve the artwork and crop centrally.
+    const scale = Math.max(W / image.naturalWidth, H / image.naturalHeight);
+    const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+    g.drawImage(image, (W - w) / 2, (H - h) / 2, w, h);
+  }
   _bgc.set(key, c); return c;
 }
 
 function renderVoxels(ctx, W, H, grid, yaw, o = {}) {
   const pitch = o.pitch == null ? 0.62 : o.pitch;
   { let h = 0; for (let i = 0; i < CELLS; i++) h = (h * 31 + grid[i]) | 0;
-    const key = yaw + '|' + pitch + '|' + (o.layer == null ? '' : o.layer) + '|' + W + '|' + H + '|' + (o.fit || '') + '|' + (o.dy || 0) + '|' + h;
+    const key = _skyRevision + '|' + yaw + '|' + pitch + '|' + (o.layer == null ? '' : o.layer) + '|' + W + '|' + H + '|' + (o.fit || '') + '|' + (o.dy || 0) + '|' + h;
     if (ctx.canvas._rk === key) return; ctx.canvas._rk = key; }
   const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
   const s = Math.min(W, H) / ((o.fit || 12.6) * 1.16);
@@ -3726,7 +3716,8 @@ class Host {
     this.autoReveal = true; this.hostRound = 0;
     { const mb = document.createElement('button'); mb.className = 'mutebtn'; mb.textContent = sfx.muted ? '🔇 Sound off' : '🔊 Sound on'; mb.onclick = () => { sfx.toggle(); mb.textContent = sfx.muted ? '🔇 Sound off' : '🔊 Sound on'; }; document.body.appendChild(mb); }
     const sky = document.createElement('canvas'); sky.className = 'tv-sky'; sky.setAttribute('aria-hidden', 'true'); wrap.appendChild(sky);
-    const paintSky = () => { const r = wrap.getBoundingClientRect(), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (sky.width === W && sky.height === H) return; sky.width = W; sky.height = H; sky.getContext('2d').drawImage(spaceBg(W, H), 0, 0); };
+    const paintSky = () => { const r = wrap.getBoundingClientRect(), dpr = dprOf(), W = Math.max(1, Math.min(3840, Math.round(r.width * dpr))), H = Math.max(1, Math.round(W * r.height / Math.max(1, r.width))); if (sky.width === W && sky.height === H && sky._revision === _skyRevision) return; sky.width = W; sky.height = H; sky._revision = _skyRevision; sky.getContext('2d').drawImage(spaceBg(W, H, true), 0, 0); };
+    window.addEventListener('bt-sky-ready', paintSky);
     this.skyObserver = new ResizeObserver(paintSky); this.skyObserver.observe(wrap); paintSky();
     this.tv = document.createElement('div'); this.tv.className = 'tv'; wrap.appendChild(this.tv);
     this.opt = opt;
