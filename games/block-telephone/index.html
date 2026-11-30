@@ -239,6 +239,44 @@ body.local #phones{display:flex;gap:14px;padding:14px;overflow-x:auto;align-item
  .phone:has(.edprev) .phone-music{justify-self:center}
 }
 
+
+/* Approved illustrated avatars: shared source pixels, no device emoji or extra gloss. */
+.avatar-art{display:inline-block;width:1.8em;height:1.8em;vertical-align:middle;flex:0 0 auto;overflow:hidden}
+.badge:has(.avatar-art){background:none;box-shadow:none;border-radius:0}
+.badge .avatar-art{width:100%;height:100%}
+.avatar-picker{display:flex;flex-direction:column;flex:1 1 220px;min-height:120px;max-height:540px;width:100%;max-width:34em;overflow:hidden;border:1px solid rgba(147,160,200,.25);border-radius:16px;background:#141a34}
+.avatar-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;flex:none;background:#0f142b}
+.avatar-tabs button{min-width:0;min-height:36px;border-radius:10px;color:#b9c4e5;font-size:13px;font-weight:800}
+.avatar-tabs button[aria-selected="true"]{color:#241a00;background:var(--accent)}
+.avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;padding:6px;align-content:start;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-color:#55638c #141a34}
+.avgrid .avatar-choice{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;aspect-ratio:auto;min-width:0;min-height:88px;padding:5px 1px 3px;border:2px solid transparent;border-radius:12px;background:transparent;font-size:14px;gap:3px;transform:none}
+.avgrid .avatar-choice[hidden]{display:none}
+.avgrid .avatar-choice .avatar-art{width:min(100%,72px);height:64px}
+.avgrid .avatar-choice.on{border-color:var(--accent);background:#252c48;transform:none}
+.avgrid .avatar-choice.on:after{content:'✓';position:absolute;top:2px;right:2px;width:17px;height:17px;line-height:17px;border-radius:50%;background:var(--accent);color:#241a00;font-size:12px;font-weight:900}
+.avatar-label{font-size:10px;line-height:1.15;min-height:22px;color:var(--ink);font-weight:700;text-align:center;overflow-wrap:anywhere}
+.avgrid .avatar-choice.taken{opacity:.45;filter:none}
+.avatar-taken{position:absolute;inset:30px 2px auto;background:#0b1020d9;color:#fff;font-size:10px;border-radius:5px;padding:2px}
+.avatar-choice:focus-visible,.avatar-tabs button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.phone .mid:has(.avatar-picker){min-height:0;justify-content:flex-start;gap:8px}
+.phone.pad:has(.avatar-picker){padding:2cqh 5cqw;gap:8px}
+.phone:has(.avatar-picker) h1{font-size:clamp(20px,3.5cqh,29px)}
+.phone:has(.avatar-picker) .mid>p{font-size:13px;flex:none}
+.phone:has(.avatar-picker) input.nm{padding:.55em .8em;font-size:16px;min-height:44px}
+.phone:has(.avatar-picker) .btn{flex:none;min-height:44px;font-size:16px;padding:10px}
+.phone .lobby:has(.avatar-picker){overflow:hidden;padding-top:0}
+.phone .mebig:has(.avatar-art){font-size:2em;width:1.8em;height:1.8em;flex:none;margin:0;animation:none}
+.phone:has(.avatar-picker) .ad{flex:none;font-size:12px;margin-top:0;padding:7px}
+.roster2>span{display:inline-flex;align-items:center;gap:3px}
+.roster2 .avatar-art{width:20px;height:20px}
+.phone:has(.avatar-picker) .roster2{font-size:11px;gap:3px;max-height:54px;overflow:auto;flex:none}
+.tile .lb .avatar-art{width:1.6em;height:1.6em}
+.wcard .meta .avatar-art{width:1.6em;height:1.6em}
+.pframe .cap>span{display:inline-flex;align-items:center;gap:4px}
+.pframe .cap .avatar-art{width:20px;height:20px}
+@container(max-width:350px){.avgrid .avatar-choice{min-height:75px}.avgrid .avatar-choice .avatar-art{height:50px}.avatar-label{font-size:9px}}
+@container(min-width:600px){.avgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
 </style>
 <meta name="description" content="Build it. Pass it. Forget it. Rebuild it. A family party game for 3–8 players, with a TV or laptop and phones.">
 <link rel="canonical" href="https://pocketplayroom.com/games/block-telephone/">
@@ -2588,7 +2626,10 @@ var qrcode = function() {
 
 const G = 8, CELLS = G * G * G;
 const COLORS = ['#ef476f', '#f78c40', '#ffd166', '#06d6a0', '#118ab2', '#8b5cf6', '#f1f5f9', '#8d5a3b'];
-const AVATARS = ['🦊', '🐙', '🦉', '🐢', '🐼', '🦄', '🐸', '🐝', '🐯', '🐧', '🦁', '🐬', '🦖', '🐰', '🦋', '🐨'];
+// Preserve the original 16 identifiers and saved selections; artwork is device-independent.
+const AVATARS = ["🦊","🐙","🦉","🐢","🐼","🦄","🐸","🐝","🐯","🐧","🦁","🐬","🦖","🐰","🦋","🐨","🐶","🐱","🐺","red-panda","🦦","axolotl","capybara","🦈","😁","😎","😂","🤯","😈","🤖","👽","💀","ghost-patrol","robot-guardian","star-explorer","gate-traveler","moon-ranger","phoenix-crew","dragon-guild","pirate-crew"];
+const AVATAR_META = [{"name":"Fox","category":"animals","rect":[44,136,162,133]},{"name":"Octopus","category":"animals","rect":[232,136,162,133]},{"name":"Owl","category":"animals","rect":[416,136,162,133]},{"name":"Turtle","category":"animals","rect":[599,136,162,133]},{"name":"Panda","category":"animals","rect":[783,136,162,133]},{"name":"Unicorn","category":"animals","rect":[965,136,162,133]},{"name":"Frog","category":"animals","rect":[1147,136,162,133]},{"name":"Bee","category":"animals","rect":[1333,136,162,133]},{"name":"Tiger","category":"animals","rect":[44,299,162,133]},{"name":"Penguin","category":"animals","rect":[232,299,162,133]},{"name":"Lion","category":"animals","rect":[416,299,162,133]},{"name":"Dolphin","category":"animals","rect":[599,299,162,133]},{"name":"T-Rex","category":"animals","rect":[783,299,162,133]},{"name":"Rabbit","category":"animals","rect":[965,299,162,133]},{"name":"Butterfly","category":"animals","rect":[1147,299,162,133]},{"name":"Koala","category":"animals","rect":[1333,299,162,133]},{"name":"Dog","category":"animals","rect":[44,461,162,134]},{"name":"Cat","category":"animals","rect":[232,461,162,134]},{"name":"Wolf","category":"animals","rect":[416,461,162,134]},{"name":"Red panda","category":"animals","rect":[599,461,162,134]},{"name":"Otter","category":"animals","rect":[783,461,162,134]},{"name":"Axolotl","category":"animals","rect":[965,461,162,134]},{"name":"Capybara","category":"animals","rect":[1147,461,162,134]},{"name":"Shark","category":"animals","rect":[1333,461,162,134]},{"name":"Grin","category":"faces","rect":[44,668,162,113]},{"name":"Cool","category":"faces","rect":[232,668,162,113]},{"name":"Laugh","category":"faces","rect":[416,668,162,113]},{"name":"Mind blown","category":"faces","rect":[599,668,162,113]},{"name":"Mischief","category":"faces","rect":[783,668,162,113]},{"name":"Robot","category":"faces","rect":[965,668,162,113]},{"name":"Alien","category":"faces","rect":[1147,668,162,113]},{"name":"Skull","category":"faces","rect":[1333,668,162,113]},{"name":"Ghost patrol","category":"emblems","rect":[47,854,174,128]},{"name":"Robot guardian","category":"emblems","rect":[232,854,162,128]},{"name":"Star explorer","category":"emblems","rect":[416,854,162,128]},{"name":"Gate traveler","category":"emblems","rect":[599,854,162,128]},{"name":"Moon ranger","category":"emblems","rect":[783,854,162,128]},{"name":"Phoenix crew","category":"emblems","rect":[965,854,162,128]},{"name":"Dragon guild","category":"emblems","rect":[1147,854,162,128]},{"name":"Pirate crew","category":"emblems","rect":[1333,854,162,128]}];
+const AVATAR_CATEGORIES = [['animals','Animals'],['faces','Emoji'],['emblems','Emblems']];
 const STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 const MIN_PLAYERS = 3, MAX_PLAYERS = 8;
 const LOOK_MS = 20000;
@@ -3103,6 +3144,37 @@ const idx = (x, y, z) => (y * G + z) * G + x;
 const encGrid = g => { let s = ''; for (let i = 0; i < CELLS; i++) s += g[i]; return s; };
 const validGrid = s => typeof s === 'string' && s.length === CELLS && /^[0-8]+$/.test(s);
 const safeAvatar = a => AVATARS.includes(a) ? a : AVATARS[0];
+
+const avatarIndex = a => Math.max(0, AVATARS.indexOf(a));
+const avatarName = a => AVATAR_META[avatarIndex(a)].name;
+let avatarRenderID = 0;
+function avatarHTML(a) {
+  const i = avatarIndex(a), m = AVATAR_META[i];
+  // Only local, whitelisted metadata reaches markup; network input is never HTML.
+  if (i === 1) return '<svg class="avatar-art" viewBox="40 40 1200 1200" aria-hidden="true" focusable="false"><image href="assets/avatars/octopus-v1.webp" width="1280" height="1280"/></svg>';
+  const [x,y,w,h] = m.rect, cropID = 'bt-avatar-' + (++avatarRenderID);
+  const animal = m.category === 'animals';
+  const clip = animal ? '<ellipse cx="' + (x + w / 2) + '" cy="' + [205,369,531][Math.floor(i / 8)] + '" rx="74" ry="66"/>' : '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>';
+  return '<svg class="avatar-art" viewBox="' + m.rect.join(' ') + '" aria-hidden="true" focusable="false"><defs><clipPath id="' + cropID + '">' + clip + '</clipPath></defs><svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" viewBox="' + m.rect.join(' ') + '" overflow="hidden"><image href="assets/avatars/approved-atlas-v1.webp" width="1536" height="1024" clip-path="url(#' + cropID + ')"/></svg></svg>';
+}
+function avatarPicker(selected, taken = new Set()) {
+  const category = AVATAR_META[selected]?.category || 'animals';
+  return '<div class="avatar-picker"><div class="avatar-tabs" role="tablist" aria-label="Character categories">' + AVATAR_CATEGORIES.map(([id,label]) => '<button type="button" role="tab" data-category="' + id + '" aria-selected="' + (id === category) + '">' + label + '</button>').join('') + '</div><div class="avgrid" id="avg" role="group" aria-label="Choose your character">' + AVATARS.map((a,i) => '<button type="button" data-i="' + i + '" data-group="' + AVATAR_META[i].category + '" class="avatar-choice ' + (i === selected ? 'on ' : '') + (taken.has(i) ? 'taken' : '') + '" aria-label="' + AVATAR_META[i].name + '" aria-pressed="' + (i === selected) + '"' + (taken.has(i) ? ' disabled' : '') + (AVATAR_META[i].category !== category ? ' hidden' : '') + '>' + avatarHTML(a) + '<span class="avatar-label">' + AVATAR_META[i].name + '</span>' + (taken.has(i) ? '<span class="avatar-taken">In use</span>' : '') + '</button>').join('') + '</div></div>';
+}
+function bindAvatarPicker(root) {
+  root.querySelectorAll('.avatar-tabs button').forEach(tab => tab.onclick = () => {
+    root.querySelectorAll('.avatar-tabs button').forEach(b => b.setAttribute('aria-selected', String(b === tab)));
+    root.querySelectorAll('#avg [data-i]').forEach(b => { b.hidden = b.dataset.group !== tab.dataset.category; });
+    root.querySelector('#avg').scrollTop = 0;
+  });
+  const tabs = [...root.querySelectorAll('.avatar-tabs button')];
+  tabs.forEach((tab,i) => tab.onkeydown = e => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    e.preventDefault(); const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[next].click(); tabs[next].focus();
+  });
+}
+
 const safeColor = c => COLORS.includes(c) ? c : COLORS[0];
 const decGrid = s => { const g = new Uint8Array(CELLS); if (validGrid(s)) for (let i = 0; i < CELLS; i++) g[i] = (s.charCodeAt(i) - 48) & 15; return g; };
 const countBlocks = g => { let n = 0; for (let i = 0; i < CELLS; i++) if (g[i]) n++; return n; };
@@ -3128,7 +3200,7 @@ const adCard = () => { const a = ADS[adN++ % ADS.length]; return `<a class="ad" 
 const AV_THEMES = [['#7a2e0e', '#e8893a'], ['#062b4a', '#0f8fa8'], ['#1b2150', '#5b4a8a'], ['#0b4f4a', '#4fc59a'], ['#2f5d3a', '#b9d8a8'], ['#6a4fc4', '#f59bd0'], ['#1f5f2a', '#a6e04b'], ['#b86e00', '#ffd34d'],
   ['#12452c', '#e89a2b'], ['#12385c', '#bfe8ff'], ['#8a4b12', '#f2c35b'], ['#0a3c7a', '#4cc3f0'], ['#1f3a1a', '#e8602a'], ['#3d7a4a', '#f7c6d9'], ['#4a2a7a', '#36c2b8'], ['#3f5f55', '#a8c4b8']];
 const avBackground = i => {
-  const t = AV_THEMES[i]; if (!t) return '';
+  const t = AV_THEMES[((i % AV_THEMES.length) + AV_THEMES.length) % AV_THEMES.length];
   const h = c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)), a = h(t[0]), b = h(t[1]);
   const mid = a.map((x, k) => Math.round(x + (b[k] - x) * 0.5)).join(',');
   return `linear-gradient(180deg,rgba(8,10,28,.5),rgba(8,10,28,.3)),repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 14px,rgba(255,255,255,0) 14px 28px),linear-gradient(180deg,${t[0]},rgb(${mid}))`;
@@ -3439,7 +3511,7 @@ class Phone {
   }
   clearTimers() { this.timers.forEach(clearInterval); this.timers = []; }
   applyTheme(i) { try { this.root.style.background = avBackground(i); } catch (e) {} }
-  meBadge() { const me = this.me || {}; return `<span class="badge mebadge" style="--bc:${safeColor(me.color)}">${safeAvatar(me.avatar)}</span>`; }
+  meBadge() { const me = this.me || {}; return `<span class="badge mebadge" style="--bc:${safeColor(me.color)}">${avatarHTML(me.avatar)}</span>`; }
   setScreen(html, cls) {
     this.clearTimers(); this.editor = null; this.el.className = 'phone' + (cls ? ' ' + cls : ''); this.el.innerHTML = html;
     this.addMusicControl();
@@ -3455,12 +3527,13 @@ class Phone {
     this.mode = 'join'; this.applyTheme(this.av);
     if (auto) { this.setScreen(`<div class="mid"><div class="big spin">🧱</div><p>Joining…</p></div>`, 'pad'); this.join(this.name); return; }
     let saved = ''; try { saved = localStorage.getItem('bname') || ''; } catch (e) {}
-    this.setScreen(`<div class="mid"><div class="big">🧱📞</div><h1>Block Telephone</h1><p>Room <b>${esc(this.opt.room || '')}</b></p>
+    this.setScreen(`<div class="mid"><h1>Block Telephone</h1><p>Room <b>${esc(this.opt.room || '')}</b></p>
       <input class="nm" maxlength="12" placeholder="Your name" value="${esc(saved)}" autocomplete="off">
       <p class="pick">Pick your character</p>
-      <div class="avgrid" id="avg">${AVATARS.map((a, i) => `<button data-i="${i}" class="${i === this.av ? 'on' : ''}" aria-label="Character ${a}">${a}</button>`).join('')}</div>
+      ${avatarPicker(this.av)}
       <button class="btn" id="go">Join the game</button><p class="err" id="err"></p>${/Android/i.test(navigator.userAgent) ? '<p class="tip">Won\u2019t connect? On Android, allow <b>Nearby devices</b> for Chrome (Chrome site settings, or Settings \u203a Apps \u203a Chrome \u203a Permissions), then reload.</p>' : ''}</div>`, 'pad');
-    this.el.querySelectorAll('#avg button').forEach(b => b.onclick = () => { this.av = +b.dataset.i; try { localStorage.setItem('bav', String(this.av)); } catch (e) {} sfx.pop(); this.applyTheme(this.av); this.el.querySelectorAll('#avg button').forEach(x => x.classList.toggle('on', x === b)); });
+    this.el.querySelectorAll('#avg [data-i]').forEach(b => b.onclick = () => { this.av = +b.dataset.i; try { localStorage.setItem('bav', String(this.av)); } catch (e) {} sfx.pop(); this.applyTheme(this.av); this.el.querySelectorAll('#avg [data-i]').forEach(x => (x.classList.toggle('on', x === b), x.setAttribute('aria-pressed', String(x === b)))); });
+    bindAvatarPicker(this.el);
     const inp = this.el.querySelector('input'), go = this.el.querySelector('#go');
     if (!this.local) go.addEventListener('pointerdown', () => music.prime('play'), { passive: true });
     const doJoin = () => { const n = inp.value.trim().slice(0, 12); try { localStorage.setItem('bname', n); } catch (e) {} this.name = n; this.connectNet(); };
@@ -3541,12 +3614,13 @@ class Phone {
     const me = this.me || {};
     if (Number.isInteger(me.i)) this.applyTheme(me.i);
     const taken = new Set(this.roster.filter(p => p.i !== me.i).map(p => p.i));
-    this.setScreen(`<div class="mid lobby"><div class="mebig badge" style="--bc:${safeColor(me.color)}">${safeAvatar(me.avatar)}</div><h1>You're in${me.name ? ', ' + esc(me.name) : ''}!</h1>
+    this.setScreen(`<div class="mid lobby"><div class="mebig badge" style="--bc:${safeColor(me.color)}">${avatarHTML(me.avatar)}</div><h1>You're in${me.name ? ', ' + esc(me.name) : ''}!</h1>
       <p class="pick">Pick your character. Then watch the TV.</p>
-      <div class="avgrid" id="avg">${AVATARS.map((a, i) => `<button data-i="${i}" class="${i === me.i ? 'on' : ''} ${taken.has(i) ? 'taken' : ''}" ${taken.has(i) ? 'disabled' : ''} aria-label="Character ${a}">${a}</button>`).join('')}</div>
-      <div class="roster2">${this.roster.map(p => `<span><b class="dot" style="background:${safeColor(p.c)}"></b>${safeAvatar(p.a)} ${esc(p.n)}</span>`).join('')}</div>
+      ${avatarPicker(me.i, taken)}
+      <div class="roster2">${this.roster.map(p => `<span><b class="dot" style="background:${safeColor(p.c)}"></b>${avatarHTML(p.a)} ${esc(p.n)}</span>`).join('')}</div>
       <button class="smallbtn wide" id="mu">${sfx.muted ? '🔇 Sound off' : '🔊 Sound on'}</button>${adCard()}</div>`, 'pad');
-    this.el.querySelectorAll('#avg button').forEach(b => b.onclick = () => { if (b.disabled) return; this.av = +b.dataset.i; try { localStorage.setItem('bav', String(this.av)); } catch (e) {} sfx.pop(); this.tx({ t: 'AVATAR', i: this.av }); });
+    this.el.querySelectorAll('#avg [data-i]').forEach(b => b.onclick = () => { if (b.disabled) return; this.av = +b.dataset.i; try { localStorage.setItem('bav', String(this.av)); } catch (e) {} sfx.pop(); this.tx({ t: 'AVATAR', i: this.av }); });
+    bindAvatarPicker(this.el);
     this.el.querySelector('#mu').onclick = e => { sfx.toggle(); e.target.textContent = sfx.muted ? '🔇 Sound off' : '🔊 Sound on'; };
   }
   showWait(m) {
@@ -3932,7 +4006,7 @@ class Host {
     let h = '';
     for (let i = 0; i < MAX_PLAYERS; i++) {
       const p = this.players[i];
-      h += p ? `<div class="pcard ${p.connected ? '' : 'off'}" style="--bc:${p.color}"><div class="av"><span class="badge">${p.avatar}</span></div><div class="nm">${esc(p.name)}</div><div class="st">${p.connected ? 'ready' : 'reconnecting…'}</div></div>` : `<div class="pcard empty"><div class="av">＋</div><div class="nm">Open seat</div><div class="st"></div></div>`;
+      h += p ? `<div class="pcard ${p.connected ? '' : 'off'}" style="--bc:${p.color}"><div class="av"><span class="badge">${avatarHTML(p.avatar)}</span></div><div class="nm">${esc(p.name)}</div><div class="st">${p.connected ? 'ready' : 'reconnecting…'}</div></div>` : `<div class="pcard empty"><div class="av">＋</div><div class="nm">Open seat</div><div class="st"></div></div>`;
     }
     r.innerHTML = h;
     const n = this.players.length, ok = n >= MIN_PLAYERS;
@@ -3951,7 +4025,7 @@ class Host {
   }
   updateStatus() {
     const s = this.tv.querySelector('#stat'); if (!s) return;
-    s.innerHTML = this.players.map(p => `<div class="pcard ${p.submitted ? 'done' : ''} ${p.connected ? '' : 'off'}" style="--bc:${p.color}"><div class="av"><span class="badge">${p.avatar}</span></div><div class="nm">${esc(p.name)}</div><div class="st">${!p.connected ? '📵 offline' : p.submitted ? '✔ done' : (this.round > 0 && performance.now() - this.rStart < this.settings.lookMs ? '👀 looking' : '🔨 building')}</div></div>`).join('');
+    s.innerHTML = this.players.map(p => `<div class="pcard ${p.submitted ? 'done' : ''} ${p.connected ? '' : 'off'}" style="--bc:${p.color}"><div class="av"><span class="badge">${avatarHTML(p.avatar)}</span></div><div class="nm">${esc(p.name)}</div><div class="st">${!p.connected ? '📵 offline' : p.submitted ? '✔ done' : (this.round > 0 && performance.now() - this.rStart < this.settings.lookMs ? '👀 looking' : '🔨 building')}</div></div>`).join('');
   }
   renderReveal() {
     const rv = this.rv, c = this.chains[rv.chain], N = this.N;
@@ -3959,7 +4033,7 @@ class Host {
     let tiles = '';
     for (let k = 0; k < N; k++) {
       const shown = rv.step > k, who = this.players[c.builders[k]];
-      const label = who ? esc(who.avatar + ' ' + who.name) : '';
+      const label = who ? avatarHTML(who.avatar) + ' ' + esc(who.name) : '';
       let sm = '', pct = -1;
       if (shown && k === 0) sm = 'the original';
       if (shown && k > 0) { pct = Math.round(similarity(decGrid(c.builds[k - 1]), decGrid(c.builds[k])) * 100); sm = `${pct}% match`; }
@@ -4019,9 +4093,9 @@ class Host {
     const f = tally('faithful'), w = tally('wrong');
     const card = (title, tl) => {
       if (!tl.win.length) return `<div class="wcard"><h3>${title}</h3><div class="meta">No votes were cast.</div></div>`;
-      const k = tl.win[0], c = this.chains[k], names = [...new Set(c.builders.map(i => this.players[i].avatar + ' ' + this.players[i].name))].join(', ');
+      const k = tl.win[0], c = this.chains[k], names = [...new Set(c.builders.map(i => avatarHTML(this.players[i].avatar) + ' ' + esc(this.players[i].name)))].join(', ');
       const more = tl.win.length > 1 ? ` (tie with ${tl.win.slice(1).map(i => '“' + esc(this.chains[i].prompt) + '”').join(', ')})` : '';
-      return `<div class="wcard win"><div class="trophy">🏆</div><h3>${title}</h3><div class="prompt" style="font-size:1.7em;margin:0">“${esc(c.prompt)}”</div><div class="meta">${tl.mx} vote${tl.mx > 1 ? 's' : ''}${more}</div>${this.pairHTML(k)}<div class="meta">Built by ${esc(names)}</div></div>`;
+      return `<div class="wcard win"><div class="trophy">🏆</div><h3>${title}</h3><div class="prompt" style="font-size:1.7em;margin:0">“${esc(c.prompt)}”</div><div class="meta">${tl.mx} vote${tl.mx > 1 ? 's' : ''}${more}</div>${this.pairHTML(k)}<div class="meta">Built by ${names}</div></div>`;
     };
     // biggest drift
     let worst = 0, wv = 2; this.chains.forEach((c, k) => { const s = similarity(decGrid(c.builds[0]), decGrid(c.builds[this.N - 1])); if (s < wv) { wv = s; worst = k; } });
@@ -4069,7 +4143,7 @@ function runHost(local, n) {
     for (let i = 0; i < n; i++) {
       const frame = document.createElement('div'); frame.className = 'pframe';
       const nm = 'Player ' + (i + 1);
-      frame.innerHTML = `<div class="cap"><span>${AVATARS[i]} ${nm}</span></div><div class="phonewrap"></div>`;
+      frame.innerHTML = `<div class="cap"><span>${avatarHTML(AVATARS[i])} ${nm}</span></div><div class="phonewrap"></div>`;
       phonesBox.appendChild(frame);
       const ph = new Phone(frame.querySelector('.phonewrap'), {
         local: true, name: nm, av: i,
