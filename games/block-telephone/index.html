@@ -3081,7 +3081,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const idx = (x, y, z) => (y * G + z) * G + x;
 const encGrid = g => { let s = ''; for (let i = 0; i < CELLS; i++) s += g[i]; return s; };
-const decGrid = s => { const g = new Uint8Array(CELLS); if (s) for (let i = 0; i < CELLS && i < s.length; i++) g[i] = (s.charCodeAt(i) - 48) & 15; return g; };
+const validGrid = s => typeof s === 'string' && s.length === CELLS && /^[0-8]+$/.test(s);
+const safeAvatar = a => AVATARS.includes(a) ? a : AVATARS[0];
+const safeColor = c => COLORS.includes(c) ? c : COLORS[0];
+const decGrid = s => { const g = new Uint8Array(CELLS); if (validGrid(s)) for (let i = 0; i < CELLS; i++) g[i] = (s.charCodeAt(i) - 48) & 15; return g; };
 const countBlocks = g => { let n = 0; for (let i = 0; i < CELLS; i++) if (g[i]) n++; return n; };
 const similarity = (a, b) => { let i = 0, u = 0; for (let k = 0; k < CELLS; k++) { const x = a[k] > 0, y = b[k] > 0; if (x || y) { u++; if (x && y) i++; } } return u ? i / u : 1; };
 const rand4 = () => { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
@@ -3446,7 +3449,7 @@ class Phone {
   }
   clearTimers() { this.timers.forEach(clearInterval); this.timers = []; }
   applyTheme(i) { try { this.root.style.background = avBackground(i); } catch (e) {} }
-  meBadge() { const me = this.me || {}; return `<span class="badge mebadge" style="--bc:${me.color || '#445'}">${me.avatar || '🧱'}</span>`; }
+  meBadge() { const me = this.me || {}; return `<span class="badge mebadge" style="--bc:${safeColor(me.color)}">${safeAvatar(me.avatar)}</span>`; }
   setScreen(html, cls) {
     this.clearTimers(); this.editor = null; this.el.className = 'phone' + (cls ? ' ' + cls : ''); this.el.innerHTML = html;
     this.addMusicControl();
@@ -3527,6 +3530,11 @@ class Phone {
 
   /* ---- messages from host ---- */
   onMsg(m) {
+    if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
+    if (['WELCOME', 'LOBBY'].includes(m.t) && (!Array.isArray(m.players) || m.players.length > MAX_PLAYERS || m.players.some(p => !p || typeof p !== 'object'))) return;
+    if (m.t === 'WELCOME' && (!m.me || typeof m.me !== 'object')) return;
+    if (m.t === 'ROUND' && (!Number.isInteger(m.r) || !Number.isInteger(m.total) || m.r < 0 || m.total < 1 || m.total > MAX_PLAYERS || m.r >= m.total || !Number.isFinite(m.buildMs) || m.buildMs < 0 || m.buildMs > 3600000 || (m.look != null && !validGrid(m.look)) || (m.draft != null && !validGrid(m.draft)))) return;
+    if (m.t === 'VOTE' && (!Array.isArray(m.chains) || m.chains.length > MAX_PLAYERS || m.chains.some(c => !c || !validGrid(c.final)))) return;
     switch (m.t) {
       case 'ERR': this.setScreen(`<div class="mid"><div class="big">🚧</div><p class="err">${esc(m.msg)}</p></div>`, 'pad'); break;
       case 'WELCOME': this.me = m.me; this.roster = m.players; this.showLobby(); break;
@@ -3543,10 +3551,10 @@ class Phone {
     const me = this.me || {};
     if (Number.isInteger(me.i)) this.applyTheme(me.i);
     const taken = new Set(this.roster.filter(p => p.i !== me.i).map(p => p.i));
-    this.setScreen(`<div class="mid lobby"><div class="mebig badge" style="--bc:${me.color || '#445'}">${me.avatar || '🧱'}</div><h1>You're in${me.name ? ', ' + esc(me.name) : ''}!</h1>
+    this.setScreen(`<div class="mid lobby"><div class="mebig badge" style="--bc:${safeColor(me.color)}">${safeAvatar(me.avatar)}</div><h1>You're in${me.name ? ', ' + esc(me.name) : ''}!</h1>
       <p class="pick">Pick your character. Then watch the TV.</p>
       <div class="avgrid" id="avg">${AVATARS.map((a, i) => `<button data-i="${i}" class="${i === me.i ? 'on' : ''} ${taken.has(i) ? 'taken' : ''}" ${taken.has(i) ? 'disabled' : ''} aria-label="Character ${a}">${a}</button>`).join('')}</div>
-      <div class="roster2">${this.roster.map(p => `<span><b class="dot" style="background:${p.c}"></b>${p.a} ${esc(p.n)}</span>`).join('')}</div>
+      <div class="roster2">${this.roster.map(p => `<span><b class="dot" style="background:${safeColor(p.c)}"></b>${safeAvatar(p.a)} ${esc(p.n)}</span>`).join('')}</div>
       <button class="smallbtn wide" id="mu">${sfx.muted ? '🔇 Sound off' : '🔊 Sound on'}</button>${adCard()}</div>`, 'pad');
     this.el.querySelectorAll('#avg button').forEach(b => b.onclick = () => { if (b.disabled) return; this.av = +b.dataset.i; try { localStorage.setItem('bav', String(this.av)); } catch (e) {} sfx.pop(); this.tx({ t: 'AVATAR', i: this.av }); });
     this.el.querySelector('#mu').onclick = e => { sfx.toggle(); e.target.textContent = sfx.muted ? '🔇 Sound off' : '🔊 Sound on'; };
@@ -3569,7 +3577,7 @@ class Phone {
   startLook(m, lookLeft, buildLeft) {
     this.mode = 'look';
     const grid = decGrid(m.look);
-    this.setScreen(`<div class="hdr">${this.meBadge()}<span class="rnd">${m.r + 1}/${m.total}</span><div class="what">Memorize it!<small>You'll rebuild it from memory</small></div><div class="tm" id="tm">${fmt(lookLeft)}</div></div>
+    this.setScreen(`<div class="hdr">${this.meBadge()}<span class="rnd">${esc(m.r + 1)}/${esc(m.total)}</span><div class="what">Memorize it!<small>You'll rebuild it from memory</small></div><div class="tm" id="tm">${fmt(lookLeft)}</div></div>
       <div class="tbar"><i id="tb"></i></div><div class="lookcv" id="lk"></div><p style="text-align:center">✋ Drag to turn it. It disappears when the timer ends.</p>`);
     const cv = document.createElement('canvas'), vs = { yaw: 0.5, pitch: 0.6 };
     anims.add({ c: cv, draw: (ctx, W, H) => renderVoxels(ctx, W, H, grid, vs.yaw, { fit: 10.4, pitch: vs.pitch, bg: 1 }) });
@@ -3589,7 +3597,7 @@ class Phone {
     const sub = m.prompt ? 'Your secret prompt' : 'Rebuild what you saw';
     this.el.className = 'phone';
     this.el.innerHTML = `
-      <div class="hdr">${this.meBadge()}<span class="rnd">${m.r + 1}/${m.total}</span><div class="what">${title}<small>${sub}</small></div><div class="tm" id="tm">0</div></div>
+      <div class="hdr">${this.meBadge()}<span class="rnd">${esc(m.r + 1)}/${esc(m.total)}</span><div class="what">${title}<small>${sub}</small></div><div class="tm" id="tm">0</div></div>
       <div class="tbar"><i id="tb"></i></div>
       <div class="edprev"><span class="hint">✋ drag to look around</span><div class="rot"><button id="rl" aria-label="Rotate left">⟲</button><button id="rr" aria-label="Rotate right">⟳</button></div></div>
       <div class="edgrid"></div>
@@ -3788,6 +3796,8 @@ class Host {
     else if (this.phase === 'results') ch.send({ t: 'RESULT' });
   }
   onMsg(p, m) {
+    if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
+    if ((m.t === 'DRAFT' || m.t === 'SUBMIT') && !validGrid(m.grid)) return;
     if (m.t === 'AVATAR') {
       if (this.phase !== 'lobby') return;
       const i = m.i;

@@ -1323,6 +1323,7 @@ class Controller {
 
   /* ------------ incoming ------------ */
   receive(msg) {
+    if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') return;
     switch (msg.type) {
       case 'ASSIGN_AGENTS':
         this.agents = msg.agents || []; this.slot = msg.slot; this.denied = null;
@@ -1331,7 +1332,7 @@ class Controller {
       case 'STATE_SYNC': case 'NEW_MISSION': this.setState(msg.state, msg.events); break;
       case 'LOBBY': this.s = null; this.drafts = {}; this.clearPicker(); this.render(); break;
       case 'PLAN_REJECTED': this.toast(msg.reason || 'Plan rejected'); break;
-      case 'JOIN_DENIED': this.denied = msg.reason || 'Unable to join'; this.render(); break;
+      case 'JOIN_DENIED': this.denied = typeof msg.reason === 'string' ? msg.reason.slice(0, 500) : 'Unable to join'; this.render(); break;
     }
   }
   setState(s, events) {
@@ -1463,7 +1464,7 @@ class Controller {
     }
     /* overlays */
     let ov = '';
-    if (this.denied) ov = '<div class="ov-card bad"><h3>CANNOT JOIN</h3><p>' + this.denied + '</p></div>';
+    if (this.denied) ov = '<div class="ov-card bad"><h3>CANNOT JOIN</h3><p>' + esc(this.denied) + '</p></div>';
     else if (this.status !== 'connected') {
       const T = { connecting: ['CONNECTING...', 'Linking to the TV. This takes a few seconds.'], lost: ['CONNECTION LOST', 'Trying to reconnect. Keep this page open.'],
         timeout: ['CONNECTION FAILED', 'Could not reach the TV in 10 seconds. Check that both devices are online, then retry.'],
