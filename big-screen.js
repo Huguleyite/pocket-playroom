@@ -129,4 +129,3 @@ window.renderWildsShowcase=function(main){
 };
 
 // Family party game: full-page route preserves phone join URLs.
-{const render=window.renderBigScreen;window.renderBigScreen=function(main){render(main);if(!main.querySelector('#block-telephone-title'))main.insertAdjacentHTML('afterbegin',"<section class=\"block-showcase\" aria-labelledby=\"block-telephone-title\"><a href=\"games/block-telephone/\" aria-label=\"Play Block Telephone\"><img src=\"assets/block-telephone/tile.svg\" width=\"900\" height=\"480\" style=\"display:block;width:100%;height:auto\" alt=\"Colorful voxel builds change as they pass between players\"></a><div class=\"block-showcase-copy\"><div><h2 id=\"block-telephone-title\">Block Telephone</h2><p>Build it. Pass it. Forget it. Rebuild it.</p><p>3–8 players · TV or laptop host + phones · 15, 30, 60 or 90 second builds</p></div><a class=\"chrono-play\" href=\"games/block-telephone/\">Play Block Telephone →</a></div></section>");};}
