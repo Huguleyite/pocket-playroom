@@ -3228,7 +3228,7 @@ const sfx = (() => {
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { if (!muted) get(); }, { passive: true }));
   return {
     get muted() { return muted; },
-    toggle() { muted = !muted; try { localStorage.setItem('bmute', muted ? '1' : '0'); } catch (e) {} if (!muted) this.pop(); if (window.__musicSync) window.__musicSync(); return muted; },
+    toggle() { muted = !muted; try { localStorage.setItem('bmute', muted ? '1' : '0'); } catch (e) {} if (muted) announcer.stop(); else this.pop(); if (window.__musicSync) window.__musicSync(); return muted; },
     place(c) { tone(300 + (c || 1) * 45, 0.07, 'square', 0.05, 0, 120); },
     erase() { tone(240, 0.07, 'triangle', 0.07, 0, -110); },
     tick() { tone(920, 0.05, 'square', 0.045); },
@@ -3460,6 +3460,27 @@ function loop(t) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+/* TV narration only: never announce private prompts or play from phones. */
+const announcer = (() => {
+  const synth = window.speechSynthesis;
+  let current = null;
+  return {
+    stop() { if (synth) synth.cancel(); current = null; },
+    say(text) {
+      if (!synth || !window.SpeechSynthesisUtterance || sfx.muted) return;
+      this.stop();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US'; utterance.rate = 1; utterance.volume = 1;
+      const voices = synth.getVoices();
+      const voice = voices.find(v => v.localService && /^en[-_]/i.test(v.lang)) || voices.find(v => /^en[-_]/i.test(v.lang));
+      if (voice) utterance.voice = voice;
+      current = utterance;
+      utterance.onend = utterance.onerror = () => { if (current === utterance) current = null; };
+      try { synth.speak(utterance); } catch (e) { current = null; }
+    }
+  };
+})();
 
 /* a canvas that shows a grid, slowly spinning */
 function spinCanvas(grid, o = {}) {
@@ -3892,6 +3913,8 @@ class Host {
   chainFor(i, r) { return ((i - r) % this.N + this.N) % this.N; }
   startRound(r) {
     this.round = r; this.phase = 'round'; this.rStart = performance.now();
+    this.spokenBuild = r === 0; this.spokenWarning = false;
+    announcer.say(r === 0 ? 'Round one. Build your secret prompt! Your time starts now.' : `Round ${r + 1}. Look at your phone and memorize the build!`);
     for (const p of this.players) { p.submitted = false; p.draft = null; p.final = null; }
     for (const p of this.players) if (p.connected) p.ch.send(this.roundMsg(p));
     this.renderRound();
@@ -3911,11 +3934,13 @@ class Host {
       if (!p.submitted && p.connected) p.ch.send({ t: 'WAIT', msg: "Time's up! Your build is on its way." });
     });
     this.phase = 'passing';
+    announcer.say("Time's up! Passing the builds down the line.");
     this.tv.innerHTML = `<div class="center"><div class="passing">📨 Passing the builds down the line…</div><p class="sub">Round ${r + 1} of ${this.N} complete</p></div>`;
     setTimeout(() => { if (this.phase !== 'passing') return; if (r + 1 < this.N) this.startRound(r + 1); else this.startReveal(); }, 1800);
   }
   startReveal() {
     this.phase = 'reveal'; this.rv = { chain: 0, step: 0, last: performance.now() };
+    announcer.say("Let's see how your builds changed!");
     this.broadcast({ t: 'WATCH' }); this.renderReveal();
   }
   revealNext(manual) {
@@ -3931,13 +3956,16 @@ class Host {
   }
   startVote() {
     this.phase = 'vote'; this.votes = { faithful: {}, wrong: {} };
+    announcer.say('Time to vote! Choose the most faithful and the most wonderfully wrong on your phone.');
     for (const p of this.players) if (p.connected) p.ch.send(this.voteMsg(p));
     this.renderVote();
   }
   showResults() {
+    announcer.say('The results are in! Look at the TV.');
     this.phase = 'results'; this.broadcast({ t: 'RESULT' }); this.renderResults();
   }
   toLobby() {
+    announcer.stop();
     this.phase = 'lobby'; this.players = this.players.filter(p => p.connected || this.local);
     for (const p of this.players) p.ch.send({ t: 'WELCOME', me: { name: p.name, avatar: p.avatar, color: p.color, i: p.avIdx }, players: this.roster() });
     this.renderLobby();
@@ -3953,6 +3981,8 @@ class Host {
     } else if (this.phase === 'round') {
       const el = now - this.rStart, lookMs = this.round > 0 ? this.settings.lookMs : 0, total = lookMs + this.settings.buildMs;
       const left = el < lookMs ? lookMs - el : total - el;
+      if (el >= lookMs && !this.spokenBuild) { this.spokenBuild = true; announcer.say('Build it from memory! Your time starts now.'); }
+      if (el >= lookMs && left > 0 && left <= 10000 && !this.spokenWarning) { this.spokenWarning = true; announcer.say('Ten seconds left!'); }
       const num = this.tv.querySelector('#tnum'), bar = this.tv.querySelector('#tbar'), lab = this.tv.querySelector('#plabel');
       if (num) num.textContent = fmt(left);
       if (bar) bar.style.width = Math.max(0, left / (el < lookMs ? lookMs : this.settings.buildMs) * 100) + '%';
@@ -4052,7 +4082,7 @@ class Host {
         <button class="btn alt" id="au">Auto: ${this.autoReveal ? 'on' : 'off'}</button><span class="sub">Space also advances</span></div>`;
     this.tv.querySelector('#nx').onclick = () => this.revealNext(true);
     this.tv.querySelector('#au').onclick = e => { this.autoReveal = !this.autoReveal; rv.last = performance.now(); e.target.textContent = 'Auto: ' + (this.autoReveal ? 'on' : 'off'); };
-    this.tv.querySelectorAll('.cv[data-k]').forEach(cv => { const k = +cv.dataset.k; if (rv.step > k) cv.appendChild(spinCanvas(decGrid(c.builds[k]), { phase: k * 0.7, fit: 11.6 })); });
+    this.tv.querySelectorAll('.cv[data-k]').forEach(cv => { const k = +cv.dataset.k; if (rv.step > k) cv.appendChild(spinCanvas(decGrid(c.builds[k]), { fit: 11.6 })); });
     if (rv.fresh) {
       rv.fresh = false;
       const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4076,7 +4106,7 @@ class Host {
   }
   pairHTML(k) { return `<div class="pair"><div class="cv" data-g="${k}o"></div><b>➜</b><div class="cv" data-g="${k}f"></div></div>`; }
   mountPairs(root) {
-    root.querySelectorAll('.cv[data-g]').forEach(cv => { const k = parseInt(cv.dataset.g, 10), isF = cv.dataset.g.endsWith('f'); const ch = this.chains[k]; cv.appendChild(spinCanvas(decGrid(isF ? ch.builds[this.N - 1] : ch.builds[0]), { phase: isF ? 1.1 : 0.3, fit: 11.6 })); });
+    root.querySelectorAll('.cv[data-g]').forEach(cv => { const k = parseInt(cv.dataset.g, 10), isF = cv.dataset.g.endsWith('f'); const ch = this.chains[k]; cv.appendChild(spinCanvas(decGrid(isF ? ch.builds[this.N - 1] : ch.builds[0]), { fit: 11.6 })); });
   }
   renderVote() {
     this.tv.innerHTML = `
