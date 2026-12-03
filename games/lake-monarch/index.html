@@ -453,6 +453,11 @@
       .stat-row { font-size:11px; }#stat-weight { font-size:14px; }.lives-panel { gap:5px; }
     }
     dialog {max-height:calc(100dvh - 24px);overflow:auto;touch-action:pan-y;} .modal-card *, dialog * {touch-action:pan-y;} .modal-card button, dialog button {touch-action:manipulation;}
+    @media(max-width:720px) and (min-height:501px){
+      #action-buttons { width:154px;height:166px;bottom:max(12vh,env(safe-area-inset-bottom)); }
+      #btn-cautious { position:absolute;right:64px;bottom:84px; }
+      #btn-dash { position:absolute;right:0;bottom:0; }
+    }
     /* pocket-controls */
   </style>
 </head>
@@ -1287,7 +1292,7 @@
         player.y = Math.max(SURFACE_Y + r, Math.min(WORLD_H - r, player.y));
       }
 
-      player.inCover = weeds.some((bed) => coverContains(bed, player.x, player.y));
+      player.inCover = (chapter === 1 ? grassSections() : weeds).some((bed) => coverContains(bed, player.x, player.y));
 
       const playerR = getRadiusFromWeight(player.weight);
 
@@ -1642,6 +1647,28 @@
       ctx.restore();
     }
 
+    // Overlapping reed beds form one continuous, clearly marked hiding section.
+    function grassSections() {
+      const sections = weeds.map(bed => ({ ...bed }));
+      for (let i = 0; i < sections.length; i++) {
+        for (let j = i + 1; j < sections.length; j++) {
+          const a = sections[i], b = sections[j];
+          if (Math.abs(a.x - b.x) > (a.width + b.width) / 2 ||
+              a.y < b.y - b.height || b.y < a.y - a.height) continue;
+          const left = Math.min(a.x - a.width / 2, b.x - b.width / 2);
+          const right = Math.max(a.x + a.width / 2, b.x + b.width / 2);
+          const top = Math.min(a.y - a.height, b.y - b.height);
+          const bottom = Math.max(a.y, b.y);
+          sections[i] = { x: (left + right) / 2, y: bottom, width: right - left, height: bottom - top };
+          sections.splice(j, 1);
+          // Restart so a bridge bed also joins sections already examined.
+          i = -1;
+          break;
+        }
+      }
+      return sections;
+    }
+
     function coverAvailable(bed) {
       return chapter !== 9 || player.weight < 12 || bed.width >= 210;
     }
@@ -1887,8 +1914,10 @@
       }
 
       if (player) {
-        for (const bed of weeds) {
-          if (!coverAvailable(bed) || Math.hypot(player.x - bed.x, player.y - bed.y + bed.height / 2) > 360) continue;
+        // Outline every visible grass section, rather than each individual clump.
+        const outlinedCover = chapter === 1 ? grassSections() : weeds.filter(bed =>
+          coverAvailable(bed) && Math.hypot(player.x - bed.x, player.y - bed.y + bed.height / 2) <= 360);
+        for (const bed of outlinedCover) {
           ctx.save();
           ctx.strokeStyle = coverContains(bed, player.x, player.y) ? '#a8e7bb' : 'rgba(169,231,187,.42)';
           ctx.lineWidth = 1.4;
