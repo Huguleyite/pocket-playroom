@@ -124,10 +124,10 @@ button:focus-visible { outline: 2px solid #c1f7ff; outline-offset: 3px; }
 #game-menu{position:fixed;inset:0;margin:auto;width:min(92vw,420px);max-height:calc(100dvh - 32px);overflow:auto;height:max-content;z-index:60;text-align:center;pointer-events:auto}
 #game-menu::before{content:'';position:fixed;inset:0;background:#020916b8;z-index:-1}
 #game-menu button,#game-menu a{margin:5px}#block-info{opacity:0;transition:opacity .3s;pointer-events:none;margin:0;padding:8px 12px;font-size:14px}#block-info.open{opacity:1}
-#mobile-views{display:none;gap:6px;justify-content:center}#touch-tip{font-size:14px;margin:4px 0}
-@media(pointer:coarse){#mobile-views{display:flex}#dock{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.card{min-height:82px;padding:5px 2px}.card img,.card svg{width:36px;height:36px}.card b{font-size:12px}.card small,.card .key,.card .power-state,#hint{display:none}.card .cost{font-size:11px;padding:1px 3px}footer{gap:4px}#build{padding:6px}header{font-size:12px}#block-info{padding:6px}.barriers{gap:8px}}
-@media(pointer:coarse) and (max-height:500px){header{gap:0;padding:4px 8px}.barriers{display:none}#touch-tip{display:none}.card{min-height:64px}.card img,.card svg{width:26px;height:26px}#status{font-size:12px}#mobile-views button{min-height:44px;padding:3px 14px}footer{gap:2px}}
-@media(max-width:900px),(pointer:coarse){#dock .card b{display:block!important}#mobile-views{display:flex}#block-info{position:relative;z-index:2}#mobile-tools{gap:6px}}
+#touch-tip{font-size:14px;margin:4px 0}
+@media(pointer:coarse){#dock{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.card{min-height:82px;padding:5px 2px}.card img,.card svg{width:36px;height:36px}.card b{font-size:12px}.card small,.card .key,.card .power-state,#hint{display:none}.card .cost{font-size:11px;padding:1px 3px}footer{gap:4px}#build{padding:6px}header{font-size:12px}#block-info{padding:6px}.barriers{gap:8px}}
+@media(pointer:coarse) and (max-height:500px){header{gap:0;padding:4px 8px}.barriers{display:none}#touch-tip{display:none}.card{min-height:64px}.card img,.card svg{width:26px;height:26px}#status{font-size:12px}footer{gap:2px}}
+@media(max-width:900px),(pointer:coarse){#dock .card b{display:block!important}#block-info{position:relative;z-index:2}#mobile-tools{gap:6px}}
 </style>
 </head>
 <body>
@@ -146,7 +146,7 @@ button:focus-visible { outline: 2px solid #c1f7ff; outline-offset: 3px; }
 </header>
 <aside id="exterior" hidden><span>Exterior · looking toward the house</span></aside>
 <footer><div id="status" role="status">Loading the sanctuary…</div>
-<div class="glass" id="build" hidden><div id="mobile-views" aria-label="Build camera"><button data-view="-1">Left</button><button data-view="0">Center</button><button data-view="1">Right</button></div><p id="touch-tip" hidden>Drag to rotate · two fingers to pan or pinch · hold a block thumbnail for help.</p><p id="block-info" class="glass" role="status"></p><div id="dock"></div><div id="mobile-tools" class="mobile-only"><button id="tray-toggle" aria-controls="dock" aria-expanded="false">Change block ▴</button><span id="mobile-selection" aria-live="polite"></span></div><p id="hint"></p><button id="start" class="action">Start Wave</button></div>
+<div class="glass" id="build" hidden><p id="touch-tip" hidden>Drag to rotate · two fingers to pan or pinch · hold a block thumbnail for help.</p><p id="block-info" class="glass" role="status"></p><div id="dock"></div><div id="mobile-tools" class="mobile-only"><button id="tray-toggle" aria-controls="dock" aria-expanded="false">Change block ▴</button><span id="mobile-selection" aria-live="polite"></span></div><p id="hint"></p><button id="start" class="action">Start Wave</button></div>
 <button id="exterior-toggle" hidden aria-pressed="true">Exterior view</button>
 <button id="pulse" class="action" hidden>Overcharge Pulse</button>
 </footer>

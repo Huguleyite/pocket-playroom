@@ -4618,13 +4618,13 @@ let o=rn((Ai-su)/ru,0,1),a=rn((Ai-r)/ou,0,1),{model:l,jaw:c,mouth:h}=ts;a>0?l.po
 }
 for(let u of Rl)u.velocity.y-=i*8.5,u.shard.position.addScaledVector(u.velocity,i),u.shard.rotation.x+=u.spin.x*i,u.shard.rotation.y+=u.spin.y*i,u.shard.rotation.z+=u.spin.z*i}else if(We==="TRANSITION"){po=Math.min(1.8,po+i);let s=po/1.8,r=s<.5?4*s*s*s:1-(-2*s+2)**3/2,o=wl==="BUILD";et.position.lerpVectors(am,o?mu:Ri,r),et.quaternion.slerpQuaternions(lm,o?gu:Rp,r),eu(o?s>.32:s<.68),po>=1.8-1e-8&&(We=wl,on.enabled=o,Il.visible=o&&!Ci,o&&on.update(),eu(o),an=!0)}else We==="DEFENSE"&&hb(i);for(let s of Un)s.pyreCore&&(s.pyreCore.rotation.y+=i*1.5),s.pyreOrbit&&(s.pyreOrbit.rotation.y-=i*.9);for(let[s,r]of zp)s.emissiveIntensity=r*(.75+.25*Math.sin(kt*3));let n=3+Math.sin(kt*1.6)*1.5;for(let s of Bp)s.emissiveIntensity=kp.has(s)?n*.13:n;qM(i),Eo*=Math.exp(-i*7.5)}var Tp=performance.now(),Kh=0,Jh=16.7,pb=0,Ap=0;function Lm(i){requestAnimationFrame(Lm);let e=i-Tp;(!gamePaused&&UM()),Tp=i;let t=Math.min(.1,e/1e3);for(Kh+=t;Kh>=Zh;)db(Zh),Kh-=Zh;updateMobileCamera(t);if(!gamePaused&&We==="BUILD"&&(on.update(),Sn.dirty&&Sn.inside&&Lr(Sn.x,Sn.y),Sn.dirty=!1),We==="DEFENSE"){!un&&je.active&&je.glass&&!je.moved&&i-je.at>320&&(un=!0);let a=je.active&&je.moved&&!je.touch&&!un?1:1-Math.exp(-t*15);gl+=((un?Cm:Al)-gl)*a,_l+=((un?Pm:El)-_l)*a,vp.set(_l,gl,0),et.quaternion.setFromEuler(vp),et.position.copy(Ri),et.position.x+=Eo*.24*Math.sin(i*.119)*Math.cos(i*.052),et.position.y+=Eo*.18*Math.sin(i*.133+1),fb()}if(!gamePaused&&We==="BREACH"&&(et.position.copy(Ri),(ts ? et.lookAt(ts.model.position) : et.lookAt(0,1.45,-2)),
 et.quaternion.slerpQuaternions(hm,et.quaternion,rn((ts&&!Ti ? Ai-su+.1 : Ai)/.23,0,1)),Ai>=su+ru+ou-1e-8)){if(xl<0){xl=i;playBreachCrunch()}else if(i-xl>=DM)ib()}let n=un?45:We==="BUILD"&&mobileLayout.matches?Math.min(105,Math.max(70,2*Math.atan(Math.tan(35*Math.PI/180)/et.aspect)*180/Math.PI)):70;Math.abs(et.fov-n)>.02&&(et.fov+=(n-et.fov)*(1-Math.exp(-t*13)),et.updateProjectionMatrix());let s=1-nn;Ns.uniforms.uCrackIntegrity.value=s,Ns.uniforms.uTime.value=kt,Tl.uniforms.uTime.value=kt,Tl.uniforms.uCrackIntegrity.value=1-Zt;let r=We==="DEFENSE"||We==="BREACH"||We==="RESULT";_u.strength=dn?r?.13:.28:r?.085:.36,Ls&&(!Ht.visible||We!=="BUILD")&&(Ls.visible=!1);for(let[a,l]of Iu)r&&(a.emissiveIntensity=l*.22);for(let a of im)a.intensity=(r?.24:1)*(1.15+.17*Math.sin(kt*3)+$i.value*.22);for(let[a,l]of Lu)a.opacity=r?Math.min(.045,l*.19):l;for(let a of wM)a.visible=!r;nt.frost.style.opacity=0,an&&i>=Ap&&(Rm(),Ap=i+80),Dl.material.uniforms.pixelRatio.value=rt.getPixelRatio();for(let a of tn)a.contact&&(a.contact.position.x=a.model.position.x,a.contact.position.z=a.model.position.z);let o=We==="DEFENSE"&&un;if(o)for(let a of Un)a.model.visible=!1,a.inspectionOutline.visible=!0;if(In.render(t),o)for(let a of Un)a.model.visible=!0,a.inspectionOutline.visible=!1;if(We==="DEFENSE"&&!jh.hidden){let a=null;for(let f of tn)(!a||f.model.position.z>a.z)&&(a=f.model.position);let l=a?rn(a.x,-3,8):2.4,c=a?rn(a.z,-10,-2.5):-5,h=1-Math.exp(-t*6);dp.set(l+1.35,3.4,c-4.6),fp.set(l,.9,c+.65),xo.position.lerp(dp,h),Qh.lerp(fp,h),xo.lookAt(Qh);let u=jh.getBoundingClientRect();rt.setViewport(u.left,innerHeight-u.bottom,u.width,u.height),rt.setScissor(u.left,innerHeight-u.bottom,u.width,u.height),rt.setScissorTest(!0),rt.render(Xe,xo),rt.setScissorTest(!1),rt.setViewport(0,0,innerWidth,innerHeight)}if(e<500&&!document.hidden&&(Jh+=(Math.min(e,100)-Jh)*.05),++pb>50&&!_o&&Jh>23){_o=!0;for(let a=0;a<4;a++){let l=Is[a];l.transmission=0,l.transparent=!0,l.opacity=.36,l.needsUpdate=!0}for(let a of Fp)a.transmission=0,a.transparent=!0,a.opacity=.35,a.depthWrite=!1,a.needsUpdate=!0;xu()}}function mb(){let i=new Set,e=new Set,t=new Set,n=s=>{if(s.geometry&&i.add(s.geometry),s.material)for(let r of Array.isArray(s.material)?s.material:[s.material])e.add(r)};Xe.traverse(n);for(let s of[Hp,Vp,Eu,Gp,Wp,Xp,qp,Yp,Zp,...wu])s?.traverse(n);for(let s of[...Is,...ji,...Up,...Sl,ei,Tu,um,fm])e.add(s);for(let s of[ft,Vn,Pr,Ir,ss,yu])i.add(s);for(let s of i)s.dispose();for(let s of e){for(let r of Object.values(s))r?.isTexture&&t.add(r);s.dispose()}for(let s of t)s.dispose();on.dispose();for(let s of In.passes)s.dispose();In.dispose();for(let s of jp)s.texture.dispose(),s.target.dispose();sm.dispose();for(let s of rm)s.dispose();nu.dispose(),Jp.dispose(),wo.dispose(),Sm.dispose(),wp.dispose(),rt.dispose(),st?.close().catch(()=>{})}addEventListener("pagehide",i=>{i.persisted||mb()});// UI state is independent from wave state: pausing freezes simulation, including transitions.
-let gamePaused=true, touchGestureBlocked=false, viewTween=null;
+let gamePaused=true, touchGestureBlocked=false;
 const mobileInput=mobileLayout;
 const menu=document.getElementById('game-menu');
 const pauseButton=document.getElementById('pause-game');
 function setGamePaused(value){
  if(!value&&gamePaused&&xl>=0)xl=performance.now();gamePaused=value;menu.hidden=!value;on.enabled=!value&&We==='BUILD';
- je.active=un=fn.visible=false;touchGestureBlocked=true;viewTween=null;Po();
+ je.active=un=fn.visible=false;touchGestureBlocked=true;Po();
  document.getElementById('menu-title').textContent='Paused';
  document.getElementById('resume-game').textContent='Resume';
  if(!value){try{if(mobileInput.matches&&!localStorage.getItem('chroma-touch-tip-v1')){document.getElementById('touch-tip').hidden=false;localStorage.setItem('chroma-touch-tip-v1','1')}}catch{document.getElementById('touch-tip').hidden=false}}
@@ -4648,12 +4648,12 @@ for(const [index,button]of [...nt.dock.children].entries()){
 }
 const touchPointers=new Set();
 ri.addEventListener('pointerdown',event=>{
- viewTween=null;
+ 
  if(event.pointerType!=='touch')return;
  if(touchPointers.size===0)touchGestureBlocked=false;
  touchPointers.add(event.pointerId);
  if(touchPointers.size>1){touchGestureBlocked=true;je.moved=true;je.active=false;un=false}
- viewTween=null;
+ 
 },{capture:true});
 function endTouch(event){touchPointers.delete(event.pointerId);if(event.type!=='pointerup')touchGestureBlocked=true}
 ri.addEventListener('pointerup',endTouch,{capture:true});ri.addEventListener('pointercancel',endTouch,{capture:true});
@@ -4669,15 +4669,11 @@ function updateMobileCamera(dt){
  on.minPolarAngle=.35;on.maxPolarAngle=.95;on.minDistance=11;on.maxDistance=25;
  on.enabled=!gamePaused&&We==='BUILD';
  if(gamePaused||We!=='BUILD')return;
- if(viewTween){viewTween.time=Math.min(1,viewTween.time+dt/.45);const t=viewTween.time;const ease=t*t*(3-2*t);on.target.lerpVectors(viewTween.target,pu,ease);et.position.lerpVectors(viewTween.from,viewTween.to,ease);if(t===1)viewTween=null}
+
  const before=on.target.clone();on.target.x=rn(on.target.x,buildLeft+2,buildRight-2);on.target.y=rn(on.target.y,.5,2);on.target.z=rn(on.target.z,-7.2,-3.2);et.position.add(on.target.clone().sub(before));
  et.position.y=Math.max(5.5,et.position.y);
 }
-for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>{
- if(gamePaused||We!=='BUILD')return;
- const angle=initialBuildAngle+Number(button.dataset.view)*1.1;
- viewTween={time:0,from:et.position.clone(),target:on.target.clone(),to:pu.clone().add(pt(Math.sin(angle)*13,9,Math.cos(angle)*13))};
-};
+
 on.enabled=false;
 
 Rm();requestAnimationFrame(Lm);
