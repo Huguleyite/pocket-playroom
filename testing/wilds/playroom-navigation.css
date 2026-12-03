@@ -1,0 +1,9 @@
+.playroom-home{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-height:44px;max-width:100%;padding:8px 10px;font:14px system-ui,sans-serif;text-decoration:none;pointer-events:auto;touch-action:manipulation;box-sizing:border-box;border:1px solid var(--exit-border);border-radius:var(--exit-radius);color:var(--exit-ink);background:var(--exit-bg)}
+.playroom-home:hover{border-color:var(--exit-ink);filter:brightness(1.1)}
+.playroom-home:focus-visible{outline:3px solid var(--exit-ink);outline-offset:2px}
+.home-short{display:none}dialog>.playroom-home{position:sticky;top:0;z-index:5;margin-bottom:12px}
+@media(max-width:820px){header .home-full,.game-exits .home-full{display:none}header .home-short,.game-exits .home-short{display:inline}}
+:root{--exit-border:#a7b49b;--exit-radius:8px;--exit-ink:#324737;--exit-bg:#fcf8ed}.masthead{height:auto!important;min-height:44px;flex-wrap:wrap;gap:8px}.masthead .top-actions{margin-left:auto}@media(max-width:599px){.masthead .wordmark{font-size:20px}.masthead .wordmark small{display:none}}
+
+.playroom-home .home-full,.playroom-home .home-short{font:inherit;color:inherit;letter-spacing:normal}
+#overlay>.playroom-home,#veil .card>.playroom-home{margin-bottom:12px}

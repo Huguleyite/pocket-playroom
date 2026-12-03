@@ -1,0 +1,9 @@
+.playroom-home{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-height:44px;max-width:100%;padding:8px 10px;font:14px system-ui,sans-serif;text-decoration:none;pointer-events:auto;touch-action:manipulation;box-sizing:border-box;border:1px solid var(--exit-border);border-radius:var(--exit-radius);color:var(--exit-ink);background:var(--exit-bg)}
+.playroom-home:hover{border-color:var(--exit-ink);filter:brightness(1.1)}
+.playroom-home:focus-visible{outline:3px solid var(--exit-ink);outline-offset:2px}
+.home-short{display:none}dialog>.playroom-home{position:sticky;top:0;z-index:5;margin-bottom:12px}
+@media(max-width:820px){header .home-full,.game-exits .home-full{display:none}header .home-short,.game-exits .home-short{display:inline}}
+:root{--exit-border:#8d779d;--exit-radius:6px;--exit-ink:#fff5db;--exit-bg:#463655}header{flex-wrap:wrap}.game-exits{display:inline-flex;align-items:center;gap:4px;justify-self:end}.game-exits .playroom-home{font-size:12px;padding:5px 7px}.stats .game-exits #gameSettings{min-height:44px;min-width:44px}header .playroom-home{color:#463655;background:#fff5db}
+
+.playroom-home .home-full,.playroom-home .home-short{font:inherit;color:inherit;letter-spacing:normal}
+#overlay>.playroom-home,#veil .card>.playroom-home{margin-bottom:12px}
