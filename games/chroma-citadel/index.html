@@ -118,6 +118,16 @@ button:focus-visible { outline: 2px solid #c1f7ff; outline-offset: 3px; }
   #mobile-selection{background:#0a1425ec;border-radius:9px;padding:8px;max-width:55%}
 }
 #instructions{max-width:min(92vw,480px);max-height:85dvh;overflow:auto;background:#0b182a;color:#e7faff;border:1px solid #79bccc;border-radius:18px;padding:22px;font:15px system-ui}#instructions::backdrop{background:#020611cc}#instructions h2{margin-top:0}#instructions p{line-height:1.5}#instructions button{width:100%}#controls-help{pointer-events:auto}#controls-help summary{cursor:pointer;padding:8px 0}#controls-help p{margin:5px 0;line-height:1.4}
+/* Mobile controls and safe-area navigation. */
+#hud{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+.playroom-home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;color:#fff0c5;background:#13243b;border:1px solid #dfc89c88;border-radius:9px;text-decoration:none;pointer-events:auto}
+#game-menu{position:fixed;inset:0;margin:auto;width:min(92vw,420px);max-height:calc(100dvh - 32px);overflow:auto;height:max-content;z-index:60;text-align:center;pointer-events:auto}
+#game-menu::before{content:'';position:fixed;inset:0;background:#020916b8;z-index:-1}
+#game-menu button,#game-menu a{margin:5px}#block-info{opacity:0;transition:opacity .3s;pointer-events:none;margin:0;padding:8px 12px;font-size:14px}#block-info.open{opacity:1}
+#mobile-views{display:none;gap:6px;justify-content:center}#touch-tip{font-size:14px;margin:4px 0}
+@media(pointer:coarse){#mobile-views{display:flex}#dock{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.card{min-height:82px;padding:5px 2px}.card img,.card svg{width:36px;height:36px}.card b{font-size:12px}.card small,.card .key,.card .power-state,#hint{display:none}.card .cost{font-size:11px;padding:1px 3px}footer{gap:4px}#build{padding:6px}header{font-size:12px}#block-info{padding:6px}.barriers{gap:8px}}
+@media(pointer:coarse) and (max-height:500px){header{gap:0;padding:4px 8px}.barriers{display:none}#touch-tip{display:none}.card{min-height:64px}.card img,.card svg{width:26px;height:26px}#status{font-size:12px}#mobile-views button{min-height:44px;padding:3px 14px}footer{gap:2px}}
+@media(max-width:900px),(pointer:coarse){#dock .card b{display:block!important}#mobile-views{display:flex}#block-info{position:relative;z-index:2}#mobile-tools{gap:6px}}
 </style>
 </head>
 <body>
@@ -126,7 +136,7 @@ button:focus-visible { outline: 2px solid #c1f7ff; outline-offset: 3px; }
 <div id="hud">
 <header class="glass">
 <div id="mobile-top" class="mobile-only"><span id="mobile-stats"></span></div>
-<div id="details-content"><details id="controls-help"><summary>Controls &amp; instructions</summary><p>Select a block, then tap or click the grid or a cube face to place it. On mobile, use Change block to open the tray.</p><p><strong>Stack 3 matching blocks vertically</strong> to activate Pyre, Bastion, Siphon, or Pulse Mine abilities. Obsidian provides armor.</p><p>Drag to rotate the build view. On desktop, scroll to zoom and use keys 1–6 to select a tool. Demolish refunds half the block cost.</p><p>Start Wave when ready. During battle, drag to look. Press and hold the front window to see enemies through your blocks. Use Exterior view to watch your defenses.</p><p>Protect both entrances. A window or door breach ends the game.</p><button id="show-instructions">Open instructions</button></details><div class="row"><strong>CHROMA CITADEL</strong><span id="phase"></span><button id="audio" aria-pressed="false">Mute</button><input id="volume" aria-label="Master volume" type="range" min="0" max="1" step=".01" value=".45"></div>
+<div id="details-content"><details id="controls-help"><summary>Controls &amp; instructions</summary><p>Select a block, then tap or click the grid or a cube face to place it. On mobile, use Change block to open the tray.</p><p><strong>Stack 3 matching blocks vertically</strong> to activate Pyre, Bastion, Siphon, or Pulse Mine abilities. Obsidian provides armor.</p><p>Drag to rotate the build view. On desktop, scroll to zoom and use keys 1–6 to select a tool. Demolish refunds half the block cost.</p><p>Start Wave when ready. During battle, drag to look. Press and hold the front window to see enemies through your blocks. Use Exterior view to watch your defenses.</p><p>Protect both entrances. A window or door breach ends the game.</p><button id="show-instructions">Open instructions</button></details><div class="row"><strong>CHROMA CITADEL</strong><span id="phase"></span><button id="pause-game" aria-label="Pause game">Pause</button><button id="audio" aria-pressed="false">Mute</button><input id="volume" aria-label="Master volume" type="range" min="0" max="1" step=".01" value=".45"></div>
 <div class="row"><span id="lumens"></span><span id="wave"></span><span id="count"></span><span id="integrity"></span></div>
 <div class="barriers">
 <label>Window <meter id="glass" min="0" max="1" low=".25" high=".65" optimum="1" value="1"></meter></label>
@@ -136,13 +146,13 @@ button:focus-visible { outline: 2px solid #c1f7ff; outline-offset: 3px; }
 </header>
 <aside id="exterior" hidden><span>Exterior · looking toward the house</span></aside>
 <footer><div id="status" role="status">Loading the sanctuary…</div>
-<div class="glass" id="build" hidden><div id="dock"></div><div id="mobile-tools" class="mobile-only"><button id="tray-toggle" aria-controls="dock" aria-expanded="false">Change block ▴</button><span id="mobile-selection" aria-live="polite"></span></div><p id="hint"></p><button id="start" class="action">Start Wave</button></div>
+<div class="glass" id="build" hidden><div id="mobile-views" aria-label="Build camera"><button data-view="-1">Left</button><button data-view="0">Center</button><button data-view="1">Right</button></div><p id="touch-tip" hidden>Drag to rotate · two fingers to pan or pinch · hold a block thumbnail for help.</p><p id="block-info" class="glass" role="status"></p><div id="dock"></div><div id="mobile-tools" class="mobile-only"><button id="tray-toggle" aria-controls="dock" aria-expanded="false">Change block ▴</button><span id="mobile-selection" aria-live="polite"></span></div><p id="hint"></p><button id="start" class="action">Start Wave</button></div>
 <button id="exterior-toggle" hidden aria-pressed="true">Exterior view</button>
 <button id="pulse" class="action" hidden>Overcharge Pulse</button>
 </footer>
-<section id="result" class="glass" hidden><h1 id="outcome"></h1><p id="report"></p><button id="restart" class="action">Restart</button></section>
+<section id="result" class="glass" hidden><h1 id="outcome"></h1><p id="report"></p><button id="restart" class="action">Restart</button><p><a class="playroom-home" href="https://pocketplayroom.com/#home">Back to Pocket Playroom</a></p></section>
 </div>
-<script>
+<section id="game-menu" class="glass"><h1 id="menu-title">Chroma Citadel</h1><p id="menu-copy">Protect the window and door. Stack three matching blocks to activate a node.</p><button id="resume-game" class="action">Play</button><p><a class="playroom-home" href="https://pocketplayroom.com/#home">Back to Pocket Playroom</a></p></section><script>
 setTimeout(() => {
   if (!document.getElementById('phase').textContent &&
       document.getElementById('status').textContent === 'Loading the sanctuary…') {
