@@ -200,6 +200,17 @@ main.sanctuary.focused #focusScene{pointer-events:auto}
 #advanceLevel,#next{background:#bceaff;color:#10213a;border:2px solid #e4f7ff;font-weight:700;min-height:46px;padding:10px 22px;box-shadow:0 0 18px #81c9ff45}
 #advanceLevel[hidden]{display:none}
 #advanceLevel{justify-self:center}
+/* Collection exit stays outside the collapsible controls. */
+.playroom-home{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-height:44px;padding:7px 10px;font:inherit;color:inherit;background:#141d43;border:1px solid #577eb6;border-radius:8px;text-decoration:none}
+.playroom-home:focus-visible{outline:2px solid #b8e4ff;outline-offset:3px}
+.home-short{display:none}
+@media(hover:hover){.playroom-home:hover{background:#202d45;border-color:#b8e4ff}}
+@media(max-width:820px),(pointer:coarse) and (max-height:650px){
+  header .home-full{display:none}header .home-short{display:inline}
+  header .playroom-home{font-size:14px;padding:7px 9px}
+  header h1{font-size:clamp(16px,4.5vw,22px);min-width:0}
+  header #controlsToggle{margin-left:auto}
+}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.1/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.1/examples/jsm/"}}
@@ -208,6 +219,7 @@ main.sanctuary.focused #focusScene{pointer-events:auto}
 <body>
 <main>
 <header>
+  <a class="playroom-home" href="https://pocketplayroom.com/" aria-label="Back to Pocket Playroom"><span class="home-full">← Pocket Playroom</span><span class="home-short" aria-hidden="true">← Home</span></a>
   <h1>Resonance Spire</h1>
   <button class="mobileToggle" id="controlsToggle" aria-controls="topControls" aria-expanded="true">Controls</button>
   <div id="topControls">
@@ -261,10 +273,12 @@ main.sanctuary.focused #focusScene{pointer-events:auto}
     <li>Drag to orbit and scroll or pinch to zoom. With the build area focused, use arrow keys to select a cell, Enter to place, and Delete to remove.</li>
   </ol>
   <form method="dialog"><button>Back to puzzle</button></form>
+  <p><a class="playroom-home" href="https://pocketplayroom.com/" aria-label="Back to Pocket Playroom"><span class="home-full">← Pocket Playroom</span><span class="home-short" aria-hidden="true">← Home</span></a></p>
 </dialog>
 <dialog id="victory">
   <form method="dialog">
     <h2>Spire in harmony</h2><p id="victoryText"></p>
+    <p><a class="playroom-home" href="https://pocketplayroom.com/" aria-label="Back to Pocket Playroom"><span class="home-full">← Pocket Playroom</span><span class="home-short" aria-hidden="true">← Home</span></a></p>
     <button value="stay">Keep looking</button><button id="next" value="next">Next Level</button>
   </form>
 </dialog>
