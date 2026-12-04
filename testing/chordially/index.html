@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Chordially, Sim</title>
+<link rel="stylesheet" href="beatmaker.css">
 <style>
 :root{--surface-1:#f3f2ee;--surface-2:#ffffff;--border:rgba(31,30,29,.15);--border-strong:rgba(31,30,29,.32);--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--bg-accent:#e4effb;--text-accent:#185fa5;--border-accent:#378add;--fill-accent:#2a7bd0;--font-mono:ui-monospace,Consolas,Menlo,monospace}
 @media (prefers-color-scheme:dark){:root{--surface-1:#1b1b19;--surface-2:#272725;--border:rgba(240,238,230,.15);--border-strong:rgba(240,238,230,.34);--text-primary:#f0eee6;--text-secondary:#b4b2a9;--bg-accent:#16324f;--text-accent:#8cc2f5;--border-accent:#378add;--fill-accent:#4a9be8}}
@@ -43,6 +44,50 @@ h1{font-size:18px;font-weight:600;margin:0}
 .k{position:absolute;top:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;font-size:11px;padding:0 0 4px;border:1px solid #888780;border-radius:0 0 4px 4px;user-select:none;touch-action:manipulation}
 .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
 .note{font-size:12px;color:var(--text-secondary)}
+#picker{border-top:1px solid var(--border);margin-top:10px;padding-top:10px}
+#picker[hidden],#pvbar[hidden]{display:none}
+#kbcard.inpick{border-color:var(--border-accent);margin:10px 0 0}
+#pvbar{margin-top:8px}
+#kbcard.preview{border-style:dashed;border-width:2px}
+#pvbar [aria-disabled=true]{opacity:.5}
+.tiles button:disabled,.brow button:disabled{opacity:.35}
+#kbcard.inpick{padding:8px 10px}
+#kbcard.inpick #name{font-size:19px!important}
+#kbcard.inpick .legend{display:none}
+#kbcard.inpick #clear,#kbcard.inpick #pvbar button{font-size:12px;padding:3px 8px;min-height:30px}
+#kbcard.inpick #pvbar .r{gap:5px}
+#kbcard.inpick #kb{min-width:0;height:112px}
+#kbcard.inpick .k{font-size:9px;overflow:hidden}
+@media (min-height:560px){#kbslot{position:sticky;top:0;z-index:5}}
+@media (max-height:699px){
+  #kbcard.inpick{padding:5px 8px;margin-top:6px}
+  #kbcard.inpick>.r:first-child{margin-bottom:3px!important}
+  #kbcard.inpick #name{font-size:16px!important}
+  #kbcard.inpick #notes,#kbcard.inpick #state{font-size:11px!important;line-height:1.3}
+  #kbcard.inpick #kb{height:80px}
+  #kbcard.inpick #pvbar{margin-top:5px}
+  #kbcard.inpick #clear,#kbcard.inpick #pvbar button{min-height:28px;padding:2px 7px}
+  #kbcard.inpick #pvmsg{margin-top:2px!important}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:560px){
+  main{max-width:960px}
+  #pickwrap.wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+  #pickwrap.wide #kbslot{position:sticky;top:0;z-index:5}
+  #pickwrap.wide #kbcard.inpick{margin:0}
+  #pickwrap.wide #picker{border-top:0;margin:0;padding:0}
+  #kbcard.inpick #kb{height:84px}
+  #kbcard.inpick #notes{font-size:11px!important}
+}
+.sub{font-size:12px;font-weight:600;color:var(--text-secondary);margin:12px 0 0}
+#kbcard:not(.inpick) #vrow{display:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+.tile{height:auto;min-height:48px;padding:5px 4px;min-width:0;overflow-wrap:anywhere}
+.tile b{display:block;font-weight:600}
+.tile small{display:block;font-size:11px;color:var(--text-secondary)}
+.pl{font-size:12px;color:var(--text-secondary);width:56px}
+.brow{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
+.brow .pl{padding-top:8px}
+.brow .r{flex:1;gap:6px}
 #bpm{width:72px}
 @media (max-width:480px){body{padding:8px}.c{padding:10px}.sl{font-size:12px!important}.step{grid-template-columns:36px repeat(16,minmax(0,1fr));gap:2px}}
 </style>
@@ -63,28 +108,44 @@ h1{font-size:18px;font-weight:600;margin:0}
   <div class="r" style="justify-content:space-between;margin-bottom:8px"><h2 class="h" style="margin:0">Chord loop</h2><span id="count" class="note"></span></div>
   <div id="lane" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px"></div>
   <div class="r">
-    <label>This chord lasts <select id="len"><option value="0.25">&frac14; bar</option><option value="0.5">&frac12; bar</option><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option></select></label>
+    <label><span id="lenlabel">Chord 1 lasts</span> <select id="len"><option value="0.25">&frac14; bar</option><option value="0.5">&frac12; bar</option><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option></select></label>
     <button id="left" type="button" aria-label="Move chord earlier">&larr;</button>
     <button id="right" type="button" aria-label="Move chord later">&rarr;</button>
     <button id="copy" type="button">Copy</button>
     <button id="del" type="button">Remove</button>
   </div>
   <div id="loopmsg" role="status" class="note"></div>
+  <div class="r" style="margin-top:8px"><button id="pick" type="button" aria-expanded="false" aria-controls="picker">+ Pick a chord</button></div>
+  <div id="pickwrap">
+  <div id="kbslot"></div>
+  <div id="picker" hidden>
+    <div class="r">
+      <label>Key <select id="key"></select></label>
+      <select id="mode" aria-label="Major or minor"><option value="major">major</option><option value="minor">minor</option></select>
+    </div>
+    <div class="r" style="margin-top:8px" id="tabs"><button type="button" data-t="key">In key</button><button type="button" data-t="all">All types</button><button type="button" data-t="build">Build it</button><button type="button" data-t="saved">&#9733; Saved</button></div>
+    <div id="pbody"></div>
+  </div>
+  </div>
 </div>
 
-<div class="c">
+<div id="kbhome"></div>
+<div class="c" id="kbcard">
   <div class="r" style="justify-content:space-between;margin-bottom:8px">
     <div><span id="name" style="font-size:24px;font-weight:600"></span> <span id="alt" class="note" style="font-size:13px"></span><div id="notes" class="note" style="font-size:13px"></div></div>
     <button id="clear" type="button">Clear keys</button>
   </div>
-  <div class="kbwrap"><div id="kb"></div></div>
-  <div class="r note" style="margin-top:6px"><span class="sw" style="background:#5DCAA5"></span>Left hand<span class="sw" style="background:#AFA9EC"></span>Right hand</div>
+  <div id="state" class="note" role="status" hidden></div>
+  <div class="kbwrap"><div id="kb" role="group" aria-label="Piano keys. Arrow keys move between notes."></div></div>
+  <div class="r note legend" style="margin-top:6px"><span class="sw" style="background:#5DCAA5"></span>Left hand<span class="sw" style="background:#AFA9EC"></span>Right hand</div>
+  <div id="pvbar" hidden><div class="r"><button id="hear" type="button">Hear</button><button id="add" type="button">Add to loop</button><button id="repl" type="button">Replace</button><button id="back" type="button" aria-label="Discard preview" title="Discard preview">&#10005;</button></div><div class="r" id="vrow" role="group" aria-label="Voicing" style="margin-top:5px"><button type="button" data-v2="down" aria-label="Inversion down">Inv &#8595;</button><button type="button" data-v2="up" aria-label="Inversion up">Inv &#8593;</button><button type="button" data-v2="open" title="Open or close the voicing" aria-pressed="false">Open</button><button type="button" data-v2="reset" title="Back to the standard voicing">Reset</button><button type="button" id="fav" aria-label="Favorite" aria-pressed="false">&#9734;</button></div><div id="pvmsg" role="status" class="note" style="margin-top:4px"></div></div>
 </div>
 
-<div class="c">
+<div class="c" id="legacy-beat" hidden>
   <div class="r" style="justify-content:space-between;margin-bottom:8px"><h2 class="h" style="margin:0">Beat</h2><div class="r"><button class="st" data-p="0" type="button">Trapsoul</button><button class="st" data-p="1" type="button">Cloud R&amp;B</button><button id="beatclear" type="button" title="Empty every step in this pattern" style="margin-left:8px">Clear</button><button id="beatreset" type="button" title="Bring back this pattern's starting beat">Reset</button></div></div>
   <div id="grid"></div>
 </div>
+<div class="c" id="beatmaker" aria-label="Rhythmically, Sim beatmaker"></div>
 
 <div class="c">
   <h2 class="h">Arpeggiator</h2>
@@ -120,13 +181,15 @@ h1{font-size:18px;font-weight:600;margin:0}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const N = ['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const FLATS = ['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const SHARPS = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const N = [...FLATS]; // respelled in place to suit the chosen key
 const STORE = 'chordially-sim-v1';
 const SOUNDS = ['Grand piano','Electric piano','Soft pad','Airy pad','Pluck','Synth bell','Organ','Analog lead','808 bass'];
 const PARTS = [['chords','Chords'],['arp','Arpeggio'],['bass','Bass']];
 const SHAPES = [['bright','Brightness'],['attack','Attack'],['release','Release'],['reverb','Reverb'],['delay','Delay'],['chorus','Chorus'],['volume','Volume']];
 const ROWS = [['kick','Kick'],['snare','Snare'],['hat','Hat'],['bass','808']];
-const STEMS = [['full','Full mix'],['chords','Chords'],['arp','Arpeggio'],['drums','Drums'],['bass','808']];
+const STEMS = [['full','Full mix'],['chords','Chords'],['arp','Arpeggio'],['drums','Beat'],['bass','808']];
 
 /* ---------- chord naming ---------- */
 const FULL = [['','0,4,7'],['m','0,3,7'],['dim','0,3,6'],['aug','0,4,8'],['sus4','0,5,7'],['sus2','0,2,7'],['5','0,7'],
@@ -165,10 +228,49 @@ function chordNames(notes) {
   if (!found.length && pcs.length === 2) found.push(N[bass] + '+' + N[pcs.find(p => p !== bass)]);
   return found;
 }
-const chordLabel = notes => chordNames(notes)[0] || (notes.length ? 'Custom' : 'Empty');
+const LETTERS = 'CDEFGAB', NATURAL = [0,2,4,5,7,9,11];
+const ACC = {'-2':'𝄫', '-1':'♭', 0:'', 1:'♯', 2:'𝄪'};
+const offBy = (pc, letter) => (pc - NATURAL[letter] + 18) % 12 - 6;
+const pcOf = name => (NATURAL[LETTERS.indexOf(name[0])] + (name.includes('𝄪') ? 2 : name.includes('𝄫') ? -2 : name.includes('♯') ? 1 : name.includes('♭') ? -1 : 0) + 12) % 12;
+/* spell a chord tone by its letter above the root: a third is two letters up, and so on */
+function toneName(root, pc, ivs, sharpNine) {
+  const i = (pc - pcOf(root) + 12) % 12, third = ivs.includes(4) || ivs.includes(3);
+  let step = [0,1,1,2,2,3,3,4,4,5,6,6][i];
+  if (i === 3 && (ivs.includes(4) || sharpNine)) step = 1;                       // sharp nine
+  if (i === 6) step = ivs.includes(7) || (ivs.includes(4) && (ivs.includes(8) || ivs.includes(11))) ? 3 : 4;
+  if (i === 8 && ivs.includes(7)) step = 5;
+  if (i === 9 && third && ivs.includes(3) && ivs.includes(6) && !ivs.includes(7) && !ivs.includes(10) && !ivs.includes(11) && !ivs.includes(4)) step = 6; // diminished seventh
+  const letter = (LETTERS.indexOf(root[0]) + step) % 7, d = offBy(pc, letter);
+  return ACC[d] === undefined ? N[pc] : LETTERS[letter] + ACC[d];
+}
+const rootIn = label => (label.match(/^[A-G](?:♯|♭|𝄪|𝄫)?/) || [''])[0];
+function spelled(chord) {
+  const label = chordLabel(chord), root = rootIn(label), notes = chord.notes;
+  if (!root || label === 'Custom') return m => N[m % 12];
+  const ivs = notes.map(m => (m - pcOf(root) + 120) % 12);
+  return m => toneName(root, m % 12, ivs, label.includes('♯9'));
+}
+function octaveName(name, m) { const acc = offBy(m % 12, LETTERS.indexOf(name[0])); return name + (Math.floor((m - acc) / 12) - 1); }
+function engineNames(notes) {
+  return chordNames(notes).map(n => {
+    const [head, bass] = n.split(/\/(?=[A-G])/), root = rootIn(head);
+    return bass ? `${head}/${toneName(root, pcOf(bass), notes.map(m => (m - pcOf(root) + 120) % 12))}` : n;
+  });
+}
+/* a picked chord keeps the name it was picked by until its keys are changed */
+function chordLabel(chord) {
+  if (chord.def && chord.notes.length) return (chord.def.n || N[chord.def.r]) + chord.def.q;
+  return engineNames(chord.notes)[0] || (chord.notes.length ? 'Custom' : 'Empty');
+}
 
 /* ---------- state ---------- */
-const mk = (notes, bars) => ({notes, bars});
+const mk = (notes, bars, def, from) => {
+  const c = def ? {notes, bars, def:{...def}} : {notes, bars};
+  for (const k of ['home','closed']) if (from && goodNotes(from[k])) c[k] = [...from[k]];
+  return c;
+};
+const goodNotes = a => Array.isArray(a) && a.length > 0 && a.length <= 16 && a.every(m => Number.isInteger(m) && m >= 36 && m <= 71);
+const goodDef = d => d && (d.n === undefined || (typeof d.n === 'string' && /^[A-G](♯|♭|𝄪|𝄫)?$/.test(d.n))) && Number.isInteger(d.r) && d.r >= 0 && d.r < 12 && typeof d.q === 'string' && /^[a-z0-9♭♯\/() ]{0,40}$/.test(d.q);
 const LENGTHS = [0.25, 0.5, 1, 2, 4];
 const barText = b => `${b === 0.25 ? '\u00bc' : b === 0.5 ? '\u00bd' : b} bar${b > 1 ? 's' : ''}`;
 /* short chords can leave a loop mid-bar; cycle them until it lands on a bar line so the beat stays steady */
@@ -190,6 +292,8 @@ function defaults() {
       arp:{sound:'Pluck',layer:'None',shape:shape(65,5,20,35,25,10,68)},
       bass:{sound:'808 bass',layer:'None',shape:shape(60,0,10,0,0,0,75)}
     },
+    key:9, mode:'minor', tab:'key', color:1, build:{root:9, q:'Minor', sev:'7', add:['9']},
+    favs:[], recent:[],
     shapePart:'chords', stems:{full:true,chords:true,arp:false,drums:false,bass:false}, rep:'4'
   };
 }
@@ -199,12 +303,22 @@ function loadState() {
     const s = JSON.parse(localStorage.getItem(STORE));
     if (!s || !Array.isArray(s.chords) || !s.chords.length || !s.parts || !s.styles) return d;
     const out = Object.assign(d, s);
-    out.chords = s.chords.slice(0,8).map(c => mk((c.notes || []).filter(m => Number.isInteger(m) && m >= 36 && m <= 71), LENGTHS.includes(c.bars) ? c.bars : 1));
+    out.chords = s.chords.slice(0,8).map(c => mk((c.notes || []).filter(m => Number.isInteger(m) && m >= 36 && m <= 71), LENGTHS.includes(c.bars) ? c.bars : 1, goodDef(c.def) ? c.def : null, c));
     out.cur = Math.min(Math.max(0, s.cur | 0), out.chords.length - 1);
+    if (!(Number.isInteger(out.key) && out.key >= 0 && out.key < 12)) out.key = d.key;
+    if (!['major','minor'].includes(out.mode)) out.mode = d.mode;
+    if (!['key','all','build','saved'].includes(out.tab)) out.tab = d.tab;
+    const keep = (list, max) => (Array.isArray(list) ? list : []).filter(c => c && Array.isArray(c.notes) && c.notes.length && c.notes.every(m => Number.isInteger(m) && m >= 36 && m <= 71)).slice(0, max).map(c => mk([...c.notes], 1, goodDef(c.def) ? c.def : null, c));
+    out.favs = keep(s.favs, 24); out.recent = keep(s.recent, 8);
+    if (![0,1,2].includes(out.color)) out.color = d.color;
+    const b = out.build;
+    if (!b || !Array.isArray(b.add) || !Number.isInteger(b.root) || b.root < 0 || b.root > 11 || !['Major','Minor','Dim','Aug','Sus2','Sus4'].includes(b.q) || !['None','6','7','Maj7'].includes(b.sev)) out.build = d.build;
+    else b.add = b.add.filter(a => ['♭9','9','♯9','11','♯11','13'].includes(a));
     return out;
   } catch (e) { return d; }
 }
 let S = loadState(), saveTimer = 0;
+let beatmaker = null;
 function writeState() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(writeState, 150); }
 addEventListener('pagehide', writeState);
@@ -235,7 +349,13 @@ function buildLoop() {
   let beats = 0;
   for (let n = loopCycles(S.chords); n > 0; n--)
     S.chords.forEach((c, index) => { if (c.notes.length) { spans.push({index, chord:c, start:beats, len:c.bars * 4}); beats += c.bars * 4; } });
-  const L = beats || 4;
+  let L = beats || 4;
+  if (beatmaker) {
+    const period = beatmaker.length(), gcd = (a,b) => b ? gcd(b,a%b) : a;
+    const combined = L * period / gcd(L,period), original = [...spans];
+    for (let at=L; at<combined; at+=L) for (const sp of original) spans.push({...sp,start:sp.start+at});
+    L = combined;
+  }
   const step = +S.speed, whole = x => Math.abs(x - Math.round(x)) < 1e-6, triplet = whole(step * 6) && !whole(step * 4);
   const warp = b => swingBeat(b, S.swing);
   const holdChords = S.fullChord || !partSounds('arp').length; // the arpeggio stands alone unless asked otherwise
@@ -255,7 +375,7 @@ function buildLoop() {
   const hits = [];
   for (let bar = 0; bar < L / 4; bar++) {
     for (const [row] of ROWS) {
-      if (S.mute[row]) continue;
+      if (S.mute[row] || (beatmaker && (row !== 'bass' || beatmaker.bass() !== 'follow'))) continue;
       for (const s of rowSteps(row)) {
         const t = warp(bar * 4 + s * 0.25);
         if (row === 'bass') {
@@ -266,7 +386,7 @@ function buildLoop() {
     }
   }
   // a chord shorter than a bar can fall between 808 steps; give it one note on its first beat
-  if (!S.mute.bass && rowSteps('bass').length) for (const sp of spans)
+  if (!S.mute.bass && (!beatmaker || beatmaker.bass() === 'follow') && rowSteps('bass').length) for (const sp of spans)
     if (sp.len < 4 && !hits.some(h => h.sp === sp)) hits.push({t:sp.start, sp});
   hits.sort((a,b) => a.t - b.t);
   hits.forEach((h, i) => {
@@ -274,6 +394,7 @@ function buildLoop() {
     const midi = bassNote(h.sp.chord), before = bassNote(hits[(i - 1 + hits.length) % hits.length].sp.chord);
     events.push({part:'bass', t:h.t, end:Math.min(next, h.sp.start + h.sp.len), midi, offset:0, vel:1, glide:before !== midi ? before : null});
   });
+  if (beatmaker) events.push(...beatmaker.events(L));
   events.sort((a,b) => a.t - b.t);
   return {L, events, spans};
 }
@@ -475,7 +596,8 @@ function drum(graph, kind, t) {
 }
 const partSounds = id => [S.parts[id].sound, S.parts[id].layer].filter(x => x && x !== 'None');
 const layerLevel = (sounds, i) => sounds.length > 1 && i > 0 ? 0.75 : 1;
-function playEvent(graph, ev, time, spb, loopTime) {
+function playEvent(graph, ev, time, spb, absoluteBeat) {
+  if (ev.beatNote) { beatmaker.schedule(graph,ev,time,absoluteBeat); return; }
   if (ev.part === 'drums') { drum(graph, ev.drum, time); return; }
   const sounds = partSounds(ev.part);
   if (!sounds.length) return;
@@ -510,7 +632,7 @@ function tick() {
     for (const ev of loop.events) {
       if (ev.t < rel - 1e-9 || ev.t >= relEnd - 1e-9) continue;
       const when = play.anchorTime + (play.loopStart + ev.t - play.anchorBeat) * spb;
-      playEvent(play.graph, ev, Math.max(when, actx.currentTime), spb);
+      playEvent(play.graph, ev, Math.max(when, actx.currentTime), spb, play.loopStart + ev.t);
     }
     play.sched = segEnd;
   }
@@ -521,9 +643,11 @@ function paint() {
   let playing = -1;
   if (b >= 0) { const rel = ((b - play.loopStart) % loop.L + loop.L) % loop.L; const sp = loop.spans.find(x => rel >= x.start && rel < x.start + x.len); if (sp) playing = sp.index; }
   [...$('lane').children].forEach((el, i) => el.classList.toggle('play', i === playing));
+  if (beatmaker) beatmaker.paint(b);
   play.frame = requestAnimationFrame(paint);
 }
 function startPlay() {
+  if (beatmaker && !beatmaker.inspect().ready) { $('msg').textContent = 'Loading the saved beat…'; return; }
   ensureAudio();
   const graph = createGraph(actx, limiter, 0.65);
   play = {graph, bpm:S.bpm, anchorBeat:0, anchorTime:actx.currentTime + 0.1, loopStart:0, sched:0};
@@ -531,6 +655,7 @@ function startPlay() {
   $('play').innerHTML = '&#9632;&#xFE0E; Stop'; $('play').classList.add('on');
 }
 function stopPlay() {
+  if (beatmaker) beatmaker.stop();
   if (!play) return;
   clearInterval(play.timer); cancelAnimationFrame(play.frame);
   const g = play.graph, now = actx.currentTime;
@@ -545,7 +670,7 @@ function setTempo(bpm) {
   if (play) { const now = actx.currentTime, b = beatNow(); play.anchorBeat = b; play.anchorTime = now; play.bpm = bpm; }
   S.bpm = bpm; refreshParams(); renderFile(); save();
 }
-function refreshParams() { if (!actx) return; applyParams(auditionGraph); if (play) applyParams(play.graph); }
+function refreshParams() { if (!actx) return; applyParams(auditionGraph); if (play) applyParams(play.graph); if (beatmaker) beatmaker.sync(); }
 function auditionSounds() { const s = partSounds('chords'); return s.length ? s : ['Grand piano']; }
 function auditionNote(midi) {
   ensureAudio();
@@ -598,10 +723,11 @@ function encodeWav(data, reps, scale) {
 }
 function fileBase() {
   const used = S.chords.filter(c => c.notes.length);
-  let names = used.map(c => chordLabel(c.notes).replace(/6\/9/g,'69').replace(/\//g,'-over-').replace(/♭/g,'b').replace(/♯/g,'#').replace(/\s+/g,'-')).join('_');
+  let names = used.map(c => chordLabel(c).replace(/6\/9/g,'69').replace(/\//g,'-over-').replace(/♭/g,'b').replace(/♯/g,'#').replace(/𝄪/g,'x').replace(/𝄫/g,'bb').replace(/\s+/g,'-')).join('_');
   if (names.length > 70) names = names.slice(0, 70).replace(/[_-][^_]*$/, '') + '_etc';
-  const bars = used.reduce((a,c) => a + c.bars, 0) * loopCycles(S.chords) * +S.rep;
-  return {used:used.length, bars, base:`${names}_${S.bpm}bpm_${bars}bars`, seconds:bars * 240 / S.bpm};
+  const bars = buildLoop().L / 4 * +S.rep;
+  if (!names) names = 'My-beat';
+  return {used:used.length || (beatmaker && beatmaker.hasNotes() ? 1 : 0), bars, base:`${names}_${S.bpm}bpm_${bars}bars`, seconds:bars * 240 / S.bpm};
 }
 const stemFile = (base, id) => `${base}_${({full:'full-mix',chords:'chords',arp:'arpeggio',drums:'drums',bass:'808'})[id]}.wav`;
 const clock = s => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2,'0')}`;
@@ -612,9 +738,12 @@ function download(blob, name) {
 }
 let pianoJob = null;
 async function exportWav() {
+  if (beatmaker) await beatmaker.ready;
   const info = fileBase(), wanted = STEMS.map(s => s[0]).filter(id => S.stems[id]);
   if (!info.used) { $('msg').textContent = 'Add a chord first.'; return; }
   if (!wanted.length) { $('msg').textContent = 'Tick at least one thing to export.'; return; }
+  stopPlay();
+  document.querySelector('main').inert = true;
   $('go').disabled = true; $('msg').textContent = 'Rendering…';
   try {
     await pianoJob;
@@ -642,31 +771,38 @@ async function exportWav() {
     $('msg').textContent = msg;
   } catch (e) {
     console.error(e); $('msg').textContent = 'Export failed: ' + e.message + '. Try fewer repeats.';
-  } finally { $('go').disabled = false; }
+  } finally { $('go').disabled = false; document.querySelector('main').inert = false; }
 }
 
 /* ---------- interface ---------- */
 const cur = () => S.chords[S.cur];
+let preview = null, picking = false; // a picked chord waits here until it is added or used as a replacement
+const shown = () => preview || cur();
 const keys = [];
 function buildKeyboard() {
   const w = 100 / 21; let white = 0;
   for (let m = 36; m < 72; m++) {
     const black = [1,3,6,8,10].includes(m % 12), e = document.createElement('div');
-    e.className = 'k'; e.tabIndex = 0; e.setAttribute('role','button'); e.setAttribute('aria-label', N[m % 12] + (Math.floor(m / 12) - 1)); e.dataset.midi = m;
+    e.className = 'k'; e.tabIndex = m === 48 ? 0 : -1; e.setAttribute('role','button'); e.setAttribute('aria-label', N[m % 12] + (Math.floor(m / 12) - 1)); e.dataset.midi = m;
     if (black) e.style.cssText = `left:${white * w - w * 0.32}%;width:${w * 0.64}%;height:62%;z-index:2`;
     else { e.style.cssText = `left:${white * w}%;width:${w}%;height:100%`; white++; }
     const toggle = () => {
-      const c = cur(), i = c.notes.indexOf(m);
+      const c = shown(), i = c.notes.indexOf(m); delete c.def; delete c.home; delete c.closed;
       if (i >= 0) c.notes.splice(i, 1); else { c.notes.push(m); auditionNote(m); }
       $('msg').textContent = ''; render(); save();
     };
     e.addEventListener('click', toggle);
-    e.addEventListener('keydown', v => { if (v.key === 'Enter' || v.key === ' ') { v.preventDefault(); toggle(); } });
+    e.addEventListener('focus', () => keys.forEach(k => { k[2].tabIndex = k[2] === e ? 0 : -1; }));
+    e.addEventListener('keydown', v => {
+      const to = {ArrowRight:m + 1, ArrowLeft:m - 1, ArrowUp:m + 12, ArrowDown:m - 12, Home:36, End:71}[v.key];
+      if (to !== undefined) { v.preventDefault(); if (to >= 36 && to <= 71) keys[to - 36][2].focus(); return; }
+      if (v.key === 'Enter' || v.key === ' ') { v.preventDefault(); toggle(); } });
     $('kb').appendChild(e); keys.push([m, black, e]);
   }
 }
 function renderChord() {
-  const notes = cur().notes;
+  const notes = shown().notes;
+  renderPreviewBar();
   keys.forEach(([m, black, e]) => {
     const on = notes.includes(m);
     e.style.background = on ? (m < 53 ? '#5DCAA5' : '#AFA9EC') : (black ? '#2C2C2A' : '#ffffff');
@@ -674,16 +810,24 @@ function renderChord() {
     e.textContent = on ? N[m % 12] : (m % 12 === 0 ? 'C' + (m / 12 - 1) : '');
     e.setAttribute('aria-pressed', on);
   });
-  const names = chordNames(notes);
-  $('name').textContent = notes.length ? chordLabel(notes) : 'Tap some keys';
-  let alt = names.length > 1 ? 'also ' + names.slice(1, 3).join(', ') : '';
+  const chord = shown(), label = chordLabel(chord), spell = spelled(chord);
+  const names = engineNames(notes);
+  keys.forEach(([m, black, e]) => {
+    const on = notes.includes(m), name = on ? spell(m) : N[m % 12];
+    if (on) e.textContent = name;
+    e.setAttribute('aria-label', octaveName(name, m));
+  });
+  $('name').textContent = notes.length ? label : 'Tap some keys';
+  const others = names.filter(n => n !== label).slice(0, 2);
+  let alt = others.length ? 'also ' + others.join(', ') : '';
+  if (/^[A-G][♯♭𝄪𝄫]?m9$/.test(label)) alt = 'or ' + label.slice(0, -1) + '7 add 9' + (alt ? ' · ' + alt : '');
   const pcs = [...new Set(notes.map(m => m % 12))];
   if (pcs.length === 1) alt = notes.length === 1 ? 'one note' : 'octaves';
   else if (pcs.length === 2) { const bass = Math.min(...notes) % 12; alt = (alt ? alt + ' · ' : '') + INTERVALS[(pcs.find(p => p !== bass) - bass + 12) % 12]; }
   $('alt').textContent = alt;
-  const spell = m => N[m % 12] + (Math.floor(m / 12) - 1);
-  let line = [...notes].sort((a,b) => a - b).map(spell).join('  ');
-  if (S.pattern === 'My order' && notes.length) line += '   |   Your order: ' + notes.map(spell).join(' → ');
+  const full = m => octaveName(spell(m), m);
+  let line = [...notes].sort((a,b) => a - b).map(full).join('  ');
+  if (S.pattern === 'My order' && notes.length) line += '   |   Your order: ' + notes.map(full).join(' → ');
   $('notes').textContent = line;
 }
 function renderLane() {
@@ -692,8 +836,8 @@ function renderLane() {
     const b = document.createElement('button'); b.type = 'button';
     b.addEventListener('click', () => {
       if (i >= S.chords.length) { if (i !== S.chords.length) return; S.chords.push(mk([],1)); S.cur = i; }
-      else { S.cur = i; if (!play && S.chords[i].notes.length) audition(S.chords[i]); }
-      $('msg').textContent = ''; $('loopmsg').textContent = ''; render(); save();
+      else { S.cur = i; if (!play && !preview && S.chords[i].notes.length) audition(S.chords[i]); }
+      $('msg').textContent = ''; $('loopmsg').textContent = ''; $('pvmsg').textContent = ''; render(); save();
     });
     lane.appendChild(b);
   }
@@ -701,12 +845,12 @@ function renderLane() {
     const c = S.chords[i];
     b.classList.add('sl'); b.classList.toggle('on', i === S.cur);
     b.disabled = i > S.chords.length;
-    b.innerHTML = c ? `<span>${chordLabel(c.notes)}</span><small>${i + 1} · ${barText(c.bars)}</small>`
+    b.innerHTML = c ? `<span>${chordLabel(c)}</span><small>${i + 1} · ${barText(c.bars)}</small>`
       : i === S.chords.length ? '<span aria-hidden="true">+</span><small>Add chord</small>' : `<small>${i + 1}</small>`;
   });
   const cycles = loopCycles(S.chords);
   $('count').textContent = `${S.chords.length} of 8 chords, repeating` + (cycles > 1 ? ` (${cycles} passes fill whole bars)` : '');
-  $('len').value = cur().bars;
+  $('len').value = cur().bars; $('lenlabel').textContent = `Chord ${S.cur + 1} lasts`;
   $('left').disabled = S.cur === 0; $('right').disabled = S.cur >= S.chords.length - 1;
 }
 function renderFile() {
@@ -714,7 +858,7 @@ function renderFile() {
   $('file').textContent = !info.used ? 'Add a chord to name the file' : !wanted.length ? 'Tick something to export'
     : `${stemFile(info.base, wanted[0])}${wanted.length > 1 ? ` + ${wanted.length - 1} more` : ''} (${clock(info.seconds)}${info.seconds > 480 ? ', over Suno’s 8 minutes' : ''})`;
 }
-function render() { renderChord(); renderLane(); renderFile(); }
+function render() { renderChord(); renderLane(); renderFile(); markTiles(); }
 function renderGrid() {
   $('grid').innerHTML = '';
   ROWS.forEach(([row, label]) => {
@@ -744,8 +888,318 @@ function renderShape() {
   document.querySelectorAll('.pt').forEach(b => b.classList.toggle('on', b.dataset.part === S.shapePart));
   SHAPES.forEach(([id]) => $('sh-' + id).value = S.parts[S.shapePart].shape[id]);
 }
+/* ---------- chord picker ---------- */
+const SCALES = {major:[0,2,4,5,7,9,11], minor:[0,2,3,5,7,8,10]};
+const DEGREES = {major:['I','ii','iii','IV','V','vi','vii°'], minor:['i','ii°','III','iv','v','VI','VII']};
+const QUALS = {Major:[0,4,7], Minor:[0,3,7], Dim:[0,3,6], Aug:[0,4,8], Sus2:[0,2,7], Sus4:[0,5,7]};
+const SEVENTHS = [['None',null], ['6',9], ['7',10], ['Maj7',11]];
+const ADDS = [['♭9',1], ['9',2], ['♯9',3], ['11',5], ['♯11',6], ['13',9]];
+const TONICS = {major:['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'], minor:['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B']};
+function spellForKey() {
+  const tonic = TONICS[S.mode][S.key], first = LETTERS.indexOf(tonic[0]);
+  const flat = tonic.includes('♭') || (S.mode === 'major' ? S.key === 5 : [2,7,0,5].includes(S.key));
+  const names = [...(flat ? FLATS : SHARPS)];
+  if (!flat) names[10] = 'B♭';
+  const put = (degree, semis) => { const pc = (S.key + semis) % 12, letter = (first + degree) % 7, d = offBy(pc, letter); if (ACC[d] !== undefined) names[pc] = LETTERS[letter] + ACC[d]; };
+  if (S.mode === 'minor') { put(5, 9); put(6, 11); }   // raised sixth and seventh
+  SCALES[S.mode].forEach((semis, degree) => put(degree, semis));
+  N.splice(0, 12, ...names);
+}
+/* root in the left hand; third, fifth, seventh, then extensions stacked upward from F3 */
+function rank(i, ivs) {
+  const third = ivs.includes(4) || ivs.includes(3);
+  if (i === 4 || (i === 3 && !ivs.includes(4))) return 1;
+  if (!third && (i === 5 || (i === 2 && !ivs.includes(5)))) return 1;
+  if (i === 7 || ((i === 6 || i === 8) && !ivs.includes(7))) return 2;
+  if (i === 10 || i === 11 || (i === 9 && !ivs.includes(10) && !ivs.includes(11))) return 3;
+  return ({1:4, 2:4, 3:4, 5:5, 6:5, 8:6, 9:6})[i] || 7;
+}
+function stack(root, ivs) {
+  const notes = [36 + root];
+  let prev = 52;
+  for (const i of ivs) {
+    let m = prev + 1; while (m % 12 !== (root + i) % 12) m++;
+    if (m > 71) return null;
+    notes.push(m); prev = m;
+  }
+  return notes;
+}
+function voicing(root, intervals) {
+  const all = [...new Set(intervals.map(i => i % 12))];
+  let ivs = [...all].sort((a,b) => rank(a, all) - rank(b, all) || a - b);
+  if (ivs.length > 3) ivs = ivs.filter(i => i !== 0); // the bass already has the root
+  else ivs.sort((a,b) => a - b);
+  const extended = all.length > 3 && all.some(i => rank(i, all) >= 4);
+  const tries = extended && ivs.includes(7) && ivs.length > 3 ? [ivs, ivs.filter(i => i !== 7)] : [ivs];
+  for (const set of tries) {
+    const seventh = Math.max(0, set.findIndex(i => rank(i, all) === 3));
+    for (const start of [0, seventh, ...set.keys()]) {
+      const notes = stack(root, [...set.slice(start), ...set.slice(0, start)]);
+      if (notes) return notes.sort((a,b) => a - b);
+    }
+  }
+  const notes = [36 + root];
+  for (const i of ivs) { let m = 53; while (m % 12 !== (root + i) % 12) m++; notes.push(m); }
+  return notes.sort((a,b) => a - b);
+}
+/* inversions move the right hand only, never below C3; the bass stays put */
+function inversions(bass, pcs, home) {
+  const list = [];
+  for (let low = Math.max(48, bass + 1); low <= 71; low++) {
+    if (!pcs.includes(low % 12)) continue;
+    const set = [low];
+    for (let m = low + 1; m < low + 12; m++) if (pcs.includes(m % 12)) set.push(m);
+    if (set[set.length - 1] <= 71) list.push(set);
+  }
+  if (home && !list.some(x => x.join() === home.join())) list.push(home);
+  const sum = x => x.reduce((a, m) => a + m, 0) / x.length;
+  return list.sort((a,b) => sum(a) - sum(b) || a[0] - b[0]);
+}
+function reshape(kind) {
+  const chord = shown(), notes = [...chord.notes].sort((a,b) => a - b);
+  const bass = notes[0], upper = notes.slice(1);
+  const say = t => { $('pvmsg').textContent = t; };
+  let wrapped = '';
+  if (kind === 'reset') {
+    if (!chord.home) return say('This chord is already as you made it.');
+    chord.notes = [...chord.home]; delete chord.closed;
+  } else {
+    if (upper.length < 2) return say('Needs at least three notes.');
+    const home = chord.home || notes;
+    if (kind === 'open') {
+      if (chord.closed) { chord.notes = [...chord.closed]; delete chord.closed; }
+      else {
+        const from = upper[upper.length - 2], to = from - 12;
+        if (to <= bass || notes.includes(to)) return say('No room to open this voicing. Try an inversion first.');
+        chord.closed = notes; chord.notes = notes.map(m => m === from ? to : m).sort((a,b) => a - b);
+      }
+    } else {
+      const now = (chord.closed || notes).slice(1), pcs = [...new Set(now.map(m => m % 12))];
+      const homeUpper = home[0] === bass ? home.slice(1) : null;
+      const list = inversions(bass, pcs, homeUpper);
+      let i = list.findIndex(x => x.join() === now.join());
+      if (i < 0) { list.push(now); const sum = x => x.reduce((a, m) => a + m, 0) / x.length; list.sort((a,b) => sum(a) - sum(b) || a[0] - b[0]); i = list.indexOf(now); }
+      if (list.length < 2) return say('No other inversion fits this keyboard.');
+      const next = i + (kind === 'up' ? 1 : -1);
+      if (next < 0) wrapped = 'Wrapped round to the highest inversion.';
+      if (next >= list.length) wrapped = 'Wrapped round to the lowest inversion.';
+      chord.notes = [bass, ...list[(next + list.length) % list.length]];
+      delete chord.closed;
+    }
+    chord.home = home;
+  }
+  say(wrapped); audition(chord); render(); if (!preview) save();
+}
+const picked = (root, intervals, q) => ({notes:voicing(root, intervals), def:q === undefined ? null : {r:root, q}});
+/* listed in chord order (root, third, fifth, seventh, extensions), whatever the voicing */
+const pcList = chord => {
+  const spell = spelled(chord), name = rootIn(chordLabel(chord)), root = name ? pcOf(name) : Math.min(...chord.notes) % 12;
+  const ivs = [...new Set(chord.notes.map(m => (m - root + 120) % 12))];
+  const order = i => !i ? 0 : i === 6 && chordLabel(chord).includes('♯11') ? 5 : rank(i, ivs);
+  ivs.sort((a,b) => order(a) - order(b) || a - b);
+  return ivs.map(i => spell(chord.notes.find(m => (m - root + 120) % 12 === i))).join(' ');
+};
+const lowToHigh = chord => { const spell = spelled(chord); return [...chord.notes].sort((a,b) => a - b).map(m => octaveName(spell(m), m)).join(' '); };
+const sameNotes = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+function choose(chord) {
+  preview = mk([...chord.notes], 1, chord.def, {home:chord.home || chord.notes, closed:chord.closed}); $('pvmsg').textContent = '';
+  audition(preview); render();
+}
+const favIndex = chord => S.favs.findIndex(f => sameNotes(f.notes, chord.notes));
+function toggleFav() {
+  const chord = shown();
+  if (!chord.notes.length) { $('pvmsg').textContent = 'Pick a chord first.'; return; }
+  const i = favIndex(chord);
+  if (i >= 0) S.favs.splice(i, 1);
+  else if (S.favs.length >= 24) { $('pvmsg').textContent = 'Favorites hold 24 chords. Unstar one first.'; return; }
+  else S.favs.push(mk([...chord.notes], 1, chord.def, chord));
+  $('pvmsg').textContent = i >= 0 ? 'Removed from favorites.' : 'Saved to favorites.';
+  save(); if (S.tab === 'saved') renderPicker(); render();
+}
+const remember = chord => { S.recent = [mk([...chord.notes], 1, chord.def, chord), ...S.recent.filter(c => !sameNotes(c.notes, chord.notes))].slice(0, 8); };
+function markTiles() {
+  document.querySelectorAll('.tile').forEach(t => {
+    const on = sameNotes(t.dataset.n.split(',').map(Number), shown().notes);
+    t.classList.toggle('on', on); t.setAttribute('aria-pressed', on);
+  });
+}
+function tile(chord, sub) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.dataset.n = chord.notes.join();
+  b.innerHTML = `<b>${chordLabel(chord)}</b><small>${sub}</small>`;
+  b.addEventListener('click', () => choose(chord));
+  return b;
+}
+function chips(label, items, isOn, tap, blocked) {
+  const row = document.createElement('div'); row.className = 'brow';
+  row.innerHTML = `<span class="pl">${label}</span><div class="r" role="group" aria-label="${label}"></div>`;
+  items.forEach(([text, value]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.dataset.v = label + ':' + value;
+    b.classList.toggle('on', isOn(value)); b.setAttribute('aria-pressed', isOn(value));
+    if (blocked && blocked(value)) { b.disabled = true; b.title = 'Already in this chord'; }
+    b.addEventListener('click', () => { tap(value); save(); renderPicker(); const again = $('pbody').querySelector(`[data-v="${label}:${value}"]`); if (again) again.focus({preventScroll:true}); });
+    row.lastChild.appendChild(b);
+  });
+  return row;
+}
+function named(root, ivs, n) {
+  const hit = TABLE.get([...new Set(ivs.map(i => i % 12))].sort((a,b) => a - b).join());
+  const chord = picked(root, ivs, hit ? hit.q : undefined);
+  if (n && chord.def) chord.def.n = n;
+  return chord;
+}
+/* [numeral, semitones above the tonic, letter steps, triad, seventh, ninth] */
+const BORROWED = {
+  major:[['iv',5,3,[0,3,7],10,2], ['♭VII',10,6,[0,4,7],10,2], ['♭VI',8,5,[0,4,7],11,2], ['♭III',3,2,[0,4,7],11,2], ['II',2,1,[0,4,7],10,2], ['III',4,2,[0,4,7],10,1]],
+  minor:[['IV',5,3,[0,4,7],10,2], ['♭II',1,1,[0,4,7],11,2], ['I',0,0,[0,4,7],11,2], ['II',2,1,[0,4,7],10,2], ['vii°',11,6,[0,3,6],9,null]]
+};
+function borrowedChords() {
+  const first = LETTERS.indexOf(TONICS[S.mode][S.key][0]);
+  return BORROWED[S.mode].map(([numeral, semis, steps, triad, seventh, ninth]) => {
+    const root = (S.key + semis) % 12, letter = (first + steps) % 7, acc = ACC[offBy(root, letter)];
+    const ivs = [...triad]; if (S.color > 0) ivs.push(seventh); if (S.color === 2 && ninth != null) ivs.push(ninth);
+    return [named(root, ivs, acc === undefined || Math.abs(offBy(root, letter)) > 1 ? undefined : LETTERS[letter] + acc), numeral];
+  });
+}
+function inKeyChords() {
+  const scale = SCALES[S.mode], pcs = scale.map(i => (S.key + i) % 12);
+  const list = scale.map((_, d) => {
+    const root = pcs[d], at = n => (pcs[(d + n) % 7] - root + 12) % 12;
+    const ivs = [0, at(2), at(4)];
+    if (S.color > 0) ivs.push(at(6));
+    if (S.color === 2 && at(1) === 2) ivs.push(2);
+    const half = ivs.includes(10) && at(4) === 6;
+    return [named(root, ivs), DEGREES[S.mode][d].replace('°', half ? 'ø' : '°')];
+  });
+  if (S.mode === 'minor') { // the raised-seventh V that minor songs lean on
+    const ivs = [0,4,7]; if (S.color > 0) ivs.push(10); if (S.color === 2) ivs.push(1);
+    list.push([named((S.key + 7) % 12, ivs), 'V (harmonic)']);
+  }
+  return list;
+}
+function baseTones(b) {
+  const ivs = [...(QUALS[b.q] || QUALS.Major)];
+  const sev = b.q === 'Dim' && b.sev === '6' ? 9 : Object.fromEntries(SEVENTHS)[b.sev];
+  if (sev != null) ivs.push(sev);
+  return ivs;
+}
+const taken = (b, add) => (b.q === 'Dim' && b.sev === 'None' && add === '13') || baseTones(b).includes(Object.fromEntries(ADDS)[add]);
+function builtName(b) {
+  const sus = b.q.startsWith('Sus') ? b.q.toLowerCase() : '', seventh = b.sev === '7' || b.sev === 'Maj7';
+  let adds = ADDS.map(a => a[0]).filter(a => b.add.includes(a));
+  const drop = (...x) => { adds = adds.filter(a => !x.includes(a)); };
+  let q;
+  if (b.q === 'Dim') q = {None:'dim', '6':'dim7', '7':'m7♭5', Maj7:'dim(maj7)'}[b.sev];
+  else {
+    let num = {None:'', '6':'6', '7':'7', Maj7:'maj7'}[b.sev];
+    if (seventh && adds.includes('9')) {
+      const top = adds.includes('13') ? '13' : adds.includes('11') ? '11' : '9';
+      num = (b.sev === 'Maj7' ? 'maj' : '') + top;
+      drop('9', top);
+    } else if (b.sev === '6' && adds.includes('9')) { num = '6/9'; drop('9'); }
+    if (b.q === 'Minor') q = b.sev === 'Maj7' ? `m(${num})` : 'm' + num;
+    else if (b.q === 'Aug') q = b.sev === 'None' ? 'aug' : b.sev === '6' ? num + '♯5' : num + '♯5';
+    else q = num + sus;
+  }
+  if (seventh) { const alt = adds.filter(a => /[♭♯]/.test(a)); q += alt.join(''); drop(...alt); }
+  if (!adds.length) return q;
+  if (q === '' && adds.length === 1) return 'add' + adds[0];
+  return `${q}(${adds.map(a => 'add' + a).join(' ')})`;
+}
+function builtChord() {
+  const b = S.build;
+  return picked(b.root, [...baseTones(b), ...b.add.map(a => Object.fromEntries(ADDS)[a])], builtName(b));
+}
+function renderPicker() {
+  const body = $('pbody'); body.innerHTML = '';
+  document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === S.tab); b.setAttribute('aria-pressed', b.dataset.t === S.tab); });
+  const roots = () => N.map((n, i) => [n, i]);
+  const setBuild = (field, v) => { S.build[field] = v; S.build.add = S.build.add.filter(a => !taken(S.build, a)); choose(builtChord()); };
+  const grid = () => { const g = document.createElement('div'); g.className = 'tiles'; return g; };
+  if (S.tab === 'key') {
+    body.appendChild(chips('Color', [['Triads',0],['7ths',1],['9ths',2]], v => v === S.color, v => S.color = v));
+    const g = grid();
+    inKeyChords().forEach(([chord, degree]) => g.appendChild(tile(chord, degree)));
+    body.appendChild(g);
+    body.insertAdjacentHTML('beforeend', '<h3 class="sub">Outside the key, for a twist</h3>');
+    const out = grid(); borrowedChords().forEach(([chord, numeral]) => out.appendChild(tile(chord, numeral))); body.appendChild(out);
+    if (S.color === 2) body.insertAdjacentHTML('beforeend', '<div class="note" style="margin-top:6px">Chords with no natural 9th in this key stay as 7ths.</div>');
+  } else if (S.tab === 'saved') {
+    [['Favorites', S.favs, 'Tap ☆ on a chord to keep it here.'], ['Recently added', S.recent, 'Chords you add to the loop show up here.']].forEach(([title, list, empty]) => {
+      body.insertAdjacentHTML('beforeend', `<h3 class="sub">${title}</h3>`);
+      if (!list.length) { body.insertAdjacentHTML('beforeend', `<div class="note">${empty}</div>`); return; }
+      const g = grid(); list.forEach(c => g.appendChild(tile(c, lowToHigh(c)))); body.appendChild(g);
+    });
+  } else if (S.tab === 'all') {
+    body.appendChild(chips('Root', roots(), v => v === S.build.root, v => S.build.root = v));
+    const g = grid();
+    FULL.forEach(([q, k]) => { const chord = picked(S.build.root, k.split(',').map(Number), q); g.appendChild(tile(chord, pcList(chord))); });
+    body.appendChild(g);
+  } else {
+    const b = S.build;
+    body.appendChild(chips('Root', roots(), v => v === b.root, v => setBuild('root', v)));
+    body.appendChild(chips('Quality', Object.keys(QUALS).map(q => [q, q]), v => v === b.q, v => setBuild('q', v)));
+    body.appendChild(chips('6th / 7th', SEVENTHS.map(([n]) => [b.q === 'Dim' ? ({'6':'dim7', '7':'♭7 half-dim'})[n] || n : n, n]), v => v === b.sev, v => setBuild('sev', v)));
+    body.appendChild(chips('Add', ADDS.map(([n]) => [n, n]), v => b.add.includes(v), v => setBuild('add', b.add.includes(v) ? b.add.filter(x => x !== v) : [...b.add, v]), v => taken(b, v)));
+    const g = grid(), chord = builtChord(); g.appendChild(tile(chord, pcList(chord))); body.appendChild(g);
+  }
+  markTiles();
+}
+function renderPreviewBar() {
+  $('pvbar').hidden = $('state').hidden = !picking;
+  $('kbcard').classList.toggle('preview', picking && !!preview);
+  const has = !!(preview && preview.notes.length), target = cur(), full = target.notes.length && S.chords.length >= 8;
+  $('state').textContent = preview ? 'Preview, not in the loop yet' : `Editing chord ${S.cur + 1} in your loop`;
+  $('add').textContent = !target.notes.length ? `Add to ${S.cur + 1}` : full ? 'Loop full' : 'Add';
+  $('repl').textContent = `Replace ${S.cur + 1}`; $('repl').setAttribute('aria-label', `Replace chord ${S.cur + 1}`); $('add').setAttribute('aria-label', full ? 'Loop full' : 'Add to loop');
+  $('repl').hidden = !target.notes.length;
+  $('back').hidden = !preview;
+  const starred = shown().notes.length && favIndex(shown()) >= 0;
+  $('fav').textContent = starred ? '★' : '☆'; $('fav').setAttribute('aria-pressed', !!starred); $('fav').classList.toggle('on', !!starred);
+  $('vrow').querySelector('[data-v2=open]').setAttribute('aria-pressed', !!shown().closed);
+  $('vrow').querySelector('[data-v2=open]').classList.toggle('on', !!shown().closed);
+  $('add').setAttribute('aria-disabled', !has || !!full); $('repl').setAttribute('aria-disabled', !has);
+}
+function usePreview(replace) {
+  if (!preview || !preview.notes.length) { $('pvmsg').textContent = 'Pick a chord first.'; return; }
+  const chord = preview;
+  if (replace || !cur().notes.length) S.chords[S.cur] = mk([...chord.notes], cur().bars, chord.def, chord);
+  else {
+    if (S.chords.length >= 8) { $('pvmsg').textContent = 'The loop holds eight chords. Use Replace, or remove one.'; return; }
+    S.chords.push(mk([...chord.notes], +$('len').value, chord.def, chord)); S.cur = S.chords.length - 1;
+  }
+  preview = null; remember(chord); if (S.tab === 'saved') renderPicker(); render(); save();
+  $('pvmsg').textContent = `${chordLabel(chord)} is in slot ${S.cur + 1}.`;
+}
+function openPicker(open) {
+  const dropped = !open && preview && preview.notes.length ? chordLabel(preview) : '';
+  picking = open; preview = null; $('pvmsg').textContent = '';
+  $('loopmsg').textContent = dropped ? `${dropped} was only a preview and was not added.` : '';
+  $('picker').hidden = !open; $('pickwrap').classList.toggle('wide', open);
+  // the keyboard travels into the loop card while picking, so a chosen chord lights up in view
+  if (open) $('kbslot').appendChild($('kbcard')); else $('kbhome').after($('kbcard'));
+  $('kbcard').classList.toggle('inpick', open);
+  $('pick').textContent = open ? 'Close chord picker' : '+ Pick a chord'; $('pick').setAttribute('aria-expanded', open);
+  if (open) renderPicker();
+  render();
+  if (open) $('kbslot').scrollIntoView({block:'start'});
+}
+function buildPicker() {
+  const fill = () => { $('key').innerHTML = TONICS[S.mode].map((n, i) => `<option value="${i}">${n}</option>`).join(''); $('key').value = S.key; $('mode').value = S.mode; };
+  const rekey = () => { S.key = +$('key').value; S.mode = $('mode').value; spellForKey(); fill(); renderPicker(); render(); save(); };
+  spellForKey(); fill();
+  $('key').addEventListener('change', rekey); $('mode').addEventListener('change', rekey);
+  document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.t; renderPicker(); save(); }));
+  $('pick').addEventListener('click', () => openPicker(!picking));
+  document.querySelectorAll('#vrow [data-v2]').forEach(b => b.addEventListener('click', () => reshape(b.dataset.v2)));
+  $('fav').addEventListener('click', toggleFav);
+  $('back').addEventListener('click', () => { preview = null; $('pvmsg').textContent = ''; render(); });
+  $('hear').addEventListener('click', () => { if (shown().notes.length) audition(shown()); });
+  $('add').addEventListener('click', () => usePreview(false));
+  $('repl').addEventListener('click', () => usePreview(true));
+}
 function build() {
   buildKeyboard();
+  buildPicker();
   PARTS.forEach(([id, label]) => {
     const options = ['None', ...SOUNDS].map(x => `<option>${x}</option>`).join('');
     $('parts').insertAdjacentHTML('beforeend', `<div class="r" style="margin-bottom:6px;flex-wrap:nowrap;align-items:flex-end"><span style="font-size:13px;width:70px;padding-bottom:6px">${label}</span><label class="l">Sound<select id="snd-${id}">${options}</select></label><label class="l">Layer<select id="lay-${id}">${options}</select></label></div>`);
@@ -783,13 +1237,13 @@ function build() {
   $('left').addEventListener('click', () => move(-1)); $('right').addEventListener('click', () => move(1));
   $('copy').addEventListener('click', () => {
     if (S.chords.length >= 8) { $('loopmsg').textContent = 'The loop holds eight chords. Remove one first.'; return; }
-    S.chords.splice(S.cur + 1, 0, mk([...cur().notes], cur().bars)); S.cur++; render(); save();
+    S.chords.splice(S.cur + 1, 0, mk([...cur().notes], cur().bars, cur().def, cur())); S.cur++; render(); save();
   });
   $('del').addEventListener('click', () => {
-    if (S.chords.length > 1) { S.chords.splice(S.cur, 1); S.cur = Math.min(S.cur, S.chords.length - 1); } else cur().notes = [];
+    if (S.chords.length > 1) { S.chords.splice(S.cur, 1); S.cur = Math.min(S.cur, S.chords.length - 1); } else { cur().notes = []; delete cur().def; delete cur().home; delete cur().closed; }
     $('loopmsg').textContent = ''; render(); save();
   });
-  $('clear').addEventListener('click', () => { cur().notes = []; render(); save(); });
+  $('clear').addEventListener('click', () => { delete shown().def; delete shown().home; delete shown().closed; shown().notes = []; render(); save(); });
   $('rep').addEventListener('change', e => { S.rep = e.target.value; renderFile(); save(); });
   $('play').addEventListener('click', () => play ? stopPlay() : startPlay());
   $('go').addEventListener('click', exportWav);
@@ -797,6 +1251,23 @@ function build() {
   pianoJob = loadPiano().catch(e => console.warn(e));
 }
 build();
+</script>
+<script src="beatmaker.js"></script>
+<script>
+beatmaker = createChordiallyBeatmaker({
+  tempo:()=>S.bpm,
+  swing:t=>swingBeat(t,S.swing),
+  audio:()=>{ensureAudio();return {ctx:actx,graph:auditionGraph};},
+  graphs:()=>[auditionGraph,play && play.graph].filter(Boolean),
+  clock:()=>play?{beat:beatNow()}:null,
+  start:()=>{if(!play)startPlay();},
+  stop:stopPlay,
+  changed:()=>renderFile(),
+  preset:i=>{S.style=i; S.mute={kick:false,snare:false,hat:false,bass:false};save();},
+  legacy:()=>({kick:rowSteps('kick'),snare:rowSteps('snare'),hat:rowSteps('hat'),mute:S.mute})
+});
+$('half').title='Set a half-time or regular snare backbeat. Beat Undo restores the previous pattern.';
+$('half').addEventListener('click',()=>beatmaker.half(S.half));
 </script>
 </body>
 </html>
