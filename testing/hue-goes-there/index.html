@@ -24,6 +24,10 @@ body.phonemode #fs{bottom:auto;top:calc(48px + env(safe-area-inset-top))}
 .gif img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .gif img.bg{object-fit:cover;filter:blur(18px) brightness(.6);transform:scale(1.15)}
 .gif p{position:relative;color:#fff;width:100%;padding:.5em;background:#000b;font-weight:900;text-transform:uppercase;font-size:clamp(14px,2.8vmin,36px);text-align:center}
+.reactions{flex:none;max-height:32vh;overflow:auto;padding:8px 14px;background:#ffffff12;border-radius:12px;text-align:left}
+.reactions h2{font-size:18px}.reactions p{font-size:14px;margin:4px 0 8px;line-height:1.3}.reactions ol{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}.reactions li{display:flex;justify-content:space-between;gap:8px;font-size:16px}.reactions li span{overflow-wrap:anywhere}.reactions strong{white-space:nowrap}
+.phone>.reactions{margin:6px 10px}.phone .fill{overflow:auto}
+@media(max-width:480px){.reactions ol{grid-template-columns:1fr}}
 /* host */
 .lobby{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr}
 .join{background:#ffd23f;color:#1d1440;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vmin;padding:2vmin;text-align:center;min-height:0}
@@ -2392,6 +2396,9 @@ if(req){fsb.hidden=false;fsb.onclick=()=>{const on=document.fullscreenElement||d
 let wl;async function wake(){try{wl=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wake();audio()}});
 
+/* Round results use the same lag-adjusted values as scoring. */
+function reactionRows(players,hits){const times=new Map(hits.map(h=>[h.p.id,h.ms]));return players.map(p=>({name:p.name,ms:times.has(p.id)?times.get(p.id):null})).sort((a,b)=>(a.ms??Infinity)-(b.ms??Infinity))}
+function reactionResults(rows){return `<section class="reactions" aria-label="Round reaction times"><h2>Reaction times</h2><p>Time from each player's own cue, adjusted for network lag. Tap sound order does not decide the winner.</p><ol>${rows.map(p=>`<li><span>${esc(p.name)}</span><strong>${p.ms===null?"No valid tap":(p.ms/1000).toFixed(3)+" s"}</strong></li>`).join("")}</ol></section>`}
 /* ================= HOST ================= */
 function host(){
 const S={phase:"lobby",players:new Map(),goal:+(params.get("goal")||10),round:0,code:"",ready:false,tiles:[],timers:[],r:null};window.__S=S;
@@ -2418,7 +2425,7 @@ function onData(c,m){if(!m||typeof m!=="object")return;
  if(m.t==="tap")tap(p,m.n)}
 function drop(c){const p=list().find(x=>x.conn===c);if(!p)return;p.gone=true;if(S.phase==="lobby")S.players.delete(p.id);refresh()}
 setInterval(()=>list().forEach(p=>send(p,{t:"ping",s:now()})),2000);
-function sync(p){const h=HUES[p.hue];send(p,{t:"state",phase:S.phase,n:S.round,score:p.score,goal:S.goal,hue:h,win:S.r&&S.r.winner===p.id,quote:S.quote,time:S.r&&S.r.time,champ:S.champ&&S.champ.name,isChamp:S.champ===p,sat:S.r&&p.sat===S.round})}
+function sync(p){const h=HUES[p.hue];send(p,{t:"state",phase:S.phase,n:S.round,score:p.score,goal:S.goal,hue:h,win:S.r&&S.r.winner===p.id,quote:S.quote,time:S.r&&S.r.time,champ:S.champ&&S.champ.name,isChamp:S.champ===p,sat:S.r&&p.sat===S.round,reactions:(S.phase==="result"||S.phase==="over")?reactionRows(list(),S.r.hits):null})}
 const syncAll=()=>list().forEach(sync);
 function refresh(){if(S.phase==="lobby")lobby();else if(S.phase==="live"||S.phase==="ready")scoreBar()}
 function lobby(){
@@ -2462,7 +2469,7 @@ function finish(){clear();const r=S.r;r.hits.sort((a,b)=>a.ms-b.ms);const w=r.hi
  const champ=w&&w.p.score>=S.goal?w.p:null;const margin=r.hits[1]?` · by ${((r.hits[1].ms-w.ms)/1000).toFixed(2)}s over ${r.hits[1].p.name}`:"";
  if(champ){S.champ=champ;S.phase="over";S.quote=rnd(Q.end)}
  say(S.quote);const ranked=list().sort((a,b)=>b.score-a.score);
- app.innerHTML=`<div class="result"><div class="fill" style="background:${w?HUES[w.p.hue][1]:"#33265f"};border-radius:16px;text-shadow:0 2px 6px #0009"><h1>${champ?"🏆 "+esc(champ.name)+" wins it all!":w?esc(w.p.name)+" takes it!":"Nobody got it"}</h1><div style="font-size:clamp(16px,3vmin,40px);font-weight:800">${w?esc(r.time+"s reaction"+margin):""}</div><div class="quote">“${esc(S.quote)}”</div></div>${gif(w?"win":"none")}</div><div class="scores">${ranked.map(p=>`<div class="chip">${esc(p.name)} ${p.score}</div>`).join("")}</div>${champ?'<div class="bar" style="padding:8px"><button id="again">Play again</button></div>':""}`;
+ app.innerHTML=`<div class="result"><div class="fill" style="background:${w?HUES[w.p.hue][1]:"#33265f"};border-radius:16px;text-shadow:0 2px 6px #0009"><h1>${champ?"🏆 "+esc(champ.name)+" wins it all!":w?esc(w.p.name)+" takes it!":"Nobody got it"}</h1><div style="font-size:clamp(16px,3vmin,40px);font-weight:800">${w?esc(r.time+"s reaction"+margin):""}</div><div class="quote">“${esc(S.quote)}”</div></div>${gif(w?"win":"none")}</div>${reactionResults(reactionRows(list(),r.hits))}<div class="scores">${ranked.map(p=>`<div class="chip">${esc(p.name)} ${p.score}</div>`).join("")}</div>${champ?'<div class="bar" style="padding:8px"><button id="again">Play again</button></div>':""}`;
  syncAll();
  if(champ)$("#again").onclick=()=>{clear();S.phase="lobby";S.r=null;S.champ=null;list().forEach(p=>{p.score=0;p.hue=p.home;if(p.gone)S.players.delete(p.id)});lobby();syncAll()};
  else later(nextRound,6500)}
@@ -2498,7 +2505,7 @@ function render(m){clearTimeout(timer);const h=m.hue,top=`<div class="who">${esc
   b.addEventListener("pointerdown",e=>{e.preventDefault();if(b.disabled||Date.now()<lock||!conn.open)return;conn.send({t:"tap",n:m.n});tapSound();navigator.vibrate&&navigator.vibrate(30)});
   b.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();b.dispatchEvent(new PointerEvent("pointerdown"))}};lock=0}
  else{const over=m.phase==="over",won=over?m.isChamp:m.win;
-  app.innerHTML=`<div class="phone" style="background:${won?"#ffd23f":"#33265f"};color:${won?"#1d1440":"#fff"}">${top}<div class="fill"><h1>${over?(won?"🏆 Champion!":esc(m.champ)+" wins"):won?"👏 Yours!":"Not this time"}</h1>${won?`<div class="quote">“${esc(m.quote)}”</div><div>${m.time}s</div>`:""}${gif(won?"win":"oops")}</div></div>`;
+  app.innerHTML=`<div class="phone" style="background:${won?"#ffd23f":"#33265f"};color:${won?"#1d1440":"#fff"}">${top}<div class="fill"><h1>${over?(won?"🏆 Champion!":esc(m.champ)+" wins"):won?"👏 Yours!":"Not this time"}</h1>${won?`<div class="quote">“${esc(m.quote)}”</div><div>${m.time}s</div>`:""}${gif(won?"win":"oops")}</div>${reactionResults(m.reactions||[])}</div>`;
   if(won){applause();navigator.vibrate&&navigator.vibrate([60,40,60,40,120])}}}
 form();
 }
