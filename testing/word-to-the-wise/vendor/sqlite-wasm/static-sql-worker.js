@@ -6,7 +6,7 @@ async function database(kind){
  if(!['search','study'].includes(kind))throw Error('Unknown local index.');
  if(current?.kind===kind)return current.db;
  const sqlite=runtime||(runtime=await sqlite3InitModule());
- const response=await fetch(new URL('../../data/'+kind+'.sqlite3.gz',self.location.href));
+ const response=await fetch(new URL('../../data/'+kind+'.sqlite3.gz',self.location.href).href);
  if(!response.ok)throw Error('The local search index could not be downloaded. Please retry.');
  const bytes=new Uint8Array(await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
  if(current){current.db.close();current=null;}

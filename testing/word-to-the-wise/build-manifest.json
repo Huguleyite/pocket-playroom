@@ -4,7 +4,7 @@
   "search_rows": 99027,
   "related_links": 381481,
   "files": 5442,
-  "bytes": 120669703,
+  "bytes": 120669729,
   "assets": {
     "app.js": "d6559c10f5adfa75e4ef9da45407a63af4a08ab93fb93732b01050134b55c304",
     "appearance.css": "1ec0af61af0e5989b12563b1f4c660d6cef6bbe815c000300660d39e77ce5266",
@@ -20,7 +20,7 @@
     "reader-desk.js": "8b290c944945b38a47e975af68ec580c74ffaae7deae6537df8d3b0b58a67719",
     "save-store.js": "43c32757fa7261749d20236bf7fcbddb0a6819d50a1b2a925e6ae3d328b58a97",
     "saves.js": "c6ea69160922932c521e53bda4b4549ed852dd2b9f1c3c4002896d18342c06d9",
-    "static-api.js": "f5e6665c49845f81d1946b3c54ebbb98ac1cba7b5c0abfa7b02a7c08b7450342",
+    "static-api.js": "27d68f5fda5126c4ddcae451be2d85ae3a08202f59d4cad5d4396876ffc7165a",
     "style.css": "9977d9cca033f5306f624ba13c2229bff90dfedb40bf85c0133c796edf5a7cde",
     "data/intro-asv.json.gz": "16c25321d4cfa897a6d92dbc2b9874e63b26c7ff1182fbc7c36d87ceefb83107",
     "data/intro-kjv.json.gz": "120c2c4cedf53ff3578c3ee23496ce70e9c570950a6501234f96838b61bda070",
@@ -5446,7 +5446,7 @@
     "vendor/sqlite-wasm/PROVENANCE.txt": "277c5f6e1bbc4c90885179a4645db67981b89e96922671fc7811c7a2162bdfae",
     "vendor/sqlite-wasm/sqlite3.js": "cbee562f4d632cfed46a0572ecb315deea2e1728f29dd1a9fd7b7ca7186c9807",
     "vendor/sqlite-wasm/sqlite3.wasm": "10fd727b37924755edc12c2f3ead0d54155d8f2d9f2abf6a1ef9b2b2597e0a51",
-    "vendor/sqlite-wasm/static-sql-worker.js": "4bfbc63d7382ab20bdc1d7eeeeb39e49b8aa07f481ffc557eca7d3125f6fe86d",
+    "vendor/sqlite-wasm/static-sql-worker.js": "6cce5890014e0b870b8ca8b3f45cbcc1e3969deb4ca0c7a2c1182114cf8d5f82",
     ".gitattributes": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992"
   },
   "runtime": "Static chapters/provenance plus SQLite3.54.1 WASM in a browser Worker; no API service or user-data server.",
