@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="theme-color" content="#0b1120">
+<meta name="theme-color" content="#2b0d3b">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <title>Word Dominoes · Pocket Playroom Testing</title>
 
@@ -48,10 +48,9 @@
 #tvPopupOverlay{cursor:pointer} #tvDominoChain{gap:8px} #tvDominoChain>div{min-height:84px;display:flex;flex-direction:column;justify-content:center} #tvDominoChain>span{flex:none}
 @media(max-width:639px){#tvDominoChain{flex-direction:column}#tvDominoChain>div{width:100%}#tvDominoChain>span{transform:rotate(90deg)}}
 </style>
-<style>@media(min-width:640px){.sm\:flex-row{flex-direction:row}} button{border-style:solid} #tvDominoChain .text-\[10px\]{font-size:10px}</style><style>.preview-nav{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 24px;background:#fff7e8;color:#182d40;font:600 13px system-ui,sans-serif}.preview-nav a{color:#326b4d;text-decoration:none;min-height:24px;display:flex;align-items:center}.preview-nav a:focus-visible{outline:3px solid #326b4d;outline-offset:4px}@media(max-width:480px){.preview-nav{padding:10px 16px;flex-wrap:wrap}}.preview-note{font-size:13px;color:#94a3b8;line-height:1.6;text-align:center}</style>
+<style>@media(min-width:640px){.sm\:flex-row{flex-direction:row}} button{border-style:solid} #tvDominoChain .text-\[10px\]{font-size:10px}</style><link rel="stylesheet" href="home.css">
 </head>
 <body class="min-h-screen flex flex-col">
-  <nav class="preview-nav" aria-label="Preview navigation"><a href="/testing/">← All test games</a><span>Word Dominoes · Work in play</span></nav>
   <!-- Toast -->
   <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-xl bg-slate-800 border border-slate-600 px-4 py-3 text-sm font-medium text-white shadow-2xl"></div>
   <!-- Header -->
@@ -63,51 +62,49 @@
         <p id="headerSubtitle" class="text-xs text-slate-400 mt-0.5">Make a phrase. Link a domino. Win together.</p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="header-controls flex items-center gap-2">
+      <a id="familyGamesLink" class="family-games-link" href="https://pocketplayroom.com/families-and-games.html">← Family &amp; Games</a>
       <button id="muteBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">Sound: ON</button>
       <button id="homeBtn" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">Exit Room</button>
     </div>
   </header>
   <!-- VIEW 1: Landing -->
-  <main id="landingView" class="flex-1 flex items-center justify-center p-4 sm:p-8">
-    <div class="max-w-4xl w-full space-y-8">
-      <div class="text-center space-y-3">
-        <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">Testing preview · 3-player local play</span>
-        <h2 class="font-display font-bold text-3xl sm:text-5xl text-white tracking-tight">Link the Chain. Spin Your Fate.</h2>
-        <p class="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base">
-          Connect the first and last words with 3 hidden domino links. Spin the <strong>Modifier Wheel</strong> on your phone to unlock letter hints, double points, or 15-second hot-potato rounds on the TV.
-        </p>
+  <main id="landingView" class="home-page">
+    <img class="home-art" src="assets/domino-party-home.png" alt="" aria-hidden="true" fetchpriority="high">
+    <div class="home-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="home-shell">
+      <div class="home-intro">
+        <p class="home-eyebrow"><span></span> YOUR NEXT FAMILY GAME NIGHT</p>
+        <h2>A little wordplay.<br><em>A lot of chaos.</em></h2>
+        <p class="home-lede">Connect the words. Steal the glory.<br>Laugh at the answers.</p>
+        <div class="home-features"><span>2–10 players</span><span>Draw clues</span><span>Steal a turn</span><span>Comedy breaks</span></div>
       </div>
-      <p class="preview-note">Start with Local Play to test on this device. TV and phone connections are experimental and need internet. Progress resets when you leave or refresh.</p>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="rounded-2xl bg-slate-800/70 border border-slate-700 p-6 flex flex-col justify-between space-y-5">
-          <div class="space-y-2">
-            <div class="w-11 h-11 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center font-display font-bold text-xl">TV</div>
-            <h3 class="font-display font-bold text-xl text-white">Host TV Screen · Experimental</h3>
-            <p class="text-sm text-slate-300">Creates a 4-letter room code & QR code on your shared screen and displays the 5-word domino chain.</p>
-          </div>
-          <button id="startHostBtn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold text-white transition">Start TV Host</button>
-        </div>
-        <div class="rounded-2xl bg-slate-800/70 border border-slate-700 p-6 flex flex-col justify-between space-y-5">
-          <div class="space-y-3">
-            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-display font-bold text-xl">P</div>
-            <h3 class="font-display font-bold text-xl text-white">Join on Phone · Experimental</h3>
-            <div class="space-y-2.5">
-              <input id="joinNameInput" type="text" maxlength="14" placeholder="Your Name (e.g. Leo)" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
-              <input id="joinCodeInput" type="text" maxlength="4" placeholder="Room Code (e.g. ABCD)" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm uppercase tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
-            </div>
-          </div>
-          <button id="joinPhoneBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition">Join Game</button>
-        </div>
-        <div class="rounded-2xl bg-slate-800/70 border border-amber-500/40 p-6 flex flex-col justify-between space-y-5">
-          <div class="space-y-2">
-            <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center font-display font-bold text-xl">2X</div>
-            <h3 class="font-display font-bold text-xl text-white">Local Play</h3>
-            <p class="text-sm text-slate-300">Pass the controls between three players. Fully offline, with a shared board and a spinning wheel.</p>
-          </div>
-          <button id="startDemoBtn" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 font-semibold text-slate-950 transition">Play on This Computer</button>
-        </div>
+      <div class="home-play-heading"><h3>Get the gang together.</h3><span>Pick your way to play ↓</span></div>
+      <div class="home-modes">
+        <section class="mode-card mode-local">
+          <div class="mode-card-top"><span class="mode-icon" aria-hidden="true">✦</span><span class="mode-badge">INSTANT GAME NIGHT</span></div>
+          <h3>One screen.<br> Everyone in.</h3>
+          <p>Pass the controls, shout your guesses, and enjoy a little friendly rivalry. No setup needed.</p>
+          <button id="startDemoBtn" type="button">Play on this computer <span aria-hidden="true">↗</span></button>
+          <small>3 local players · Works offline</small>
+        </section>
+        <section class="mode-card mode-host">
+          <div class="mode-card-top"><span class="mode-icon" aria-hidden="true">▣</span><span class="mode-badge">BIG SCREEN ENERGY</span></div>
+          <h3>Your TV.<br> Their phones.</h3>
+          <p>Put the board on a shared screen. Everyone joins with their phone to guess, draw, and steal.</p>
+          <button id="startHostBtn" type="button">Host a game <span aria-hidden="true">↗</span></button>
+          <small>2–10 players · Online connection needed</small>
+        </section>
+        <section class="mode-card mode-join">
+          <div class="mode-card-top"><span class="mode-icon" aria-hidden="true">☺</span><span class="mode-badge">GOT A ROOM CODE?</span></div>
+          <h3>You're invited.</h3>
+          <p>Grab your phone. Bring your best guesses.</p>
+          <div class="home-join-fields"><label for="joinNameInput">Your name<input id="joinNameInput" type="text" maxlength="14" placeholder="e.g. Leo" autocomplete="nickname"></label><label for="joinCodeInput">Room code<input id="joinCodeInput" type="text" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" spellcheck="false"></label></div>
+          <button id="joinPhoneBtn" type="button">Join the fun <span aria-hidden="true">↗</span></button>
+          <small>The host has your four-letter code</small>
+        </section>
       </div>
+      <p class="home-footer">Good clues. Questionable drawings. Absolutely no poker faces.</p>
     </div>
   </main>
   <!-- VIEW 2: Workspace -->
@@ -155,6 +152,7 @@
           </div>
           <!-- 5-Word Domino Chain -->
           <div id="tvDominoChain" class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 py-4 px-2 rounded-2xl bg-slate-950/80 border border-slate-800 overflow-x-auto"></div>
+          <div id="tvClues" class="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-live="polite"></div>
           <!-- Active Modifier Card -->
           <div class="rounded-2xl bg-slate-800/50 border border-slate-700/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -213,12 +211,12 @@ const WEDGES = [
   { id: 1,  name: "Clean Link (+250)",   pts: 250, color: "#10b981", rule: "Pick any open slot and link the word for +250 pts." },
   { id: 2,  name: "Free Letter (+100)",  pts: 100, color: "#3b82f6", rule: "1 random letter revealed! Link any slot for +100 pts." },
   { id: 3,  name: "Double Points (2X)",  pts: 500, color: "#f59e0b", rule: "High stakes! Correct link scores +500 pts." },
-  { id: 4,  name: "First Letters",       pts: 200, color: "#06b6d4", rule: "First letter of every open slot is revealed (+200 pts)." },
-  { id: 5,  name: "Vowel Peek",          pts: 150, color: "#6366f1", rule: "All vowels in open slots are revealed (+150 pts)." },
+  { id: 4,  name: "Letter Ladder",       pts: 200, color: "#06b6d4", rule: "Adds letters across open words; the final letter stays hidden (+200 pts)." },
+  { id: 5,  name: "Vowel Peek",          pts: 150, color: "#6366f1", rule: "Reveals vowels while keeping the final hidden letter for you (+150 pts)." },
   { id: 6,  name: "Kid Assist",          pts: 150, color: "#ec4899", rule: "2 bonus letters revealed on the board (+150 pts)." },
   { id: 7,  name: "Bridge Swap (+400)",  pts: 400, color: "#8b5cf6", rule: "Link any open slot for a +400 pt bridge bonus!" },
-  { id: 8,  name: "Hot Potato (15s)",    pts: 300, color: "#ef4444", rule: "15-second timer! Link fast for +300 pts or lose 50." },
-  { id: 9,  name: "Crowd Hint",          pts: 200, color: "#14b8a6", rule: "Ask a family member for a 1-word hint (+200 pts)." },
+  { id: 8,  name: "Clue Boost",    pts: 300, color: "#ef4444", rule: "Up to three new letters, no timer. The final letter stays hidden (+300 pts)." },
+  { id: 9,  name: "Crowd Hint",          pts: 200, color: "#14b8a6", rule: "Your family can build and send visual clues from their phones. No letters or spelling! Solve for +200 pts." },
   { id: 10, name: "Chain Finisher",      pts: 300, color: "#eab308", rule: "Link a word for +300 pts (+500 if it finishes the chain)!" }
 ];
 const CHAINS = [
@@ -235,6 +233,22 @@ const CHAINS = [
   ["SCHOOL", "BUS", "STOP", "WATCH", "DOG"],
   ["BIRTHDAY", "CAKE", "MIX", "TAPE", "MEASURE"]
 ];
+// Clues describe the missing word without requiring players to know its neighbors.
+const WORD_CLUES = {
+  TRUCK: "A large vehicle that carries heavy loads.", STOP: "Come to a halt.", SIGN: "A notice with a message or symbol.",
+  CREAM: "The rich, thick part of milk.", CONE: "A shape with a round base and a pointed tip.", HEAD: "The part of your body above your neck.",
+  BALL: "A round object you throw or kick.", PARK: "A public green space for playing or relaxing.", BENCH: "A long seat for several people.",
+  HOUSE: "A building where people live.", BOAT: "A small vessel that travels on water.", RACE: "A contest to see who finishes fastest.",
+  PIE: "A baked dish with a pastry crust and filling.", CHART: "A diagram that organizes information.", TOP: "The highest part of something.",
+  MARK: "A small spot or symbol left on a surface.", DOWN: "The opposite direction from up.", TOWN: "A community smaller than a city.",
+  DROP: "A tiny bead of liquid.", BOX: "A container with flat sides.", CAR: "A road vehicle usually with four wheels.",
+  FISH: "An animal with fins and gills.", TANK: "A large container for liquid.",
+  BELL: "A hollow object that rings when struck.", PEPPER: "A vegetable that can be sweet or spicy.", SPRAY: "Liquid sent out in a fine mist.",
+  FIRE: "Flames that give off heat and light.", FLY: "A small insect with two wings.", TRAP: "A device used to catch something.",
+  BUS: "A large road vehicle that carries many passengers.", WATCH: "A small timepiece worn on your wrist.",
+  CAKE: "A sweet baked treat often served at celebrations.", MIX: "Combine ingredients together.", TAPE: "A narrow strip used for sticking or recording."
+};
+function slotClue(index) { return WORD_CLUES[app.game.chain[index]]; }
 // ==================== SOUND SYNTH ====================
 let audioCtx = null;
 let isMuted = false;
@@ -509,7 +523,7 @@ function renderDemoTabs() {
   });
 }
 function syncDemoPhone() {
-  app.phoneState = buildStateForPhone();
+  app.phoneState = buildStateForPhone(app.myId);
   renderPhone();
 }
 // ==================== HOST LOGIC ====================
@@ -531,6 +545,7 @@ function handleHostMessage(conn, msg) {
     return;
   }
   if (app.mode !== "demo" && (!conn || app.conns[conn.peer] !== conn || conn.peer !== msg.id)) return;
+  if (handlePartyMessage(msg)) return;
   const activePlayer = g.players[g.activeIdx];
   if (!activePlayer || msg.id !== activePlayer.id) return;
   if (msg.type === "SPIN_RESULT" && g.phase === "spin") {
@@ -546,6 +561,7 @@ function handleHostMessage(conn, msg) {
     const guess = (msg.word || "").toUpperCase().trim();
     if (slot >= 1 && slot <= 3 && !g.solvedSlots[slot] && guess === g.chain[slot]) {
       g.solvedSlots[slot] = true;
+      celebrateLink(slot, activePlayer.name, !!g.steal);
       const openLeft = g.solvedSlots.filter((x) => !x).length;
       let pts = g.wedge ? g.wedge.pts : 250;
       if (g.wedge && g.wedge.id === 10 && openLeft === 0) pts = 500;
@@ -559,7 +575,10 @@ function handleHostMessage(conn, msg) {
       }
     } else {
       playTone(196, 0.18, "sawtooth", 0.08);
-      showToast(activePlayer.name + " missed! Next player's turn.");
+      revealRandomSlotLetters(1, slot);
+      showToast("Not the intended word. Check the clue and available letters. Next player!");
+      beginSteal(slot);
+      return;
     }
     advanceTurnOnHost();
   }
@@ -580,6 +599,7 @@ function hostStartChain() {
     g.players.forEach((p) => (p.score = 0));
     g.usedChains = [];
   }
+  g.help = null; g.steal = null; g.funny = null; g.lastReaction = null;
   g.round += 1;
   g.phase = "spin";
   g.activeIdx = (g.round - 1) % g.players.length;
@@ -591,6 +611,7 @@ function hostStartChain() {
   const pick = pool[Math.floor(Math.random() * pool.length)];
   g.usedChains.push(pick);
   g.chain = CHAINS[pick];
+  [1, 2, 3].forEach(s => g.revealedHints[s].push(0));
   if (app.mode === "demo") {
     app.demoActiveId = g.players[g.activeIdx].id;
     app.myId = app.demoActiveId;
@@ -602,37 +623,47 @@ function hostStartChain() {
 function applyWedgeOnHost(wedge) {
   const g = app.game;
   g.wedge = wedge;
+  g.help = null;
   g.phase = "link";
+  // Every spin makes progress, including points-only wedges.
+  revealRandomSlotLetters(1);
   const spinner = g.players[g.activeIdx].name;
   showTVPopup(spinner + " spun...", wedge.name, wedge.rule);
   playTone(740, 0.15, "triangle", 0.11);
   if (wedge.id === 2) revealRandomSlotLetters(1);
   else if (wedge.id === 4) {
-    [1, 2, 3].forEach((s) => { if (!g.solvedSlots[s] && !g.revealedHints[s].includes(0)) g.revealedHints[s].push(0); });
+    [1, 2, 3].forEach((s) => { if (!g.solvedSlots[s]) revealRandomSlotLetters(1, s); });
   } else if (wedge.id === 5) {
     [1, 2, 3].forEach((s) => {
       if (!g.solvedSlots[s]) {
         g.chain[s].split("").forEach((ch, idx) => {
-          if ("AEIOU".includes(ch) && !g.revealedHints[s].includes(idx)) g.revealedHints[s].push(idx);
+          if (g.revealedHints[s].length < g.chain[s].length - 1 && "AEIOU".includes(ch) && !g.revealedHints[s].includes(idx)) g.revealedHints[s].push(idx);
         });
       }
     });
   } else if (wedge.id === 6) {
     revealRandomSlotLetters(2);
+  } else if (wedge.id === 9) {
+    g.help = {slot: [1,2,3].find(s => !g.solvedSlots[s]), drawings: {}};
   } else if (wedge.id === 8) {
-    startHotPotatoTimer();
+    revealRandomSlotLetters(2);
   }
   broadcastHostState();
 }
-function revealRandomSlotLetters(count) {
+function revealRandomSlotLetters(count, targetSlot) {
   const g = app.game;
-  const openSlots = [1, 2, 3].filter((s) => !g.solvedSlots[s] && g.revealedHints[s].length < g.chain[s].length);
-  if (openSlots.length === 0) return;
-  const s = openSlots[Math.floor(Math.random() * openSlots.length)];
-  const hidden = g.chain[s].split("").map((_, i) => i).filter((i) => !g.revealedHints[s].includes(i));
-  for (let k = 0; k < count && hidden.length > 0; k++) {
-    const r = Math.floor(Math.random() * hidden.length);
-    g.revealedHints[s].push(hidden.splice(r, 1)[0]);
+  for (let k = 0; k < count; k++) {
+    const available = [];
+    [1, 2, 3].forEach(s => {
+      // Keep one letter hidden until the player solves the word.
+      if (g.solvedSlots[s] || g.revealedHints[s].length >= g.chain[s].length - 1 || (targetSlot !== undefined && s !== targetSlot)) return;
+      g.chain[s].split("").forEach((_, i) => {
+        if (!g.revealedHints[s].includes(i)) available.push([s, i]);
+      });
+    });
+    if (!available.length) return;
+    const [s, i] = available[Math.floor(Math.random() * available.length)];
+    g.revealedHints[s].push(i);
   }
 }
 function expireHotPotato() {
@@ -691,6 +722,7 @@ function buildStateForPhone() {
     activeName: act ? act.name : "",
     wedge: g.wedge,
     solvedSlots: g.solvedSlots,
+    clues: g.chain.map((_, idx) => idx > 0 && idx < 4 ? slotClue(idx) : ""),
     chainMask: g.chain.map((w, idx) => {
       if (g.solvedSlots[idx]) return w;
       return w.split("").map((ch, i) => (g.revealedHints[idx].includes(i) ? ch : "_")).join(" ");
@@ -701,8 +733,7 @@ function broadcastHostState() {
   renderTV();
   if (app.mode === "demo") syncDemoPhone();
   else {
-    const st = buildStateForPhone();
-    Object.values(app.conns).forEach((c) => { if (c && c.open) c.send({ type: "STATE", state: st }); });
+    Object.entries(app.conns).forEach(([id, c]) => { if (c && c.open) c.send({ type: "STATE", state: buildStateForPhone(id) }); });
   }
 }
 // ==================== TV RENDER ====================
@@ -778,8 +809,16 @@ function renderTV() {
       dom.appendChild(arrow);
     }
   });
+  const clues = $("tvClues");
+  clues.replaceChildren();
+  [1, 2, 3].forEach(idx => {
+    const clue = document.createElement("p");
+    clue.className = "rounded-xl p-3 bg-slate-800 border border-slate-600 text-sm";
+    clue.textContent = "Word " + (idx + 1) + " · " + g.chain[idx].length + " letters: " + slotClue(idx) + (g.solvedSlots[idx] ? " ✓ " + g.chain[idx] : "");
+    clues.appendChild(clue);
+  });
   $("tvActiveWedge").textContent = g.wedge ? g.wedge.name : "Waiting for phone spin...";
-  $("tvActiveWedgeRule").textContent = g.wedge ? g.wedge.rule : "Active player flicks the wheel on their phone.";
+  $("tvActiveWedgeRule").textContent = g.wedge ? g.wedge.rule : "Use the meaning clues and first letters below each word. Every spin reveals more letters; there is no timer.";
   const sb = $("tvScoreboard");
   sb.innerHTML = "";
   g.players.forEach((p, idx) => {
@@ -830,6 +869,7 @@ function renderSlotButtons(s) {
     const firstOpen = [1, 2, 3].find((i) => !s.solvedSlots[i]);
     if (firstOpen !== undefined) app.selectedSlot = firstOpen;
   }
+  $("phoneLinkPrompt").textContent = s.wedge.rule + " Word " + (app.selectedSlot + 1) + ": " + s.clues[app.selectedSlot];
   [1, 2, 3].forEach((idx) => {
     const solved = s.solvedSlots[idx];
     const btn = document.createElement("button");
@@ -929,5 +969,9 @@ function triggerWheelSpin() {
   app.wheelAnimId = requestAnimationFrame(frame);
 }
 </script>
+<script src="party.js"></script>
+<script src="home.js"></script>
+<script src="game-theme.js"></script>
+<link rel="stylesheet" href="game-theme.css">
 </body>
 </html>
