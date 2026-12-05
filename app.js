@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const wilds={id:'wilds',name:'Little Wilds',category:'Gentle garden-restoration puzzle',help:'Restore ten gardens with water, sunlight, shade and little crossings. Best on laptop or tablet; phones supported.'};const games = [
+    {id:'hue-goes-there',name:'Hue Goes There?',genre:'Arcade',category:'Party · Color reaction',line:'Host on a TV or laptop. Join with your phone. Tap when your color and shape appear.',href:'games/hue-goes-there/',cardDetail:'2–8 players · Phones + shared screen',art:['●','▲','■'],tile:'#302356',ink:'#f6c855',addedOn:'2026-12-05'},
     {id:'section-war',name:'Section War: Band Room Battles',genre:'Cards',category:'Tactical card battles',line:'Pick your section. Play your hand. Rule the band room.',href:'games/section-war/'},
     {id:'origami-angler',name:'Origami Angler',genre:'Arcade',category:'Fishing adventure',line:'Cast into a paper ocean. Catch something extraordinary.',href:'games/origami-angler/'},
     {id:'skyborn',name:'Skyborn',genre:'Arcade',category:'Flight adventure',line:'Draw your flight. Bring back the light.',href:'games/skyborn/'},
