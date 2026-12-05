@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Chordially, Sim</title>
 <link rel="stylesheet" href="beatmaker.css">
+<link rel="stylesheet" href="workspace.css">
 <style>
 :root{--surface-1:#f3f2ee;--surface-2:#ffffff;--border:rgba(31,30,29,.15);--border-strong:rgba(31,30,29,.32);--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--bg-accent:#e4effb;--text-accent:#185fa5;--border-accent:#378add;--fill-accent:#2a7bd0;--font-mono:ui-monospace,Consolas,Menlo,monospace}
 @media (prefers-color-scheme:dark){:root{--surface-1:#1b1b19;--surface-2:#272725;--border:rgba(240,238,230,.15);--border-strong:rgba(240,238,230,.34);--text-primary:#f0eee6;--text-secondary:#b4b2a9;--bg-accent:#16324f;--text-accent:#8cc2f5;--border-accent:#378add;--fill-accent:#4a9be8}}
@@ -91,21 +92,27 @@ h1{font-size:18px;font-weight:600;margin:0}
 #bpm{width:72px}
 @media (max-width:480px){body{padding:8px}.c{padding:10px}.sl{font-size:12px!important}.step{grid-template-columns:36px repeat(16,minmax(0,1fr));gap:2px}}
 </style>
+<link rel="stylesheet" href="studio.css">
 </head>
 <body>
 <main>
-<div class="c r" style="justify-content:space-between">
+<nav class="studio-back-nav" aria-label="Pocket Playroom"><a href="https://pocketplayroom.com/#home">Back to Pocket Playroom</a></nav>
+<div class="c r" id="transport-section" style="justify-content:space-between">
   <h1>Chordially, Sim</h1>
   <div class="r">
     <button id="play" type="button">&#9654;&#xFE0E; Play loop</button>
     <label>BPM <input type="number" id="bpm" min="60" max="200" step="1"></label>
     <button id="half" type="button">Half-time</button>
+    <div class="r" id="transport-end">
     <label class="r" style="gap:6px">Swing <input type="range" id="swing" min="0" max="100" style="width:90px"></label>
+    <button id="layout-lock" type="button" aria-pressed="true">Layout locked</button>
+    </div>
   </div>
 </div>
 
-<div class="c">
-  <div class="r" style="justify-content:space-between;margin-bottom:8px"><h2 class="h" style="margin:0">Chord loop</h2><span id="count" class="note"></span></div>
+<div id="workspace">
+<div class="c" id="chord-section">
+  <div class="r" style="justify-content:space-between;margin-bottom:8px"><h2 class="h" style="margin:0">Chord loop</h2><label class="r"><input id="keyboard-toggle" type="checkbox" checked> Show keyboard</label><span id="count" class="note"></span></div>
   <div id="lane" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px"></div>
   <div class="r">
     <label><span id="lenlabel">Chord 1 lasts</span> <select id="len"><option value="0.25">&frac14; bar</option><option value="0.5">&frac12; bar</option><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option></select></label>
@@ -116,8 +123,14 @@ h1{font-size:18px;font-weight:600;margin:0}
   </div>
   <div id="loopmsg" role="status" class="note"></div>
   <div class="r" style="margin-top:8px"><button id="pick" type="button" aria-expanded="false" aria-controls="picker">+ Pick a chord</button></div>
+<div id="chord-editor">
+  <div class="r" style="justify-content:space-between;margin-bottom:8px">
+    <div><span id="name" style="font-size:24px;font-weight:600"></span> <span id="alt" class="note" style="font-size:13px"></span><div id="notes" class="note" style="font-size:13px"></div></div>
+  </div>
+  <div id="state" class="note" role="status" hidden></div>
+  <div id="pvbar" hidden><div class="r"><button id="hear" type="button">Hear</button><button id="add" type="button">Add to loop</button><button id="repl" type="button">Replace</button><button id="back" type="button" aria-label="Discard preview" title="Discard preview">&#10005;</button></div><details id="chord-voicing"><summary>Voicing</summary><div class="r" id="vrow" role="group" aria-label="Voicing" style="margin-top:5px"><button type="button" data-v2="down" aria-label="Inversion down">Inv &#8595;</button><button type="button" data-v2="up" aria-label="Inversion up">Inv &#8593;</button><button type="button" data-v2="open" title="Open or close the voicing" aria-pressed="false">Open</button><button type="button" data-v2="reset" title="Back to the standard voicing">Reset</button><button type="button" id="fav" aria-label="Favorite" aria-pressed="false">&#9734;</button></div></details><div id="pvmsg" role="status" class="note" style="margin-top:4px"></div></div>
+</div>
   <div id="pickwrap">
-  <div id="kbslot"></div>
   <div id="picker" hidden>
     <div class="r">
       <label>Key <select id="key"></select></label>
@@ -129,16 +142,11 @@ h1{font-size:18px;font-weight:600;margin:0}
   </div>
 </div>
 
-<div id="kbhome"></div>
 <div class="c" id="kbcard">
-  <div class="r" style="justify-content:space-between;margin-bottom:8px">
-    <div><span id="name" style="font-size:24px;font-weight:600"></span> <span id="alt" class="note" style="font-size:13px"></span><div id="notes" class="note" style="font-size:13px"></div></div>
-    <button id="clear" type="button">Clear keys</button>
-  </div>
-  <div id="state" class="note" role="status" hidden></div>
+  <div class="r keyboard-heading"><h2 class="h" id="keyboard-heading">Keyboard</h2><button id="keyboard-section-toggle" type="button" aria-expanded="true" aria-controls="keyboard-body">Hide keyboard</button></div>
+  <div id="keyboard-body"><button id="clear" type="button">Clear keys</button>
   <div class="kbwrap"><div id="kb" role="group" aria-label="Piano keys. Arrow keys move between notes."></div></div>
-  <div class="r note legend" style="margin-top:6px"><span class="sw" style="background:#5DCAA5"></span>Left hand<span class="sw" style="background:#AFA9EC"></span>Right hand</div>
-  <div id="pvbar" hidden><div class="r"><button id="hear" type="button">Hear</button><button id="add" type="button">Add to loop</button><button id="repl" type="button">Replace</button><button id="back" type="button" aria-label="Discard preview" title="Discard preview">&#10005;</button></div><div class="r" id="vrow" role="group" aria-label="Voicing" style="margin-top:5px"><button type="button" data-v2="down" aria-label="Inversion down">Inv &#8595;</button><button type="button" data-v2="up" aria-label="Inversion up">Inv &#8593;</button><button type="button" data-v2="open" title="Open or close the voicing" aria-pressed="false">Open</button><button type="button" data-v2="reset" title="Back to the standard voicing">Reset</button><button type="button" id="fav" aria-label="Favorite" aria-pressed="false">&#9734;</button></div><div id="pvmsg" role="status" class="note" style="margin-top:4px"></div></div>
+  <div class="r note legend" style="margin-top:6px"><span class="sw" style="background:#5DCAA5"></span>Left hand<span class="sw" style="background:#AFA9EC"></span>Right hand</div></div>
 </div>
 
 <div class="c" id="legacy-beat" hidden>
@@ -147,7 +155,7 @@ h1{font-size:18px;font-weight:600;margin:0}
 </div>
 <div class="c" id="beatmaker" aria-label="Rhythmically, Sim beatmaker"></div>
 
-<div class="c">
+<div class="c" id="arp-section">
   <h2 class="h">Arpeggiator</h2>
   <div class="r">
     <label class="l">Pattern<select id="pattern"><option>Up</option><option>Down</option><option>Up-down</option><option>Random</option><option>My order</option></select></label>
@@ -159,7 +167,7 @@ h1{font-size:18px;font-weight:600;margin:0}
   <label class="r" style="gap:6px;margin-top:10px;font-size:13px"><input type="checkbox" id="fullchord"> Also play the full chord under the arpeggio</label>
 </div>
 
-<div class="c">
+<div class="c" id="sounds-section">
   <h2 class="h">Sounds</h2>
   <div id="parts"></div>
   <div class="r note" style="margin:10px 0 6px">Shape<button class="pt" data-part="chords" type="button">Chords</button><button class="pt" data-part="arp" type="button">Arpeggio</button><button class="pt" data-part="bass" type="button">Bass</button></div>
@@ -167,7 +175,7 @@ h1{font-size:18px;font-weight:600;margin:0}
   <div id="piano" role="status" class="note" style="margin-top:8px"></div>
 </div>
 
-<div class="c">
+<div class="c" id="export-section">
   <h2 class="h">Export</h2>
   <div class="r" id="ex" style="font-size:13px;margin-bottom:8px;gap:14px"></div>
   <div class="r"><label>Repeat loop <select id="rep"><option value="1">1 time</option><option value="2">2 times</option><option value="4">4 times</option><option value="8">8 times</option></select></label><button id="go" type="button">&darr; Export WAV</button></div>
@@ -175,6 +183,8 @@ h1{font-size:18px;font-weight:600;margin:0}
   <div id="msg" role="status" style="font-size:13px;color:var(--text-accent);margin-top:4px"></div>
 </div>
 
+</div>
+<div class="workspace-options"><button id="restore-default-layout" type="button">Restore default layout</button><span id="layout-status" class="note" role="status"></span></div>
 <p class="note" style="text-align:center">Your work saves automatically in this browser.<br>Grand piano samples: Salamander Grand Piano by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>. Credit him if the piano lands in a release.</p>
 </main>
 
@@ -375,7 +385,7 @@ function buildLoop() {
   const hits = [];
   for (let bar = 0; bar < L / 4; bar++) {
     for (const [row] of ROWS) {
-      if (S.mute[row] || (beatmaker && (row !== 'bass' || beatmaker.bass() !== 'follow'))) continue;
+      if (S.mute[row] || beatmaker) continue;
       for (const s of rowSteps(row)) {
         const t = warp(bar * 4 + s * 0.25);
         if (row === 'bass') {
@@ -385,8 +395,11 @@ function buildLoop() {
       }
     }
   }
+  if (beatmaker && beatmaker.bass() === 'follow') for (const t of beatmaker.bassEvents(L)) {
+    const sp=spans.find(x=>t>=x.start-1e-6&&t<x.start+x.len-1e-6); if(sp)hits.push({t,sp});
+  }
   // a chord shorter than a bar can fall between 808 steps; give it one note on its first beat
-  if (!S.mute.bass && (!beatmaker || beatmaker.bass() === 'follow') && rowSteps('bass').length) for (const sp of spans)
+  if ((!beatmaker ? !S.mute.bass && rowSteps('bass').length : beatmaker.bass()==='follow' && beatmaker.bassHasNotes())) for (const sp of spans)
     if (sp.len < 4 && !hits.some(h => h.sp === sp)) hits.push({t:sp.start, sp});
   hits.sort((a,b) => a.t - b.t);
   hits.forEach((h, i) => {
@@ -1145,8 +1158,8 @@ function renderPicker() {
   markTiles();
 }
 function renderPreviewBar() {
-  $('pvbar').hidden = $('state').hidden = !picking;
-  $('kbcard').classList.toggle('preview', picking && !!preview);
+  $('pvbar').hidden = $('state').hidden = false;
+  $('chord-editor').classList.toggle('preview', picking && !!preview);
   const has = !!(preview && preview.notes.length), target = cur(), full = target.notes.length && S.chords.length >= 8;
   $('state').textContent = preview ? 'Preview, not in the loop yet' : `Editing chord ${S.cur + 1} in your loop`;
   $('add').textContent = !target.notes.length ? `Add to ${S.cur + 1}` : full ? 'Loop full' : 'Add';
@@ -1174,14 +1187,12 @@ function openPicker(open) {
   const dropped = !open && preview && preview.notes.length ? chordLabel(preview) : '';
   picking = open; preview = null; $('pvmsg').textContent = '';
   $('loopmsg').textContent = dropped ? `${dropped} was only a preview and was not added.` : '';
-  $('picker').hidden = !open; $('pickwrap').classList.toggle('wide', open);
-  // the keyboard travels into the loop card while picking, so a chosen chord lights up in view
-  if (open) $('kbslot').appendChild($('kbcard')); else $('kbhome').after($('kbcard'));
-  $('kbcard').classList.toggle('inpick', open);
+  $('picker').hidden = !open;
+  // Chord actions stay in the chord editor; the independent keyboard keeps its position.
   $('pick').textContent = open ? 'Close chord picker' : '+ Pick a chord'; $('pick').setAttribute('aria-expanded', open);
   if (open) renderPicker();
   render();
-  if (open) $('kbslot').scrollIntoView({block:'start'});
+  if (open) $('chord-editor').scrollIntoView({block:'nearest'});
 }
 function buildPicker() {
   const fill = () => { $('key').innerHTML = TONICS[S.mode].map((n, i) => `<option value="${i}">${n}</option>`).join(''); $('key').value = S.key; $('mode').value = S.mode; };
@@ -1264,10 +1275,13 @@ beatmaker = createChordiallyBeatmaker({
   stop:stopPlay,
   changed:()=>renderFile(),
   preset:i=>{S.style=i; S.mute={kick:false,snare:false,hat:false,bass:false};save();},
-  legacy:()=>({kick:rowSteps('kick'),snare:rowSteps('snare'),hat:rowSteps('hat'),mute:S.mute})
+  editBass:()=>{if($('studio-sound-design'))$('studio-sound-design').open=true;S.shapePart='bass';renderShape();$('sounds-section').scrollIntoView({block:'start',behavior:'smooth'});},
+  legacy:()=>({bass:rowSteps('bass'),kick:rowSteps('kick'),snare:rowSteps('snare'),hat:rowSteps('hat'),mute:S.mute})
 });
 $('half').title='Set a half-time or regular snare backbeat. Beat Undo restores the previous pattern.';
 $('half').addEventListener('click',()=>beatmaker.half(S.half));
 </script>
+<script src="workspace.js"></script>
+<script src="appearance.js"></script>
 </body>
 </html>

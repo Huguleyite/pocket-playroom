@@ -1,29 +1,56 @@
-#beatmaker [hidden]{display:none!important}
-#beatmaker .bm-heading{justify-content:space-between}
-#beatmaker .bm-toolbar{margin:10px 0}
-#beatmaker .bm-workspace{display:grid;gap:14px;align-items:start}
-#beatmaker .bm-workspace>div{min-width:0}
-#beatmaker .bm-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
-#beatmaker .bm-pads button{min-height:64px;white-space:normal;overflow-wrap:anywhere;background:var(--bg-accent);touch-action:none;user-select:none}
+#beatmaker [hidden],main [hidden]{display:none!important}
+#beatmaker .bm-heading{justify-content:space-between;gap:12px}
+#beatmaker .bm-heading>div:first-child{margin-right:auto}
+#beatmaker h3{font-size:14px;font-weight:600;margin:0 0 10px}
+#beatmaker .bm-group{border-top:1px solid var(--border);padding:16px 0;margin:0}
+#beatmaker .bm-pattern-group{border:0;padding-top:8px}
+#beatmaker .bm-controls{gap:12px;align-items:end}
+#beatmaker .bm-create{display:flex;align-items:end;gap:20px;flex-wrap:wrap;padding:12px 0 0;border-top:1px solid var(--border)}
+#beatmaker .bm-mode-record{gap:16px}
+#beatmaker .bm-mode-record>[role=group]{gap:4px}
+#beatmaker #bm-quant-help{margin:8px 0 16px}
+#beatmaker .bm-field{display:flex;gap:5px;flex-direction:column;min-width:0;max-width:100%;font-size:12px;color:var(--text-secondary)}
+#beatmaker .bm-field>select,#beatmaker .bm-field>input{font-size:14px;color:var(--text-primary)}
+#beatmaker .bm-field>input{background:var(--surface-2);border:1px solid var(--border-strong);border-radius:8px;min-height:36px;padding:6px 10px}
+#beatmaker .bm-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 20px}
+#beatmaker .bm-pads button{min-height:72px;white-space:normal;overflow-wrap:anywhere;background:var(--bg-accent);touch-action:none;user-select:none}
 #beatmaker .bm-pads .bm-hit{background:var(--fill-accent);color:white}
 #beatmaker .bm-pads button:disabled{opacity:.4}
-#beatmaker button[aria-pressed=true]{border-color:var(--fill-accent);background:var(--bg-accent);color:var(--fill-accent)}
-#beatmaker .bm-step-row{display:grid;grid-template-columns:60px repeat(8,minmax(0,1fr));gap:4px;align-items:center;margin:8px 0}
-#beatmaker .bm-step-row button{padding:0;min-height:34px;min-width:0}
-#beatmaker .bm-step-row .bm-row-label{font-size:12px;overflow-wrap:anywhere;padding:2px}
-#beatmaker .bm-step-row button[aria-pressed=true]{background:var(--fill-accent);color:white}
+#beatmaker button[aria-pressed=true]{border-color:var(--fill-accent);background:var(--bg-accent);color:var(--text-accent)}
+#beatmaker .bm-step-row{display:grid;grid-template-columns:94px repeat(var(--bm-cols,8),minmax(0,1fr));gap:4px;align-items:center;margin:7px 0}
+#beatmaker .bm-step-row>button{padding:0;min-height:44px;min-width:0;border-radius:5px}
+#beatmaker .bm-track-label{display:flex;align-items:center;gap:3px;min-width:0}
+#beatmaker .bm-row-label{border:0;text-align:left;padding:4px 2px;min-width:0;flex:1;font-size:13px;overflow-wrap:anywhere}
+#beatmaker .bm-row-label small{display:block;font-size:10px;line-height:1.2;color:var(--text-secondary);font-weight:400}
+#beatmaker .bm-mute{padding:0;width:24px;min-width:24px;font-size:12px;border:0;background:transparent}
+#beatmaker .bm-step-row>button[aria-pressed=true]{background:var(--fill-accent);color:white}
 #beatmaker .bm-step-row .bm-now{outline:2px solid var(--text-primary);outline-offset:1px}
-#beatmaker .bm-field{display:flex;gap:6px;flex-direction:column;margin:10px 0;min-width:0}
-#beatmaker .bm-slider{display:grid;grid-template-columns:65px minmax(0,1fr) 50px;gap:8px;align-items:center;margin:12px 0}
+#beatmaker .bm-step-row .bm-beat-start{border-left:2px solid var(--border-strong)}
+#beatmaker .bm-selected-row{background:var(--bg-accent);border-radius:6px}
+#beatmaker .bm-muted-row>button{opacity:.4}
+#beatmaker .bm-count{text-align:center;font-size:12px;color:var(--text-secondary)}
+#beatmaker .bm-downbeat{font-weight:600;color:var(--text-primary)}
+#beatmaker .bm-count-row{margin-top:16px}
+#beatmaker #bm-page{justify-content:center;gap:6px;margin-top:12px}
+#beatmaker .bm-actions{gap:8px;margin:0 0 16px}
+#beatmaker .bm-quiet{margin-left:auto;font-size:12px}
+#beatmaker .bm-settings{display:flex;flex-direction:column;gap:16px;padding-top:16px}
+#beatmaker .bm-settings>.bm-field{max-width:440px}
+#beatmaker details summary{cursor:pointer;font-weight:600;min-height:28px}
+#beatmaker .bm-slider{display:grid;grid-template-columns:75px minmax(0,1fr) 50px;gap:8px;align-items:center;max-width:560px}
 #beatmaker .bm-slider input{width:100%;min-width:0}
+#beatmaker .bm-danger{border-top:1px solid var(--border);padding-top:16px}
+#beatmaker .bm-danger>button{border-color:#bf5555;color:light-dark(#a42b2b,#ffa49e)}
 #beatmaker .bm-fx{border-top:1px solid var(--border);padding:8px 0}
 #beatmaker dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;background:var(--surface-2);color:var(--text-primary);border:1px solid var(--border);border-radius:12px;padding:18px}
 #beatmaker dialog::backdrop{background:#0006}
 #beatmaker dialog h2{font-size:18px;margin:0 0 12px}
 #beatmaker dialog select,#beatmaker dialog input:not([type=checkbox]){max-width:100%}
+#beatmaker dialog .bm-field{margin:10px 0}
+#beatmaker dialog .bm-slider{margin:12px 0}
 #beatmaker .bm-done{margin-top:12px}
-#beatmaker .bm-file{display:flex;flex-direction:column;gap:5px;max-width:100%}
-#beatmaker input[type=file]{max-width:100%;width:220px}
-#beatmaker #bm-record[aria-pressed=true]{color:#b3261e;border-color:#b3261e}
-@media(min-width:900px){body main{max-width:1100px}#beatmaker .bm-workspace{grid-template-columns:minmax(260px,.9fr) minmax(0,1.1fr)}}
-@media(pointer:coarse){#beatmaker button,#beatmaker select{min-height:44px}#beatmaker .bm-step-row{grid-template-columns:48px repeat(8,minmax(0,1fr));gap:3px}}
+#beatmaker #bm-record{border-color:#b65d58}
+#beatmaker #bm-record[aria-pressed=true]{color:light-dark(#b3261e,#ffa49e);border-color:#b3261e}
+@media(min-width:900px){body main{max-width:1100px}}
+@media(max-width:480px){#beatmaker .bm-step-row{grid-template-columns:74px repeat(var(--bm-cols,8),minmax(0,1fr));gap:3px}#beatmaker .bm-row-label{font-size:12px}#beatmaker .bm-row-label small{font-size:10px}#beatmaker .bm-mute{width:18px;min-width:18px}#beatmaker .bm-create{gap:12px}#beatmaker .bm-quiet{margin-left:0}}
+@media(pointer:coarse){#beatmaker button,#beatmaker select{min-height:44px}#beatmaker .bm-field>input{min-height:44px;font-size:16px}}

@@ -1,0 +1,21 @@
+#workspace [hidden]{display:none!important}
+#workspace>*{min-width:0}
+.keyboard-heading{justify-content:space-between;gap:10px}
+.keyboard-heading .h{margin:0}
+#keyboard-body{margin-top:12px}
+#keyboard-body #clear{margin-bottom:8px}
+#chord-editor{margin-top:14px;padding:14px 0;border-top:1px solid var(--border)}
+#chord-editor #pvbar{margin-top:8px}
+#chord-voicing{margin-top:12px}
+#chord-voicing summary{cursor:pointer;min-height:28px}
+#chord-voicing #vrow{margin-top:8px!important}
+#pickwrap #picker{border-top:1px solid var(--border);padding-top:12px}
+.layout-controls{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.workspace-locked .layout-controls{display:none}
+.layout-handle{touch-action:none;user-select:none;cursor:grab;margin-right:auto}
+.layout-handle:active{cursor:grabbing}
+.layout-dragging{outline:2px solid var(--border-accent)}
+.workspace-options{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}
+#layout-lock{margin-left:auto}
+#layout-lock[aria-pressed=false]{background:var(--bg-accent);color:var(--text-accent)}
+@media(pointer:coarse){.layout-controls button,#layout-lock,#keyboard-section-toggle,#restore-default-layout{min-height:44px}}

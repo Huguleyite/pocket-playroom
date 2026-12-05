@@ -1,0 +1,194 @@
+/* Studio Console: dark materials and lighting; music state remains unchanged. */
+:root{color-scheme:dark;--surface-1:#0b0e12;--surface-2:#202326;--border:#454a4f;--border-strong:#666d72;--text-primary:#f0f2f4;--text-secondary:#b7bdc5;--bg-accent:#08385b;--text-accent:#b8e4ff;--border-accent:#48b8ff;--fill-accent:#1f9ded;--wall-dim:.32;--wall-blur:1px;--wall-image:url('assets/studio-acoustic.png')}
+html{color-scheme:dark;background:#080b0f}
+body{isolation:isolate;background:transparent;padding:28px clamp(10px,6.8vw,90px) 36px;font:14px/1.4 Arial,Helvetica,sans-serif;color:var(--text-primary)}
+.studio-wallpaper{position:fixed;inset:-12px;z-index:-2;pointer-events:none;background-image:var(--wall-image);background-position:center;background-size:cover;filter:blur(var(--wall-blur));transform:translateZ(0)}
+.studio-wallpaper:after{content:'';position:absolute;inset:0;background:rgba(0,0,0,var(--wall-dim))}
+body main{max-width:1100px}
+.c{position:relative;background-image:url('assets/panel-grain.svg'),linear-gradient(115deg,#2a2d30 0%,#1d2023 48%,#16191c 100%);background-size:160px,auto;border:1px solid #52575d;border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:inset 0 1px 0 #ffffff25,inset 1px 0 0 #ffffff08,inset 0 -1px 0 #000a,0 3px 5px #0009,0 12px 25px #0007}
+.c:before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,#ffffff05,transparent 60px)}
+h1{font-size:28px;letter-spacing:-.6px;text-shadow:0 2px 2px #0009}
+.h{font-size:18px;font-weight:600;text-shadow:0 1px 1px #000}
+button,select,input[type=number],input[type=text],#beatmaker .bm-field>input{color:#f0f2f4;background:linear-gradient(#494e53,#303438 48%,#212529);border:1px solid #7b8186;border-bottom-color:#292d31;border-radius:7px;box-shadow:inset 0 1px 1px #ffffff3c,inset 0 -1px 1px #000a,0 2px 3px #000b,0 5px 8px #0004;min-height:34px;padding:6px 12px;font-weight:500;text-shadow:0 1px 1px #000b;transition:background .12s,box-shadow .12s,transform .12s}
+button:hover{border-color:#a5b1bd;background:linear-gradient(#565e66,#343a40 48%,#272d33)}
+button:active{transform:translateY(1px);box-shadow:inset 0 2px 5px #000b,0 1px 1px #ffffff1a}
+button:disabled{opacity:.4;box-shadow:inset 0 1px 2px #0008;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #75caff;outline-offset:3px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#c9d1d9 50%),linear-gradient(135deg,#c9d1d9 50%,transparent 50%),linear-gradient(#30353a,#171b1e);background-position:calc(100% - 13px) 52%,calc(100% - 8px) 52%,0 0;background-size:5px 5px,5px 5px,100% 100%;background-repeat:no-repeat;padding-right:28px}
+select option{color:#e9edf2;background:#22272c;text-shadow:none}
+input[type=number],input[type=text],#beatmaker .bm-field>input{background:linear-gradient(#161a1e,#24292d);box-shadow:inset 0 2px 4px #000a,0 1px 0 #ffffff12}
+input[type=checkbox]{accent-color:#159cea;width:15px;height:15px}
+input[type=range]{appearance:none;-webkit-appearance:none;height:6px;min-height:0!important;border-radius:5px;background:linear-gradient(#13181d,#363e46);box-shadow:inset 0 1px 3px #000d,0 1px 0 #ffffff42;accent-color:#239fef}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:linear-gradient(#74ccff,#198bd8);border:1px solid #4fbbff;box-shadow:0 1px 3px #000b,inset 0 1px 1px #fff6}
+.on,#beatmaker button[aria-pressed=true],#layout-lock[aria-pressed=false]{color:white!important;border-color:#4ab9ff!important;background:linear-gradient(#1176bd,#03538e 45%,#033b65)!important;box-shadow:inset 0 1px 1px #a8e5ff6b,inset 0 -2px 4px #001c35b3,0 0 3px #27a7ff,0 0 11px #008fff5c,0 3px 5px #000b}
+.note{font-size:12px;color:#b5bdc6}
+#transport-section{padding:14px 18px;gap:12px}
+#transport-section>h1{flex:1 1 45%}
+#appearance-toggle{margin-left:auto}
+#transport-section>.r{flex:1 1 100%;gap:16px}
+#transport-end{gap:14px;flex-wrap:nowrap}
+#layout-lock{margin-left:0;white-space:nowrap}
+#bpm{width:78px}
+#half{font-size:12px}
+#chord-section>.r:first-child{margin-bottom:12px!important}
+#lane{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important;gap:10px!important}
+#lane>button{height:60px;box-shadow:inset 0 1px 1px #ffffff26,inset 0 -3px 3px #0009,0 3px 6px #0008}
+#lane>button:disabled{display:none}
+#lane .sl span{font-size:16px;font-weight:600}
+#lane .sl small{font-size:12px;color:inherit;opacity:.8}
+#count{display:none}
+#chord-editor{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:12px;padding:12px 0 0;border-color:#555c63}
+#chord-editor>.r{grid-column:1;grid-row:1;margin:0!important}
+#chord-editor #state{grid-column:1;grid-row:2;font-size:11px;color:#9ea9b5}
+#chord-editor #pvbar{grid-column:2;grid-row:1/span 2;margin:0}
+#chord-voicing{margin-top:8px;font-size:13px}
+#chord-editor #name{font-size:25px!important}
+#chord-editor #alt{font-size:11px!important}
+#chord-editor #notes{font-size:12px!important}
+#chord-section:has(+ #kbcard:not(.keyboard-collapsed)){border-radius:14px 14px 0 0;margin-bottom:0;border-bottom:0}
+#chord-section + #kbcard:not(.keyboard-collapsed){border-radius:0 0 14px 14px;border-top:0;padding-top:8px}
+#chord-section + #kbcard:not(.keyboard-collapsed):before{display:none}
+#kbcard .keyboard-heading{gap:8px}
+#chord-section + #kbcard:not(.keyboard-collapsed) .keyboard-heading{display:none}
+#keyboard-body{margin-top:0}
+#keyboard-body #clear{float:right;margin-bottom:6px;min-height:26px;font-size:11px;padding:3px 8px}
+#kb{clear:both;min-width:0;height:86px;border:5px solid #14181b;border-radius:8px;box-shadow:0 2px 3px #000,0 0 0 1px #697078,inset 0 4px 5px #000;overflow:hidden}
+.kbwrap{overflow:visible;min-width:0}
+.k{font-size:10px;border-color:#1c2024;box-shadow:inset 0 2px 4px #0006,inset 0 -3px 2px #0004;filter:brightness(.88)}
+.k[aria-pressed=true]{filter:brightness(1.13);box-shadow:inset 0 1px 3px #fff8,inset 0 -3px 4px #0006,0 0 9px #5dcaff90}
+#kbcard .legend{font-size:10px}
+.keyboard-collapsed{padding:9px 16px}
+#beatmaker .bm-heading .h{font-size:21px}
+#beatmaker .bm-heading .note{font-size:13px}
+#beatmaker #bm-summary{margin:6px 0;font-size:11px;color:#9aa7b5}
+#beatmaker .bm-group{padding:12px 0;border-color:#535b63;box-shadow:0 -1px 0 #0006}
+#beatmaker .bm-pattern-group{display:flex;align-items:center;gap:16px;box-shadow:none;padding:8px 0 14px}
+#beatmaker h3{font-size:14px;margin:0;font-weight:600}
+#beatmaker .bm-pattern-group>.bm-controls{flex:1;gap:14px}
+#beatmaker .bm-field{font-size:12px;gap:6px;color:#c1c8cf}
+#beatmaker .bm-pattern-group .bm-field,#beatmaker .bm-create>.bm-field,#beatmaker #bm-step-view .bm-field{flex-direction:row;align-items:center}
+#beatmaker .bm-field>select,#beatmaker .bm-field>input{font-size:13px}
+#beatmaker #bm-patterns{gap:6px}
+#beatmaker #bm-patterns button{min-width:34px;padding:5px 9px}
+#beatmaker #bm-length{width:92px}
+#beatmaker #bm-copy{font-size:12px}
+#beatmaker .bm-create{padding:14px 0;gap:20px;border-color:#535b63}
+#beatmaker .bm-mode-record{gap:22px}
+#beatmaker #bm-record{border-color:#80716f;color:#f4f0ee}
+#beatmaker #bm-record:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:radial-gradient(circle at 35% 25%,#ff9e96,#e63327 65%,#771a15);box-shadow:0 0 5px #ff49324d}
+#beatmaker #bm-quant-help{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#beatmaker #bm-step-view{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:center}
+#beatmaker #bm-step-view>.bm-controls{gap:16px}
+#beatmaker #bm-steps,#beatmaker #bm-page{grid-column:1/-1}
+#beatmaker #bm-steps{padding:8px 10px 10px;margin-top:10px;background:linear-gradient(#13181c,#1b1f23);border:1px solid #090b0e;border-top-color:#3a424b;border-radius:10px;box-shadow:inset 0 2px 7px #000b,0 1px 0 #ffffff19}
+#beatmaker .bm-count-row{margin-top:0;margin-bottom:10px}
+#beatmaker .bm-count{font-size:12px;color:#dde6ed}
+#beatmaker .bm-downbeat{font-size:14px}
+#beatmaker .bm-step-row{grid-template-columns:94px repeat(var(--bm-cols,8),minmax(0,1fr));gap:5px;margin:7px 0}
+#beatmaker .bm-step-row>button{min-height:36px;border-radius:5px;background:linear-gradient(140deg,#3b4248,#252b30 50%,#1c2227);border:1px solid #555e66;border-bottom-color:#10151a;box-shadow:inset 0 1px 1px #d9e3ed26,inset 0 -2px 2px #0007,0 2px 3px #000b}
+#beatmaker .bm-step-row>button[aria-pressed=true]{background:linear-gradient(140deg,#69d3ff,#1b9eea 55%,#0473c0)!important;border-color:#7bdaff!important;box-shadow:inset 0 1px 3px #e1faffc9,inset 0 -3px 3px #00599cc2,0 0 5px #32baff94,0 0 12px #0686d14d,0 2px 3px #0009}
+#beatmaker .bm-track-label{gap:3px}
+#beatmaker .bm-row-label{padding:5px 2px;background:none;border:1px solid transparent;box-shadow:none;text-shadow:0 1px 2px #000;font-size:13px}
+#beatmaker .bm-mute{background:none;border:0;box-shadow:none;min-height:28px;text-shadow:0 1px 2px #000;font-size:12px}
+#beatmaker .bm-row-label[aria-pressed=true]{border:1px solid #2c8fc7!important;box-shadow:inset 0 1px 0 #7fcfff4a!important}
+#beatmaker .bm-selected-row{background:none}
+#beatmaker .bm-row-label small{font-size:10px;color:#9db1c0}
+#beatmaker .bm-step-row .bm-beat-start:not(:first-of-type){margin-left:3px}
+#beatmaker .bm-group[aria-label='Selected sound']{padding:12px 0 8px;box-shadow:none}
+#beatmaker .bm-group[aria-label='Selected sound'] h3{margin-bottom:10px}
+#beatmaker .bm-group[aria-label='Selected sound'] .bm-controls{align-items:center;gap:12px}
+#beatmaker .bm-group[aria-label='Selected sound'] .bm-field{flex-direction:row;align-items:center}
+#beatmaker .bm-actions{margin:4px 0 14px;gap:8px}
+#beatmaker details.bm-group{padding:0;margin:8px 0;background:linear-gradient(#32383e,#20272d);border:1px solid #606b75;border-bottom-color:#11171e;border-radius:6px;box-shadow:inset 0 1px 0 #ffffff24,0 2px 3px #0009}
+#beatmaker details.bm-group>summary{padding:9px 12px;min-height:34px;font-size:14px;list-style-position:inside}
+#beatmaker details.bm-group>.bm-settings{padding:12px}
+#beatmaker #bm-status{font-size:11px;margin:8px 0 0;color:#a4b4c3}
+#beatmaker .bm-pads button{background:linear-gradient(140deg,#414950,#242d36);border:1px solid #65717c;box-shadow:inset 0 2px 2px #ffffff24,inset 0 -5px 4px #0008,0 5px 4px #000b}
+#arp-section{padding:12px 18px}
+#arp-section>.r{gap:18px}
+#arp-section .l{min-width:90px}
+#arp-section .h{margin-bottom:10px}
+#arp-section>label{font-size:12px!important;margin-top:10px!important}
+#sounds-section #studio-instruments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#sounds-section .studio-instrument{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#bcc6d0}
+#sounds-section .studio-instrument select{width:100%;font-size:13px}
+#sounds-section .studio-sound-design{margin-top:12px;font-size:12px}
+#sounds-section .studio-sound-design summary{cursor:pointer;padding:5px 0;color:#c2cbd5}
+#sounds-section #parts{padding-top:10px}
+#sounds-section #piano{font-size:11px}
+#sounds-section:has(+ #export-section){margin-bottom:0;border-bottom:0;border-radius:14px 14px 0 0}
+#sounds-section+#export-section{border-top:1px solid #545b63;border-radius:0 0 14px 14px;padding-top:12px}
+#export-section .h{font-size:14px}
+#file,#msg{font-size:11px!important}
+.workspace-options{margin:16px 0;font-size:12px}
+.workspace-options button{font-size:12px}
+main>p.note{font-size:10px;color:#9aa9b6;line-height:1.6}
+.layout-controls{border-color:#5b636c}
+.layout-controls button{font-size:12px}
+@media(max-width:680px){body{padding:12px 10px 24px}.c{padding:14px 12px;border-radius:12px;margin-bottom:12px}h1{font-size:22px}#transport-section{padding:14px 12px}#transport-section>.r{gap:10px}#chord-editor{grid-template-columns:1fr}#chord-editor #pvbar{grid-column:1;grid-row:3}#lane{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))!important;gap:6px!important}#beatmaker .bm-pattern-group{display:block}#beatmaker .bm-pattern-group h3{margin-bottom:10px}#beatmaker .bm-pattern-group>.bm-controls{gap:10px}#beatmaker .bm-pattern-group .bm-field{flex-direction:column;align-items:start}#beatmaker #bm-step-view{display:block}#beatmaker #bm-step-view>h3{margin-bottom:10px}#beatmaker #bm-step-view>.bm-controls{gap:10px}#beatmaker .bm-step-row{grid-template-columns:72px repeat(var(--bm-cols,8),minmax(0,1fr));gap:3px}#beatmaker .bm-step-row>button{min-height:42px}#beatmaker #bm-steps{padding:8px 5px}#beatmaker .bm-step-row .bm-beat-start:not(:first-of-type){margin-left:1px}#beatmaker .bm-mode-record{gap:12px}#beatmaker .bm-create{gap:12px}#beatmaker .bm-row-label{font-size:12px}#beatmaker .bm-mute{width:18px;min-width:18px}#sounds-section #studio-instruments{gap:8px}#sounds-section .studio-instrument select{font-size:12px;padding-left:6px}#arp-section>.r{gap:12px}}
+@media(max-width:380px){#transport-end{gap:8px}#transport-end label{font-size:12px}#transport-end #layout-lock{padding:6px 8px;font-size:12px}#beatmaker .bm-create{align-items:center}#beatmaker .bm-mode-record{gap:8px}#beatmaker .bm-step-row{grid-template-columns:64px repeat(var(--bm-cols,8),minmax(0,1fr));gap:2px}#beatmaker .bm-row-label{font-size:11px}}
+@media(pointer:coarse){button,select,#beatmaker button,#beatmaker select{min-height:42px}#beatmaker .bm-row-label,#beatmaker .bm-mute{min-height:38px}#beatmaker .bm-step-row>button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){button,select,input{transition:none}}
+/* Appearance is a working local-only panel, not a baked-in mockup. */
+#appearance-panel{position:absolute;inset:auto 0 auto auto;top:80px;z-index:30;width:300px;max-width:calc(100vw - 28px);padding:18px;border:1px solid #747b81;border-radius:14px;color:#edf1f5;background-image:url('assets/panel-grain.svg'),linear-gradient(130deg,#34383b,#181d21);box-shadow:inset 0 1px 0 #ffffff38,0 10px 22px #000b,0 0 0 1px #000}
+#appearance-panel[hidden]{display:none!important}
+#appearance-panel h2{font-size:18px;margin:0}
+#appearance-panel .appearance-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+#appearance-panel .appearance-head button{min-height:26px;padding:2px 7px;font-size:12px}
+#appearance-panel .wallpaper-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
+#appearance-panel .wallpaper-choice{height:64px;background-size:cover;background-position:center;border:2px solid #484f57;border-radius:7px;box-shadow:inset 0 0 12px #0009,0 1px 1px #ffffff24;min-width:0;padding:0}
+#appearance-panel .wallpaper-choice[aria-pressed=true]{border-color:#3fbbff;box-shadow:0 0 5px #21b3ff,inset 0 0 12px #0009}
+#appearance-panel .appearance-slider{display:grid;grid-template-columns:38px minmax(0,1fr) 46px;gap:10px;align-items:center;margin:18px 0}
+#appearance-panel .appearance-slider input{width:100%}
+#appearance-panel .appearance-slider output{font-size:12px;text-align:right;color:#d7e5f2}
+#appearance-panel .appearance-keep{display:flex;gap:8px;align-items:center;font-size:13px}
+#appearance-panel #appearance-message{font-size:11px;line-height:1.4;color:#b2c2d0;min-height:0;margin:10px 0 0}
+.studio-wallpaper[data-wallpaper=midnight]{background-image:repeating-linear-gradient(155deg,#05060c 0 24px,#101221 25px,#252139 27px,#07090f 35px)}
+.studio-wallpaper[data-wallpaper=slate]{background-image:url('assets/panel-grain.svg'),radial-gradient(ellipse at 25% 10%,#303840,#10151b 60%,#070b11)}
+/* Visual review iteration 2: stronger directional metal and visible acoustic ribs. */
+.studio-wallpaper[data-wallpaper=acoustic]{background-size:100% auto;background-repeat:repeat-y}
+.studio-wallpaper:after{background:radial-gradient(ellipse at 100% 52%,#0078d83b,transparent 25%),radial-gradient(ellipse at 0% 68%,#003e7d27,transparent 20%),rgba(0,0,0,var(--wall-dim))}
+.c{background-image:url('assets/panel-grain.svg'),linear-gradient(115deg,#333433 0%,#242627 42%,#15191b 100%)}
+.c:before{background:radial-gradient(ellipse at 10% 0%,#ffffff09,transparent 72%)}
+#appearance-panel{top:calc(100% + 10px);background-image:url('assets/panel-grain.svg'),linear-gradient(125deg,#363938,#171c20)}
+#appearance-toggle:before,#layout-lock:before{content:'';display:inline-block;width:15px;height:15px;vertical-align:-3px;margin-right:7px;background:currentColor;mask-size:contain;mask-repeat:no-repeat}
+#appearance-toggle:before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' d='M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1-3.7 1.7 1.7 0 0 1 1-3.2h2a3 3 0 0 0 3-3c0-4.4-4-8.1-9-8.1Z'/%3E%3Ccircle cx='7' cy='10' r='1.3'/%3E%3Ccircle cx='10' cy='6.8' r='1.3'/%3E%3Ccircle cx='15' cy='7' r='1.3'/%3E%3Ccircle cx='18' cy='10.5' r='1.3'/%3E%3C/svg%3E")}
+#layout-lock:before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='10' width='14' height='11' rx='2' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E")}
+#layout-lock[aria-pressed=false]:before{opacity:.6}
+#beatmaker .studio-beat-bottom{display:flex;gap:20px;align-items:end;border-top:1px solid #535b63;margin-bottom:12px}
+#beatmaker .studio-beat-bottom>.bm-group{border:0;flex:1;min-width:0;padding-bottom:0}
+#beatmaker .studio-beat-bottom>.bm-actions{flex:none;flex-wrap:nowrap;margin:0}
+#beatmaker .studio-beat-bottom .bm-quiet{padding:4px 1px;background:none;border:0;box-shadow:none;font-size:11px;min-height:24px}
+#beatmaker .bm-pattern-group{padding-top:4px;padding-bottom:12px}
+#beatmaker .bm-pattern-group .bm-controls{gap:12px}
+@media(max-width:900px){body{padding:16px 12px 30px}}
+@media(max-width:760px){#beatmaker .studio-beat-bottom{display:block}#beatmaker .studio-beat-bottom>.bm-actions{margin-top:10px}}
+@media(max-width:680px){body{padding:12px 10px 24px}}
+/* Layout controls live inside Appearance, leaving the transport clear. */
+#appearance-panel{max-height:calc(100dvh - 170px);overflow-y:auto}
+#appearance-panel .appearance-layout{margin-top:16px;padding-top:16px;border-top:1px solid #59626a}
+#appearance-panel .appearance-layout h3{font-size:14px;margin:0 0 10px}
+#appearance-panel #layout-lock{margin:0;width:100%}
+#studio-header-actions{margin-left:auto}
+#studio-header-actions #appearance-toggle{margin:0}
+
+.studio-back-nav{margin:0 2px 12px;font-size:13px}
+.studio-back-nav a{color:#c2d3e2;text-decoration:none;padding:5px 0;display:inline-block}
+.studio-back-nav a:hover,.studio-back-nav a:focus-visible{color:#85ccff;text-decoration:underline;text-underline-offset:4px}
+
+/* Keycap lift: the approved hover treatment, with a firm depressed press. */
+body button{transition:transform 190ms ease,box-shadow 190ms ease,border-color 190ms ease,filter 190ms ease}
+@media(hover:hover) and (pointer:fine){
+  body :is(button,#beatmaker button,#layout-lock):not(:disabled):not(.layout-handle):hover{transform:translateY(-4px);border-color:#c6e5f7!important;box-shadow:inset 0 1px 1px #fff8,inset 0 -2px 1px #0009,0 8px 0 #10171d,0 13px 13px #0009!important}
+}
+body :is(button,#beatmaker button,#layout-lock):not(:disabled):not(.layout-handle):focus-visible{transform:translateY(-4px);border-color:#c6e5f7!important;box-shadow:inset 0 1px 1px #fff8,inset 0 -2px 1px #0009,0 8px 0 #10171d,0 13px 13px #0009!important}
+body :is(button,#beatmaker button,#layout-lock):not(:disabled):not(.layout-handle):active{transform:translateY(2px);box-shadow:inset 0 3px 5px #000b,0 1px 1px #fff2!important;transition-duration:60ms}
+/* Keep drag handles fixed and lifted steps above adjacent keycaps. */
+body .layout-handle:not(:disabled):is(:hover,:focus-visible,:active){transform:none}
+#beatmaker .bm-step-row{row-gap:10px}
+#beatmaker .bm-step-row>button{z-index:0}
+#beatmaker .bm-step-row>button:is(:hover,:focus-visible,:active){z-index:2}
+@media(prefers-reduced-motion:reduce){
+  body button{transition:none!important}
+  body :is(button,#beatmaker button,#layout-lock):not(:disabled):not(.layout-handle):is(:hover,:focus-visible,:active){transform:none!important}
+}

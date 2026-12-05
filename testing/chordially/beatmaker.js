@@ -201,7 +201,9 @@ let P = defaults(), db = null, selectedBar = 0, stepPage = 0, recording = false,
 let bassMode = 'follow', enabled = true, storageFailed = false, saveTimer = 0, changedBeforeReady = false;
 const samples = new Map(), racks = new WeakMap(), pending = new WeakMap();
 const past = [], future = [], holds = new Map();
-let selectedView = 'pads', stepGrid = .25, triplet = false;
+let selectedView = 'steps', stepGrid = .25, triplet = false;
+let repeatGrid = .25, followBassSelected = false;
+let bassTracks = Object.fromEntries(IDS.map(id=>[id,[]])), mutedPads = [], bassMuted = false;
 const bpm = () => host.tempo();
 function bindTempo() { Object.defineProperty(P, 'bpm', {configurable:true, enumerable:true, get:bpm, set:()=>{}}); }
 bindTempo();
@@ -215,9 +217,15 @@ function effective(n, length) {
   return grid && Math.abs(t*4-Math.round(t*4))<1e-6 ? mod(host.swing(t),length) : t;
 }
 function notify(text) { $('status').textContent = text; }
-function snapshot() { return JSON.stringify({project:P,bassMode,enabled}); }
+function snapshot() { return JSON.stringify({project:P,bassMode,enabled,bassTracks,mutedPads,bassMuted,repeatGrid}); }
+function loadExtras(s) {
+  bassTracks=Object.fromEntries(IDS.map(id=>[id,Array.isArray(s.bassTracks?.[id])?s.bassTracks[id].filter(n=>n&&Number.isFinite(n.t)&&n.t>=0&&n.t<P.patterns[id].bars*4).map(n=>({t:n.t,g:GRIDS.includes(n.g)?n.g:.25})):Array.from({length:P.patterns[id].bars},(_,bar)=>host.legacy().bass.map(t=>({t:bar*4+t*.25,g:.25}))).flat()]));
+  mutedPads=Array.isArray(s.mutedPads)?s.mutedPads.filter(i=>Number.isInteger(i)&&i>=0&&i<16):[];
+  bassMuted=typeof s.bassMuted==='boolean'?s.bassMuted:!!host.legacy().mute.bass;
+  repeatGrid=[.125,.25,.5].includes(s.repeatGrid)?s.repeatGrid:.25;
+}
 function remember() { past.push(snapshot()); if(past.length>60)past.shift(); future.length=0; }
-function restore(text) { const s=JSON.parse(text); P=sanitize(s.project); bindTempo(); bassMode=s.bassMode; enabled=s.enabled; selectedBar=0; render(); persist(); }
+function restore(text) { const s=JSON.parse(text); P=sanitize(s.project); bindTempo(); bassMode=s.bassMode; enabled=s.enabled;loadExtras(s); selectedBar=0; render(); persist(); }
 function undo(from,to) { if(!from.length)return; host.stop(); to.push(snapshot()); restore(from.pop()); }
 function transaction(store, mode, fn) {
   return new Promise((ok,no)=>{
@@ -246,9 +254,9 @@ function playSound(graph,n,when) {
   if(!allowed(n.p))return;
   const r=rackFor(graph); return sound(graph.ctx,r.rack,r.active,n.p,when,n,60/bpm());
 }
-function hit(i, stamp) {
+function hit(i, stamp, repeated=false) {
   if(!ready)return notify('Loading the saved beat…');
-  P.sel=i; renderSelected();
+  P.sel=i; followBassSelected=false; renderSelected();
   if(!allowed(i))return notify('Choose “Recorded bass pads” to hear and record bass pads.');
   const audio=host.audio(); playSound(audio.graph,{p:i,v:1},audio.ctx.currentTime+.005);
   const pad=$('pads').children[i]; pad.classList.add('bm-hit');setTimeout(()=>pad.classList.remove('bm-hit'),90);
@@ -258,7 +266,7 @@ function hit(i, stamp) {
   const heard=clock.beat-((audio.ctx.outputLatency||audio.ctx.baseLatency||0)+waited+P.delay/1000)*bpm()/60;
   if(heard<-.1)return;
   const length=pat().bars*4, t=mod(Math.max(0,heard),length);
-  const n={p:i,t:+t.toFixed(6),v:1,g:triplet&&P.quant?P.quant*2/3:P.quant,free:P.quant===0};
+  const n={p:i,t:+t.toFixed(6),v:1,g:repeated?repeatGrid:P.quant,free:!repeated&&P.quant===0};
   const at=effective(n,length);
   if(!n.free&&pat().notes.some(m=>m.p===i&&Math.abs(effective(m,length)-at)<.01))return;
   if(pat().notes.length>=4000)return notify('This pattern is full. Clear some hits before recording more.');
@@ -271,17 +279,17 @@ function hit(i, stamp) {
 function release(id) { const h=holds.get(id);if(h){clearInterval(h.timer);holds.delete(id);} }
 function releaseAll(){for(const id of holds.keys())release(id);}
 function press(id,i,stamp){
-  release(id);hit(i,stamp);if(!P.repeat||!allowed(i))return;
-  const audio=host.audio(), start=audio.ctx.currentTime, grid=stepSize();
+  release(id);hit(i,stamp,P.repeat);if(!P.repeat||!allowed(i))return;
+  const audio=host.audio(), start=audio.ctx.currentTime, grid=repeatGrid;
   let last=Math.floor((host.clock()?.beat||0)/grid);
-  const timer=setInterval(()=>{const b=host.clock()?.beat??((audio.ctx.currentTime-start)*bpm()/60);const k=Math.floor(b/grid);if(k>last){last=k;hit(i);}},8);
+  const timer=setInterval(()=>{const b=host.clock()?.beat??((audio.ctx.currentTime-start)*bpm()/60);const k=Math.floor(b/grid);if(k>last){last=k;hit(i,undefined,true);}},8);
   holds.set(id,{timer});
 }
 function events(length) {
   if(!enabled||!ready)return [];
   const result=[], period=pat().bars*4;
   for(let at=0;at<length-1e-7;at+=period)for(const n of pat().notes){
-    if(n.t>=period||!allowed(n.p))continue;
+    if(n.t>=period||!allowed(n.p)||mutedPads.includes(n.p))continue;
     const t=at+effective(n,period);
     if(t<length-1e-7)result.push({part:'drums',beatNote:n,t,offset:0});
   }
@@ -297,27 +305,68 @@ function seed(rememberFirst=true){
   if(rememberFirst)remember();
   const legacy=host.legacy(), notes=[];pat().bars=1;
   for(const [row,pad] of [['kick',0],['snare',1],['hat',3]])if(!legacy.mute[row])for(const step of legacy[row])notes.push({p:pad,t:step*.25,v:1,g:.25});
-  pat().notes=notes;selectedBar=0;changed();
+  pat().notes=notes;bassTracks[P.cur]=host.legacy().bass.map(t=>({t:t*.25,g:.25}));bassMuted=!!host.legacy().mute.bass;selectedBar=0;changed();
 }
 function choosePattern(id){host.stop();P.cur=id;selectedBar=0;stepPage=0;changed();}
 function renderSelected(){
-  $('selected').textContent=`Pad ${P.sel+1}: ${P.pads[P.sel].name}`;
-  [...$('pads').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===P.sel);b.disabled=!ready||!allowed(i);b.textContent=P.pads[i].name;});
+  const follow=followBassSelected&&bassMode==='follow';
+  $('selected').textContent=follow?'Selected sound · Chord-following 808':`Selected sound · ${P.pads[P.sel].name}`;
+  [...$('pads').children].forEach((b,i)=>{b.setAttribute('aria-pressed',!follow&&i===P.sel);b.disabled=!ready||!allowed(i);b.textContent=P.pads[i].name;});
   $('soundpick').replaceChildren(...P.pads.map((p,i)=>el('option',{value:i,textContent:p.name})));$('soundpick').value=P.sel;
+  $('fx').hidden=follow;
+  $('soundpick').parentElement.hidden=follow;
+}
+function bassEvents(length) {
+  if(bassMode!=='follow'||bassMuted)return [];
+  const out=[],period=pat().bars*4;
+  for(let at=0;at<length;at+=period)for(const n of bassTracks[P.cur])if(n.t<period){const t=at+effective(n,period);if(t<length)out.push(t);}
+  return out;
+}
+function gridMetrics(){
+  const size=stepSize(),perBar=Math.round(4/size),wide=$('step-view').getBoundingClientRect().width>=620;
+  const perPage=wide?perBar:Math.min(perBar,triplet?6:8);
+  const pages=Math.ceil(perBar/perPage);
+  stepPage=clamp(stepPage,0,pages-1);
+  return {size,perBar,perPage,pages,start:stepPage*perPage,end:Math.min(perBar,(stepPage+1)*perPage)};
+}
+function countAt(index){
+  const perBeat=Math.round(1/stepSize()),beat=Math.floor(index/perBeat)+1,sub=index%perBeat;
+  if(!triplet)return stepGrid===.5?(sub?'&':String(beat)):([String(beat),'e','&','a'][sub]);
+  return perBeat===3?[String(beat),'trip','let'][sub]:[String(beat),'trip','let','&','trip','let'][sub];
 }
 function renderSteps(){
-  const length=pat().bars*4, size=stepSize(), perBar=Math.round(4/size), perPage=8;
-  selectedBar=clamp(selectedBar,0,pat().bars-1);stepPage=clamp(stepPage,0,Math.ceil(perBar/perPage)-1);
+  const length=pat().bars*4,{size,perBar,perPage,pages,start,end}=gridMetrics();
+  selectedBar=clamp(selectedBar,0,pat().bars-1);
   $('bar').replaceChildren(...Array.from({length:pat().bars},(_,i)=>el('option',{value:i,textContent:`Bar ${i+1} of ${pat().bars}`})));$('bar').value=selectedBar;
-  const start=stepPage*perPage, end=Math.min(perBar,start+perPage);
-  $('page').textContent=`Steps ${start+1}–${end} of ${perBar}`;
-  const rows=window.matchMedia('(min-width:760px)').matches?[0,1,3,P.sel].filter((v,i,a)=>a.indexOf(v)===i):[P.sel];
-  $('steps').replaceChildren(...rows.map(i=>{
-    const label=button(P.pads[i].name,()=>{P.sel=i;renderSelected();renderSteps();},{className:'bm-row-label','aria-label':`Edit ${P.pads[i].name}`});
-    return el('div',{className:'bm-step-row'},label,...Array.from({length:end-start},(_,k)=>{
+  $('page').hidden=pages===1;
+  $('page').replaceChildren(...Array.from({length:pages},(_,i)=>{
+    const first=i*perPage*size+1,last=Math.min(4,(i+1)*perPage*size);
+    const text=first===last?`Beat ${first}`:`Beats ${first}–${last}`;
+    return button(text,()=>{stepPage=i;renderSteps();},{'aria-pressed':i===stepPage});
+  }));
+  const bassPad=isBass(P.sel)?P.sel:P.pads.findIndex((_,i)=>isBass(i));
+  const rows=[{i:0,name:'Kick'},{i:1,name:'Snare'},{i:3,name:'Hat'}, {i:bassMode==='follow'?-1:(bassPad>=0?bassPad:8),name:'Bass'}];
+  if(![0,1,3].includes(P.sel)&&!isBass(P.sel)&&!followBassSelected)rows.push({i:P.sel,name:P.pads[P.sel].name});
+  $('steps').style.setProperty('--bm-cols',end-start);
+  const heading=el('div',{className:'bm-step-row bm-count-row'},el('span',{className:'bm-track-spacer'}),...Array.from({length:end-start},(_,k)=>el('span',{textContent:countAt(start+k),className:((start+k)*size)%1<1e-6?'bm-count bm-downbeat':'bm-count'})));
+  $('steps').replaceChildren(heading,...rows.map(({i,name})=>{
+    const follow=i===-1,disabled=name==='Bass'&&bassMode==='off',muted=follow?bassMuted:mutedPads.includes(i);
+    const selected=follow?followBassSelected:!followBassSelected&&P.sel===i;
+    const choose=()=>{followBassSelected=follow;P.sel=follow?8:i;renderSelected();renderSteps();};
+    const title=button(name,choose,{className:'bm-row-label','aria-label':`Select ${name} track`,'aria-pressed':selected});
+    if(name==='Bass')title.append(el('small',{textContent:bassMode==='follow'?'Follows chords':bassMode==='off'?'Off':P.pads[i].name}));
+    const mute=button(muted?'×':'●',()=>{remember();if(follow)bassMuted=!bassMuted;else mutedPads=muted?mutedPads.filter(n=>n!==i):[...mutedPads,i];changed();},{className:'bm-mute','aria-label':`${muted?'Unmute':'Mute'} ${name}`,'aria-pressed':muted,disabled});
+    const track=el('div',{className:'bm-track-label'},title,mute);
+    return el('div',{className:'bm-step-row'+(selected?' bm-selected-row':'')+(muted?' bm-muted-row':''),'data-bm-track':name},track,...Array.from({length:end-start},(_,k)=>{
       const pos=selectedBar*4+(start+k)*size;
-      const matches=()=>pat().notes.filter(n=>n.p===i&&n.t<length&&Math.floor((mod(n.t,length)-selectedBar*4+1e-6)/size)===start+k);
-      return button('',()=>{remember();const found=matches();if(found.length)pat().notes=pat().notes.filter(n=>!found.includes(n));else if(pat().notes.length<4000)pat().notes.push({p:i,t:pos,v:1,g:size});changed();},{'aria-label':`${P.pads[i].name}, bar ${selectedBar+1}, step ${start+k+1}`,'aria-pressed':matches().length>0,disabled:!allowed(i), 'data-bm-step':pos});
+      const list=()=>follow?bassTracks[P.cur]:pat().notes.filter(n=>n.p===i);
+      const matches=()=>list().filter(n=>n.t<length&&Math.floor((mod(n.t,length)-selectedBar*4+1e-6)/size)===start+k);
+      return button('',()=>{
+        remember();const found=matches();
+        if(follow){bassTracks[P.cur]=found.length?bassTracks[P.cur].filter(n=>!found.includes(n)):[...bassTracks[P.cur],{t:pos,g:size}];}
+        else if(found.length)pat().notes=pat().notes.filter(n=>!found.includes(n));else if(pat().notes.length<4000)pat().notes.push({p:i,t:pos,v:1,g:size});
+        followBassSelected=follow;P.sel=follow?8:i;changed();
+      },{'aria-label':`${name}, bar ${selectedBar+1}, count ${countAt(start+k)}, step ${start+k+1}`,'aria-pressed':matches().length>0,disabled,'data-bm-step':pos,'data-bm-count':countAt(start+k),className:((start+k)*size)%1<1e-6?'bm-beat-start':''});
     }));
   }));
 }
@@ -325,12 +374,13 @@ function render(){
   $('patterns').replaceChildren(...IDS.map(id=>button(id,()=>choosePattern(id),{'aria-pressed':id===P.cur})));
   $('length').value=pat().bars;$('quant').value=P.quant;$('bass').value=bassMode;$('enabled').checked=enabled;
   $('undo').disabled=!past.length;$('redo').disabled=!future.length;
-  $('repeat').setAttribute('aria-pressed',P.repeat);$('triplet').setAttribute('aria-pressed',triplet);
-  $('grid').value=stepGrid;$('name').value=P.name;
-  $('record').setAttribute('aria-pressed',recording);$('record').textContent=recording?'Stop recording':'● Record';
+  $('repeat').checked=P.repeat;$('triplet').checked=triplet;
+  $('grid').value=stepGrid;$('repeat-rate').value=repeatGrid;$('name').value=P.name;
+  $('delay').value=P.delay;$('delay-value').textContent=P.delay+' ms';
+  $('record').setAttribute('aria-pressed',recording);$('record').textContent=recording?'Stop recording':'Record';
   $('summary').textContent=`Pattern ${P.cur} · ${pat().bars} bar${pat().bars===1?'':'s'} · ${enabled?'repeats under the chord loop':'muted'}`;
-  const desktop=window.matchMedia('(min-width:900px)').matches;
-  $('pad-view').hidden=selectedView==='steps'&&!desktop;$('step-view').hidden=selectedView==='pads'&&!desktop;
+  $('clear-note').textContent=`Clears pattern ${P.cur} only. Undo restores it.`;
+  $('pad-view').hidden=selectedView!=='pads';$('step-view').hidden=selectedView!=='steps';
   root.querySelectorAll('[data-bm-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bmView===selectedView));
   renderSelected();renderSteps();
 }
@@ -368,7 +418,7 @@ function plugins(master=false){
 function download(blob,name){const a=el('a',{href:URL.createObjectURL(blob),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);}
 async function saveProject(){
   const audio={};for(const p of P.pads)if(p.sample&&samples.has(p.sample)){const a=samples.get(p.sample);let s='';for(const b of new Uint8Array(a.bytes))s+=String.fromCharCode(b);audio[p.sample]={data:btoa(s),name:a.name};}
-  download(new Blob([JSON.stringify({app:'rhythmically-sim',project:P,audio,integration:{bassMode,enabled}})],{type:'application/json'}),`${P.name.replace(/[^a-z0-9_-]/gi,'_')}.rhythmically.json`);
+  download(new Blob([JSON.stringify({app:'rhythmically-sim',project:P,audio,integration:{bassMode,enabled,bassTracks,mutedPads,bassMuted,repeatGrid}})],{type:'application/json'}),`${P.name.replace(/[^a-z0-9_-]/gi,'_')}.rhythmically.json`);
 }
 async function loadProject(file){
   if(!file)return;
@@ -378,17 +428,21 @@ async function loadProject(file){
     const next=sanitize(j.project), importedBpm=next.bpm, loading=new Map(), audio=host.audio();
     for(const p of next.pads)if(p.sample&&!loading.has(p.sample)){const a=j.audio?.[p.sample];if(!a)throw new Error('A sound is missing from this project.');const s=atob(a.data),bytes=Uint8Array.from(s,c=>c.charCodeAt(0)).buffer;loading.set(p.sample,{bytes,name:String(a.name),buffer:await audio.ctx.decodeAudioData(bytes.slice(0))});}
     modal('Replace this beat?',el('p',{textContent:'This replaces the beat in Chordially. Your chord loop and the standalone Rhythmically project stay as they are.'}),button('Replace beat',async()=>{
-      try{host.stop();remember();for(const [old,a] of loading){const id=crypto.randomUUID();await transaction('audio','readwrite',s=>s.put({bytes:a.bytes,name:a.name},id));samples.set(id,a);next.pads.forEach(p=>{if(p.sample===old)p.sample=id;});}P=next;bindTempo();bassMode=['follow','pads','off'].includes(j.integration?.bassMode)?j.integration.bassMode:'follow';enabled=j.integration?.enabled!==false;selectedBar=0;changed();$('dialog').close();notify(`Beat imported. Shared tempo stays at ${bpm()} BPM (file: ${importedBpm} BPM).`);}catch(err){notify('Could not save the imported sounds. The current beat is kept.');}
+      try{host.stop();remember();for(const [old,a] of loading){const id=crypto.randomUUID();await transaction('audio','readwrite',s=>s.put({bytes:a.bytes,name:a.name},id));samples.set(id,a);next.pads.forEach(p=>{if(p.sample===old)p.sample=id;});}P=next;bindTempo();bassMode=['follow','pads','off'].includes(j.integration?.bassMode)?j.integration.bassMode:'follow';enabled=j.integration?.enabled!==false;loadExtras(j.integration||{});selectedBar=0;changed();$('dialog').close();notify(`Beat imported. Shared tempo stays at ${bpm()} BPM (file: ${importedBpm} BPM).`);}catch(err){notify('Could not save the imported sounds. The current beat is kept.');}
     }));
   }catch(e){notify(e.message||'Could not open that project.');}
 }
-root.innerHTML=`<div class="r bm-heading"><div><h2 class="h" style="margin:0">Beat</h2><span class="note">Rhythmically, Sim</span></div><button id="bm-toggle" type="button" aria-expanded="true" aria-controls="bm-editor">Close editor</button></div>
-<p id="bm-summary" class="note"></p><div id="bm-editor"><div class="r bm-toolbar"><div id="bm-patterns" class="r" role="group" aria-label="Beat pattern"></div><label>Length <select id="bm-length">${LENGTHS.map(n=>`<option value="${n}">${n} bar${n===1?'':'s'}</option>`).join('')}</select></label><button id="bm-copy" type="button">Copy pattern</button><label class="r"><input id="bm-enabled" type="checkbox" checked> Beat on</label></div>
-<div class="r bm-toolbar"><button id="bm-trapsoul" type="button">Trapsoul</button><button id="bm-cloud" type="button">Cloud R&amp;B</button><button type="button" data-bm-view="pads">Pads</button><button type="button" data-bm-view="steps">Steps</button><button id="bm-record" type="button" aria-pressed="false">● Record</button><label>Quantize <select id="bm-quant"><option value="0.25">1/16</option><option value="0.5">1/8</option><option value="0.125">1/32</option><option value="0">Off</option></select></label><button id="bm-repeat" type="button" aria-pressed="false">Hold to repeat</button><label>Grid <select id="bm-grid"><option value="0.25">1/16</option><option value="0.5">1/8</option></select></label><button id="bm-triplet" type="button" aria-pressed="false">Triplet</button></div>
-<div class="bm-workspace"><div id="bm-pad-view"><div id="bm-pads" class="bm-pads"></div></div><div id="bm-step-view"><div class="r"><select id="bm-bar" aria-label="Bar to edit"></select><select id="bm-soundpick" aria-label="Sound to edit"></select><button id="bm-page" type="button">Steps 1–8 of 16</button></div><div id="bm-steps"></div><div class="r"><button id="bm-clear-sound" type="button">Clear sound</button><button id="bm-clear" type="button">Clear pattern</button></div></div></div>
-<div class="r bm-toolbar"><span id="bm-selected"></span><button id="bm-edit" type="button">Edit sound</button><button id="bm-fx" type="button">Plug-ins</button><button id="bm-masterfx" type="button">Beat plug-ins</button><button id="bm-undo" type="button">Undo</button><button id="bm-redo" type="button">Redo</button></div>
-<label>Bass <select id="bm-bass"><option value="follow">Follow chords · Chordially 808</option><option value="pads">Recorded bass pads</option><option value="off">No bass</option></select></label><p id="bm-status" class="note" role="status">Loading the saved beat…</p>
-<details><summary>Beat project & timing</summary><div class="r bm-toolbar"><label>Beat name <input id="bm-name" maxlength="60"></label><button id="bm-save" type="button">Save beat project</button><label class="bm-file">Open Rhythmically project <input id="bm-open" type="file" accept=".json,application/json"></label></div><label class="r">Tap delay <input id="bm-delay" type="range" min="0" max="250" step="5" value="0"><output id="bm-delay-value">0 ms</output></label><p class="note">Beat saves with its sounds in this browser. Keep a project file as a backup. Shared tempo and swing come from the top of this page.</p></details></div><dialog id="bm-dialog" aria-label="Beat editor dialog"></dialog>`;
+root.innerHTML=`<div class="r bm-heading"><div><h2 class="h" style="margin:0">Beat</h2><span class="note">Rhythmically, Sim</span></div><label class="r"><input id="bm-enabled" type="checkbox" checked> Beat on</label><button id="bm-toggle" type="button" aria-expanded="true" aria-controls="bm-editor">Close editor</button></div>
+<p id="bm-summary" class="note"></p><div id="bm-editor">
+<section class="bm-group bm-pattern-group" aria-label="Pattern"><h3>Pattern</h3><div class="r bm-controls"><div id="bm-patterns" class="r" role="group" aria-label="Beat pattern"></div><label class="bm-field">Length<select id="bm-length">${LENGTHS.map(n=>`<option value="${n}">${n} bar${n===1?'':'s'}</option>`).join('')}</select></label><button id="bm-copy" type="button">Copy pattern</button><label class="bm-field">Preset<select id="bm-preset"><option value="">Choose a preset…</option><option value="0">Trapsoul</option><option value="1">Cloud R&amp;B</option></select></label></div></section>
+<div class="bm-create"><div class="r bm-mode-record"><div class="r" role="group" aria-label="Beat editor view"><button type="button" data-bm-view="pads">Pads</button><button type="button" data-bm-view="steps">Steps</button></div><button id="bm-record" type="button" aria-pressed="false">● Record</button></div><label class="bm-field">Quantize<select id="bm-quant" aria-describedby="bm-quant-help"><option value="0.25">1/16</option><option value="0.5">1/8</option><option value="0.125">1/32</option><option value="0">Off</option></select></label></div><p id="bm-quant-help" class="note">Quantize snaps recorded taps. Step size changes the editing grid.</p>
+<div id="bm-pad-view"><div id="bm-pads" class="bm-pads"></div></div>
+<section id="bm-step-view" class="bm-group" aria-label="Step editor"><h3>Step editor</h3><div class="r bm-controls"><label class="bm-field">Bar<select id="bm-bar" aria-label="Bar to edit"></select></label><label class="bm-field">Step size<select id="bm-grid"><option value="0.25">1/16</option><option value="0.5">1/8</option></select></label><label class="r"><input id="bm-triplet" type="checkbox"> Triplet</label></div><div id="bm-steps"></div><div id="bm-page" class="r" role="group" aria-label="Beats to edit"></div></section>
+<section class="bm-group" aria-label="Selected sound"><h3 id="bm-selected"></h3><div class="r bm-controls"><label class="bm-field">Sound<select id="bm-soundpick" aria-label="Sound to edit"></select></label><button id="bm-edit" type="button">Edit sound</button><button id="bm-fx" type="button">Sound effects</button><button id="bm-clear-sound" class="bm-quiet" type="button">Clear this sound</button></div></section>
+<div class="r bm-actions"><button id="bm-undo" type="button">Undo</button><button id="bm-redo" type="button">Redo</button><button id="bm-masterfx" type="button">Beat effects</button></div>
+<details id="bm-record-options" class="bm-group"><summary>Recording options</summary><div class="bm-settings"><label class="r"><input id="bm-repeat" type="checkbox"> Hold to repeat</label><label class="bm-field">Repeat rate<select id="bm-repeat-rate"><option value="0.5">1/8</option><option value="0.25">1/16</option><option value="0.125">1/32</option></select></label><label class="bm-slider"><span>Tap delay</span><input id="bm-delay" type="range" min="0" max="250" step="5" value="0"><output id="bm-delay-value">0 ms</output></label><p class="note">Adjust tap delay if recorded taps land late.</p></div></details>
+<details id="bm-settings" class="bm-group"><summary>Beat settings</summary><div class="bm-settings"><label class="bm-field">Bass source<select id="bm-bass"><option value="follow">Follow chords · Chordially 808</option><option value="pads">Recorded bass pads</option><option value="off">No bass</option></select></label><label class="bm-field">Beat name<input id="bm-name" maxlength="60"></label><div class="r"><button id="bm-save" type="button">Save beat project</button><button id="bm-open-button" type="button">Open beat project</button><input id="bm-open" type="file" accept=".json,application/json" hidden></div><p class="note">Beat and sounds save in this browser. Keep a project file as a backup.</p><div class="bm-danger"><h3>Clear pattern</h3><button id="bm-clear" type="button">Clear this pattern</button><p id="bm-clear-note" class="note"></p></div></div></details><p id="bm-status" class="note" role="status">Loading the saved beat…</p>
+</div><dialog id="bm-dialog" aria-label="Beat editor dialog"></dialog>`;
 $('pads').append(...P.pads.map((p,i)=>{
   const b=button(p.name,()=>{},{'aria-label':`Pad ${i+1}: ${p.name}`});
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press('p'+e.pointerId,i,e.timeStamp);});
@@ -398,25 +452,25 @@ $('pads').append(...P.pads.map((p,i)=>{
   b.addEventListener('blur',()=>release('k'+i));return b;
 }));
 $('toggle').onclick=()=>{const open=$('editor').hidden;$('editor').hidden=!open;$('toggle').textContent=open?'Close editor':'Edit beat';$('toggle').setAttribute('aria-expanded',open);releaseAll();};
-['trapsoul','cloud'].forEach((id,i)=>$(id).onclick=()=>{host.stop();host.preset(i);seed();});
+$('preset').onchange=e=>{if(e.target.value==='')return;const i=+e.target.value;host.stop();host.preset(i);seed();e.target.value='';};
 root.querySelectorAll('[data-bm-view]').forEach(b=>b.onclick=()=>{selectedView=b.dataset.bmView;releaseAll();render();});
-$('record').onclick=()=>{if(!ready)return;releaseAll();if(!recording){remember();enabled=true;recording=true;host.start();}else recording=false;render();notify(recording?'Recording into pattern '+P.cur+'. Tap the pads.':'Recording stopped; the loop keeps playing.');};
-$('length').onchange=e=>{const bars=+e.target.value;host.stop();remember();const old=pat().bars;if(bars>old){const notes=[...pat().notes];for(let at=old*4;at<bars*4;at+=old*4)for(const n of notes)if(at+n.t<bars*4)pat().notes.push({...n,t:at+n.t});}else pat().notes=pat().notes.filter(n=>n.t<bars*4);pat().bars=bars;selectedBar=0;changed();};
-$('copy').onclick=()=>{const options=select(IDS.filter(id=>id!==P.cur).map(id=>[id,'Pattern '+id]),IDS.find(id=>id!==P.cur));modal('Copy pattern to…',options,button('Copy and replace destination',()=>{host.stop();remember();P.patterns[options.value]=JSON.parse(JSON.stringify(pat()));choosePattern(options.value);$('dialog').close();}));};
+$('record').onclick=()=>{if(!ready)return;releaseAll();if(!recording){remember();enabled=true;recording=true;selectedView='pads';host.start();}else recording=false;render();notify(recording?'Recording into pattern '+P.cur+'. Tap the pads.':'Recording stopped; the loop keeps playing.');};
+$('length').onchange=e=>{const bars=+e.target.value;host.stop();remember();const old=pat().bars;if(bars>old){const notes=[...pat().notes];for(let at=old*4;at<bars*4;at+=old*4)for(const n of notes)if(at+n.t<bars*4)pat().notes.push({...n,t:at+n.t});}else pat().notes=pat().notes.filter(n=>n.t<bars*4);const oldBass=[...bassTracks[P.cur]];if(bars>old)for(let at=old*4;at<bars*4;at+=old*4)for(const n of oldBass)bassTracks[P.cur].push({...n,t:n.t+at});bassTracks[P.cur]=bassTracks[P.cur].filter(n=>n.t<bars*4);pat().bars=bars;selectedBar=0;changed();};
+$('copy').onclick=()=>{const options=select(IDS.filter(id=>id!==P.cur).map(id=>[id,'Pattern '+id]),IDS.find(id=>id!==P.cur));modal('Copy pattern to…',options,button('Copy and replace destination',()=>{host.stop();remember();P.patterns[options.value]=JSON.parse(JSON.stringify(pat()));bassTracks[options.value]=JSON.parse(JSON.stringify(bassTracks[P.cur]));choosePattern(options.value);$('dialog').close();}));};
 $('enabled').onchange=e=>{remember();enabled=e.target.checked;changed();};
 $('quant').onchange=e=>{remember();P.quant=+e.target.value;changed();};
 $('grid').onchange=e=>{stepGrid=+e.target.value;stepPage=0;releaseAll();render();};
-$('triplet').onclick=()=>{triplet=!triplet;stepPage=0;releaseAll();render();};
-$('repeat').onclick=()=>{P.repeat=!P.repeat;releaseAll();changed();};
+$('triplet').onchange=e=>{triplet=e.target.checked;stepPage=0;releaseAll();render();};
+$('repeat').onchange=e=>{P.repeat=e.target.checked;releaseAll();changed();};
 $('bass').onchange=e=>{const value=e.target.value;host.stop();remember();bassMode=value;changed();};
 $('bar').onchange=e=>{selectedBar=+e.target.value;renderSteps();};
-$('soundpick').onchange=e=>{P.sel=+e.target.value;renderSelected();renderSteps();};
-$('page').onclick=()=>{stepPage=(stepPage+1)%Math.ceil(Math.round(4/stepSize())/8);renderSteps();};
-$('clear').onclick=()=>{remember();pat().notes=[];changed();};
-$('clear-sound').onclick=()=>{remember();pat().notes=pat().notes.filter(n=>n.p!==P.sel);changed();};
+$('soundpick').onchange=e=>{followBassSelected=false;P.sel=+e.target.value;renderSelected();renderSteps();};
+$('repeat-rate').onchange=e=>{repeatGrid=+e.target.value;releaseAll();persist();};
+$('clear').onclick=()=>{remember();pat().notes=[];bassTracks[P.cur]=[];changed();};
+$('clear-sound').onclick=()=>{remember();if(followBassSelected)bassTracks[P.cur]=[];else pat().notes=pat().notes.filter(n=>n.p!==P.sel);changed();};
 $('undo').onclick=()=>undo(past,future);$('redo').onclick=()=>undo(future,past);
-$('edit').onclick=editSound;$('fx').onclick=()=>plugins();$('masterfx').onclick=()=>plugins(true);
-$('save').onclick=saveProject;$('open').onchange=e=>{loadProject(e.target.files[0]);e.target.value='';};
+$('edit').onclick=()=>followBassSelected&&bassMode==='follow'?host.editBass():editSound();$('fx').onclick=()=>plugins();$('masterfx').onclick=()=>plugins(true);
+$('open-button').onclick=()=>$('open').click();$('save').onclick=saveProject;$('open').onchange=e=>{loadProject(e.target.files[0]);e.target.value='';};
 $('name').onchange=e=>{remember();P.name=e.target.value.trim()||'My beat';persist();};
 $('delay').oninput=e=>{P.delay=+e.target.value;$('delay-value').textContent=P.delay+' ms';persist();};
 $('dialog').addEventListener('cancel',()=>changed());
@@ -428,14 +482,15 @@ const readyJob=(async()=>{
   try{
     db=await new Promise((ok,no)=>{const r=indexedDB.open('chordially-rhythm-v1',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('audio');};r.onsuccess=()=>ok(r.result);r.onerror=r.onblocked=()=>no(r.error||new Error('Storage blocked'));});
     const s=await transaction('kv','readonly',store=>store.get('project'));
-    if(s&&!changedBeforeReady){P=sanitize(s.project);bindTempo();bassMode=['follow','pads','off'].includes(s.bassMode)?s.bassMode:'follow';enabled=s.enabled!==false;
+    if(s&&!changedBeforeReady){P=sanitize(s.project);bindTempo();bassMode=['follow','pads','off'].includes(s.bassMode)?s.bassMode:'follow';enabled=s.enabled!==false;loadExtras(s);
       for(const id of new Set(P.pads.map(p=>p.sample).filter(Boolean))){const a=await transaction('audio','readonly',store=>store.get(id));if(!a)throw new Error('A saved sound is missing.');const ctx=new OfflineAudioContext(1,1,RATE);samples.set(id,{...a,buffer:await ctx.decodeAudioData(a.bytes.slice(0))});}
     }else if(!s){seed(false);}
     ready=true;root.inert=false;render();host.changed();if(!s)await flush();notify('Beat ready. Pattern '+P.cur+' repeats under the chord loop.');
   }catch(e){ready=true;root.inert=false;storageFailed=true;render();notify('Saved beat could not be fully loaded. Save a beat project file before editing or closing.');}
 })();
 return {
-  ready:readyJob, events, schedule, seed,
+  ready:readyJob, events, schedule, seed, bassEvents,
+  bassHasNotes:()=>bassTracks[P.cur].length>0&&!bassMuted,
   half:half=>{remember();const notes=pat().notes.filter(n=>n.p!==1);for(let bar=0;bar<pat().bars;bar++)for(const step of half?[8]:[4,12])notes.push({p:1,t:bar*4+step*.25,v:1,g:.25});pat().notes=notes;changed();notify('Snare backbeat updated. Undo restores the previous pattern.');},
   length:()=>enabled&&ready?pat().bars*4:4,
   bass:()=>bassMode,
@@ -444,7 +499,7 @@ return {
   paint:beat=>{const rel=mod(beat,pat().bars*4);root.querySelectorAll('[data-bm-step]').forEach(e=>e.classList.toggle('bm-now',Math.abs(+e.dataset.bmStep-rel)<stepSize()));},
   sync:()=>{for(const graph of host.graphs()){const r=racks.get(graph);if(r)r.rack.sync();}},
   // Serializable inspection is also useful to the local integration checks.
-  inspect:()=>({project:JSON.parse(JSON.stringify(P)),bassMode,enabled,ready,recording,storageFailed})
+  inspect:()=>({project:JSON.parse(JSON.stringify(P)),bassMode,enabled,ready,recording,storageFailed,bassTracks:JSON.parse(JSON.stringify(bassTracks)),mutedPads:[...mutedPads],bassMuted})
 };
 
 };
