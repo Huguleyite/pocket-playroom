@@ -53,7 +53,21 @@
       }
     });
     list(doc.bookmarks,10000,n=>{keys(n,['id','reference','label']);str(n.id,100);str(n.reference,200);str(n.label,500);});
-    list(doc.handwriting,1000,n=>{keys(n,['id','reference','strokes']);str(n.id,100);str(n.reference,200);list(n.strokes,10000,s=>{keys(s,['color','width','points']);str(s.color,40);number(s.width,.1,100);list(s.points,100000,p=>{if(!Array.isArray(p)||p.length!==3)fail('Invalid pen point.');number(p[0],-100000,100000);number(p[1],-100000,100000);number(p[2],0,1);});});});
+    list(doc.handwriting,1000,n=>{keys(n,['id','reference','strokes','anchor','source_id','book','chapter','verse','verses','page']);str(n.id,100);str(n.reference,200);
+      const bound=['anchor','source_id','book','chapter','verse','verses','page'].some(k=>n[k]!==undefined);
+      if(bound){
+        if(!['engwebp','eng-asv','eng-kjv'].includes(n.source_id))fail('Invalid writing edition.');
+        str(n.book,10);str(n.verse,10);str(n.anchor,10000);
+        if(!/^[A-Z0-9]{2,10}$/.test(n.book)||!/^\d+[a-z]?(?:-\d+[a-z]?)?$/i.test(n.verse)||!Number.isSafeInteger(n.chapter)||n.chapter<1||n.chapter>200)fail('Invalid writing target.');
+        let target=n.verse;
+        if(n.verses!==undefined){list(n.verses,1000,v=>{str(v,10);if(!/^\d+[a-z]?(?:-\d+[a-z]?)?$/i.test(v))fail('Invalid writing verse.');});if(n.verses.length<2||new Set(n.verses).size!==n.verses.length||n.verse!==n.verses[0])fail('Invalid writing section.');target='section:'+n.verses.join(',');}
+        if(n.anchor!=='reader:'+n.source_id+':'+n.book+':'+n.chapter+':'+target)fail('Writing anchor does not match its edition/selection.');
+        keys(n.page,['width','height']);if(n.page.width!==1000||n.page.height!==1400)fail('Invalid writing page dimensions.');
+      }
+      list(n.strokes,10000,s=>{keys(s,['color','width','points']);str(s.color,40);if(bound&&!/^#[0-9a-f]{6}$/i.test(s.color))fail('Invalid writing ink.');number(s.width,.1,100);list(s.points,100000,p=>{if(!Array.isArray(p)||p.length!==3)fail('Invalid pen point.');number(p[0],bound?0:-100000,bound?1000:100000);number(p[1],bound?0:-100000,bound?1400:100000);number(p[2],0,1);});if(bound&&!s.points.length)fail('Empty writing stroke.');});
+    });
+    const boundPages=doc.handwriting.filter(n=>n.anchor);
+    if(new Set(boundPages.map(n=>n.id)).size!==boundPages.length||boundPages.some(n=>doc.handwriting.some(other=>other!==n&&other.id===n.id)))fail('Duplicate bound writing identifiers.');if(new Set(boundPages.map(n=>n.anchor)).size!==boundPages.length)fail('Duplicate passage writing pages.');
     keys(doc.settings,['theme','font','fontSize','lineHeight','readingWidth','hideVerseNumbers','backgroundColor','textColor']);
     if(doc.settings.theme!==undefined&&!['light','night','tan','white','black','twilight'].includes(doc.settings.theme))fail('Invalid reading theme.');
     for(const key of ['backgroundColor','textColor'])if(doc.settings[key]!==undefined&&(typeof doc.settings[key]!=='string'||!/^#[0-9a-f]{6}$/i.test(doc.settings[key])))fail('Invalid reading color; use #RRGGBB.');
