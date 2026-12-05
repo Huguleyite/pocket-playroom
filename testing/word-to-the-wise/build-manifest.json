@@ -3,15 +3,15 @@
   "reader_chapters": 3740,
   "search_rows": 99027,
   "related_links": 381481,
-  "files": 5442,
-  "bytes": 120670665,
+  "files": 5444,
+  "bytes": 120696247,
   "assets": {
     "app.js": "d6559c10f5adfa75e4ef9da45407a63af4a08ab93fb93732b01050134b55c304",
     "appearance.css": "1ec0af61af0e5989b12563b1f4c660d6cef6bbe815c000300660d39e77ce5266",
     "appearance.js": "fea0e2d4dbb7f8e5ea84207f472a49cfdc9e22951b9650dda37eaa7d8d76d8e7",
     "bible-reader.css": "0f7d6e5e08676e8e52813e450a058a3839566b48e255e8d9d51be7778c4ce760",
-    "bible-reader.js": "950cbd2811d1f0bd57870aaf66cfb7eaadbd6bc18e42a32e6640176d7bf21788",
-    "index.html": "2d9f5224d63d82a24f791a97494583df0983b6ab8bf5ce06e490b82943fd6883",
+    "bible-reader.js": "610ccc12dc883dcfbe2cfdb05e0d3e830b0d5666142dc77ecaecba4b912ff1f7",
+    "index.html": "c85001fc23d3206092745200f3a9f618af569cce038816d59e8fd6a4d39db4a8",
     "personal-study.css": "2f4fa16f5a681ecd53171015c37097a380e5f42414eaab7e66055d541fdc8557",
     "personal-study.js": "9784c740e8587db0edd68deb5a73f59dbeb7ae36ddc152d5b0d8d992220c79ac",
     "reader-annotations.css": "c531bfb56f5413955ee7b912bacc265bcf8ea4448a82c2bfb5d9632cf09946d3",
@@ -5447,7 +5447,9 @@
     "vendor/sqlite-wasm/sqlite3.js": "cbee562f4d632cfed46a0572ecb315deea2e1728f29dd1a9fd7b7ca7186c9807",
     "vendor/sqlite-wasm/sqlite3.wasm": "10fd727b37924755edc12c2f3ead0d54155d8f2d9f2abf6a1ef9b2b2597e0a51",
     "vendor/sqlite-wasm/static-sql-worker.js": "6cce5890014e0b870b8ca8b3f45cbcc1e3969deb4ca0c7a2c1182114cf8d5f82",
-    ".gitattributes": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992"
+    ".gitattributes": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992",
+    "reader-mobile.js": "05bc6e17a7eeeb7c57beabe8d29b6663abebd5c2bb34543f7680c116919bcfcc",
+    "reader-mobile.css": "bb973265e3236a33a9ecd1f1c5516357f9393e22d41193250ca0bb1d15bb4116"
   },
   "runtime": "Static chapters/provenance plus SQLite3.54.1 WASM in a browser Worker; no API service or user-data server.",
   "limitations": "Test build; desktop/mobile real-device review remains required. First full-text/library search downloads its local compressed index."
