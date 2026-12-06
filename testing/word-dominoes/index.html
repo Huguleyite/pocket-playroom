@@ -49,6 +49,12 @@
 @media(max-width:639px){#tvDominoChain{flex-direction:column}#tvDominoChain>div{width:100%}#tvDominoChain>span{transform:rotate(90deg)}}
 </style>
 <style>@media(min-width:640px){.sm\:flex-row{flex-direction:row}} button{border-style:solid} #tvDominoChain .text-\[10px\]{font-size:10px}</style><link rel="stylesheet" href="home.css">
+<style id="room-qr-styles">
+#qrBox{display:block;width:min(270px,70vw);aspect-ratio:1;padding:0;background:#fff;color:#241233;border-radius:18px;overflow:hidden;flex:none}
+#qrBox svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
+#qrJoinLink{display:block;color:#ffe580;font:700 15px system-ui;text-decoration:underline;text-underline-offset:4px;text-align:center;padding:5px}
+#qrRoomCodeText{font-size:24px;letter-spacing:.12em;color:#fff1d4}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Toast -->
@@ -205,6 +211,7 @@
       </div>
     </div>
   </section>
+<script src="qr.js"></script>
 <script>
 // ==================== 10 MODIFIER WEDGES & 12 STARTER CHAINS ====================
 const WEDGES = [
@@ -293,9 +300,6 @@ function loadOnline() {
     script.onload = () => { clearTimeout(timer); resolve(true); };
     script.onerror = () => { clearTimeout(timer); onlineLoading = null; showToast("Online library unavailable. Choose Local Play."); resolve(false); };
     document.head.appendChild(script);
-    const qr = document.createElement("script");
-    qr.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
-    document.head.appendChild(qr);
   });
   return onlineLoading;
 }
@@ -424,14 +428,26 @@ async function startHostMode() {
 }
 function renderQR(code) {
   const box = $("qrBox");
-  box.innerHTML = "";
-  const url = window.location.origin + window.location.pathname + "?room=" + code;
-  if (typeof QRCode !== "undefined") {
-    new QRCode(box, { text: url, width: 150, height: 150, colorDark: "#0f172a", colorLight: "#ffffff" });
-  } else {
-    box.textContent = url;
+  const joinURL = new URL(location.protocol === "file:" ? "https://pocketplayroom.com/testing/word-dominoes/" : location.href);
+  joinURL.search = "";
+  joinURL.hash = "";
+  joinURL.searchParams.set("room", code);
+  const qr = qrcode(0, "M");
+  qr.addData(joinURL.href);
+  qr.make();
+  box.innerHTML = qr.createSvgTag({cellSize: 6, margin: 24, scalable: true, title: "Scan to join Word Dominoes room " + code});
+  let link = $("qrJoinLink");
+  if (!link) {
+    link = document.createElement("a");
+    link.id = "qrJoinLink";
+    link.target = "_blank";
+    link.rel = "noopener";
+    box.after(link);
   }
+  link.href = joinURL.href;
+  link.textContent = "Open the join page ↗";
 }
+
 async function startPhoneMode() {
   if (!await loadOnline()) return;
   ensureAudio();
