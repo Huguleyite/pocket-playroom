@@ -996,23 +996,23 @@
     const feedingRoutes = {
       3: [
         [[500,290],[975,235],0], [[380,1080],[680,1150],1],
-        [[830,1070],[1310,1180],2], [[1190,1160],[1700,1210],3],
-        [[1710,1180],[2250,1410],4], [[2260,1420],[2950,1530],5]
+        [[830,1070],[1310,1180],2], [[850,270],[1500,1180],3],
+        [[550,1080],[2250,1410],4], [[1150,1120],[2950,1530],5]
       ],
       5: [
         [[500,340],[940,470],0], [[880,510],[1410,590],1],
-        [[1410,630],[2020,695],2], [[1100,820],[1660,970],3],
-        [[1710,850],[2230,1100],4], [[2280,990],[3010,1280],5]
+        [[1410,630],[2020,695],2], [[850,430],[1660,970],3],
+        [[1250,560],[2230,1100],4], [[1800,690],[3010,1280],5]
       ],
       7: [
         [[490,305],[1070,240],0], [[1040,275],[1680,360],1],
-        [[1710,350],[2740,470],2], [[680,1100],[1360,1270],3],
-        [[1430,1160],[2050,1460],4], [[2100,1370],[2930,1510],5]
+        [[1710,350],[2740,470],2], [[950,260],[1360,1270],3],
+        [[1450,330],[2050,1460],4], [[2350,430],[2930,1510],5]
       ],
       9: [
         [[510,350],[995,530],0], [[790,560],[1430,650],1],
-        [[1330,680],[1850,850],2], [[960,980],[1630,1100],3],
-        [[1640,1040],[2300,1250],4], [[2190,1190],[2980,1490],5]
+        [[1330,680],[1850,850],2], [[900,500],[1630,1100],3],
+        [[1200,620],[2300,1250],4], [[1650,790],[2980,1490],5]
       ]
     };
 
@@ -1025,10 +1025,16 @@
       };
     }
 
+    // Outgrown feeding lanes stop replenishing: growth leads into contested water.
+    function replenishmentRoute(index) {
+      const unlocked = [2, 4, 8, 16, 28].filter(weight => player.weight >= weight).length;
+      return Math.max(index, unlocked);
+    }
+
     function spawnFood(routeIndex) {
       const routes = feedingRoutes[chapter];
       if (routes) {
-        const index = routeIndex ?? foods.length % routes.length;
+        const index = replenishmentRoute(routeIndex ?? foods.length % routes.length);
         foods.push({
           ...routePosition(routes[index]), routeIndex: index, r: 5,
           value: .14 + index * .035, color: index < 3 ? '#eed696' : '#ffd273'
@@ -1064,7 +1070,7 @@
       }
       const routes = feedingRoutes[chapter];
       // Keep a continuous supply of starter prey and preserve the route on respawn.
-      const index = routeIndex ?? (fishes.length < 4 ? 0 : (fishes.length - 4) % 6);
+      const index = routes ? replenishmentRoute(routeIndex ?? (fishes.length < 4 ? 0 : (fishes.length - 4) % 6)) : 0;
       const route = routes?.[index];
       const tier = tiers[route ? route[2] : Math.floor(Math.random() * tiers.length)];
       const w = tier.minW + Math.random() * ((route && index === 0 ? .44 : tier.maxW) - tier.minW);
@@ -2035,16 +2041,16 @@
     const fullHabitats = {
       1: { goal: 50, lines: 5, species: 'bluegill', color: '#497c9b' },
       3: { goal: 50, lines: 5, species: 'bluegill', color: '#497c9b',
-        brief: 'Follow the food trail out of the nursery. Hide under tangled deadwood, feed to reach 50 lbs, and watch for hooks. At 8 lbs, anglers keep you if they reel you in.' },
+        brief: 'Grow to 50 lbs. Bass patrol the nursery edge, and larger hunters cross the deeper feeding lanes. Starter food thins out as you grow: follow fresh prey into open water and hide under deadwood. At 8 lbs, anglers keep you if reeled in.' },
       5: { goal: 34, lines: 2, species: 'stripedBass', color: '#8d9b89',
         water: ['#849b68', '#456957', '#243c3a'], bed: '#5a503c', shelter: 'Floodgrass',
-        brief: 'Grow your striped bass to 34 lbs. Feed along the creek edge and hide in tall floodgrass. The open channel has larger prey and a few baited hooks.' },
+        brief: 'Grow your striped bass to 34 lbs. Hunters cross the creek feeding lanes. As you outgrow each lane, fresh food appears farther along. Hide in floodgrass, and watch for hooks in the open channel.' },
       7: { goal: 38, lines: 0, species: 'kelpBass', color: '#8b865d',
         water: ['#4d9e87', '#236961', '#133844'], bed: '#273c36', shelter: 'Kelp',
-        brief: 'Grow your kelp bass to 38 lbs. Hunt along the canopy edge and slip into dense fronds when pursued. Try a deeper route if the canopy is crowded.' },
+        brief: 'Grow your kelp bass to 38 lbs. Predators rise through the canopy feeding lanes. As you grow, follow fresh prey farther along and slip into dense fronds when pursued.' },
       9: { goal: 44, lines: 0, species: 'reefGrouper', color: '#a28064',
         water: ['#49b9be', '#286e85', '#163b59'], bed: '#675e50', shelter: 'Reef overhang',
-        brief: 'Grow your coral grouper to 44 lbs. Explore coral heads and the sand channels between them. Use small shelves while young. Above 12 lbs, seek the wider overhangs for cover.' }
+        brief: 'Grow your coral grouper to 44 lbs. Predators cross the feeding lanes between coral heads. Follow fresh food farther along as you grow. Use small shelves while young; above 12 lbs, seek wider overhangs for cover.' }
     };
     const isFullLevel = (level) => Boolean(fullHabitats[level]);
     const habitat = () => fullHabitats[chapter];
@@ -2062,7 +2068,7 @@
     const chapterIntro = document.getElementById('chapter-intro');
     const nextChapter = document.getElementById('next-chapter');
     const chapterBrief = {
-      2: 'Swim right against the current. Catch six drifting insects and reach the upstream pool. Hold Dash, Space, or left-click for a burst. Rest behind rocks or cruise along the bed to avoid the strongest flow. If hooked, tap Dash, Space, or click five times.',
+      2: 'Swim right against the current. Catch six drifting insects and reach the upstream pool. Pike hunt in open water: hold Stealth behind rocks to hide, or Dash past them. Rest behind rocks to refill stamina. If hooked, tap Dash, Space, or click five times.',
       6: 'Catch three crabs and reach the den to the right. Swim through the gaps in the kelp. Hold Stealth, Shift, or right-click beside a boulder to camouflage and refill ink. Hold Dash, Space, or left-click to boost. Press boost near the hunter to release ink if it is ready.',
       8: 'Feed on eight small fish, then claim the wreck. Lure the resident giant into charging, dodge its committed path, and swim into the giant while it recovers. Land three hits to drive it away. Rest in the wreck’s shadow to refill your dash.'
     };
@@ -2185,7 +2191,8 @@
         inkReady: true, ink: null, camouflaged: false, strikes: 0,
         rival: { x: level === 6 ? 510 : 1900, y: 310, mode: 'patrol', timer: 0 },
         riverFish: level === 2 ? Array.from({length: 18}, (_, i) => ({
-          x: 175 + i * 112, y: 206 + (i * 67) % 232,
+          x: i % 5 === 0 ? 650 + Math.floor(i / 5) * 480 : 175 + i * 112,
+          y: 206 + (i * 67) % 232, noticeTime: 0, chasing: false, angle: Math.PI,
           speed: 23 + i % 4 * 8, species: i % 5 === 0 ? 'pike' : 'minnow'
         })) : [],
         lines: level === 2 ? [420, 785, 1690, 1930].map((x, i) => ({
@@ -2294,8 +2301,20 @@
         trial.bubbles = trial.bubbles.filter(bubble => bubble.age < 2.2 && bubble.y > 142);
         trial.immunity = Math.max(0, trial.immunity - dt);
         for (const fish of trial.riverFish) {
-          fish.x -= fish.speed * dt;
-          if (fish.x < 40) fish.x = 2230;
+          const distance = Math.hypot(player.x - fish.x, player.y - fish.y);
+          const hidden = input.cautious && onBed(player.x);
+          const seen = fish.species === 'pike' && player.x > 280 && !hidden &&
+            !trial.snag && !trial.immunity && distance < 220;
+          fish.noticeTime = seen ? Math.min(.65, fish.noticeTime + dt) : 0;
+          fish.chasing = seen && fish.noticeTime >= .65;
+          fish.angle = fish.chasing ? Math.atan2(player.y - fish.y, player.x - fish.x) : Math.PI;
+          fish.x += Math.cos(fish.angle) * (fish.chasing ? 246 : fish.speed) * dt;
+          fish.y = Math.max(174, Math.min(470, fish.y + Math.sin(fish.angle) * (fish.chasing ? 246 : 0) * dt));
+          if (fish.x < (fish.species === 'pike' ? 320 : 40)) fish.x = 2230;
+          if (fish.chasing && distance < 28) {
+            handleDeath('A river pike caught you in open water. Hide behind rocks or dash past its approach.', false);
+            return;
+          }
         }
         for (const line of trial.lines) {
           line.cool = Math.max(0, line.cool - dt);
@@ -2716,7 +2735,12 @@
         for (const fish of trial.riverFish) {
           const pike = fish.species === 'pike';
           drawFish(fish.x, fish.y + 8 * Math.sin(trial.time * 2 + fish.speed), pike ? 19 : 9,
-            Math.PI, pike ? '#8e8055' : '#88949a', false, .84, fish.species);
+            fish.angle, pike ? '#8e8055' : '#88949a', false, .84, fish.species);
+          if (pike && fish.noticeTime > 0) {
+            ctx.fillStyle = fish.chasing ? '#ff8874' : '#ffe29b';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText('!', fish.x - 3, fish.y - 24);
+          }
         }
         for (const line of trial.lines) {
           if (line.cool) continue;
