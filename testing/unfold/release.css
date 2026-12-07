@@ -5,3 +5,26 @@
 
 @media(max-height:500px){.classic-workspace{height:auto;min-height:calc(100dvh - 140px);padding-bottom:20px}.classic-main{overflow:visible}.classic-viewport{flex:none;height:65dvh;min-height:220px}.classic-notebooks,.classic-pages{max-height:calc(100dvh - 140px);position:sticky;top:0}.classic-tools{max-height:none}.classic-main>.project-cover{display:none}}
 .project-card>button:last-child{min-width:44px}.real-workspace .form-stack label{min-width:0}
+.blueprint.real-workspace .real-tools{background:#cce8f1;border:1px solid #83b8cb;border-radius:10px;padding:6px}
+.blueprint.real-workspace .real-tools button,.blueprint.mobile-focused.real-workspace .real-tools button{color:#123a62;background:#e6f4f8;border:1px solid #739eb5;opacity:1;font-weight:500;min-height:44px}
+.blueprint.real-workspace .real-tools button:hover{background:#b8dce9;border-color:#285b7e}
+.blueprint.real-workspace .real-tools button:focus-visible{outline:3px solid #124c72;outline-offset:2px}
+
+/* Every visible page edge now belongs to a real, named open thought. */
+.real-workspace .sheet::before,.real-workspace .sheet::after{content:none!important;display:none!important}
+.real-workspace .bookmark{display:none!important}
+.thought-tabs{display:flex;align-items:flex-end;gap:12px;position:relative;z-index:1;padding:0 20px;margin:0 0 -1px;min-width:0}
+.thought-tab-strip{display:flex;align-items:flex-end;gap:6px;min-width:0;flex:1}
+.thought-tab{display:flex;align-items:stretch;min-width:0;max-width:250px;flex:1;background:#123967;border:1px solid #619eb8;border-bottom-color:var(--edge);border-radius:12px 18px 0 0;box-shadow:0 -3px 12px #00152c33}
+.thought-tab.current{background:#245c94;border-color:var(--cyan);border-bottom-color:#245c94;transform:translateY(1px)}
+.thought-tab-open{min-width:0;flex:1;text-align:left;padding:12px 6px 12px 14px;font-size:14px;border-radius:11px 0 0 0;min-height:48px}
+.thought-tab-open span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thought-tab.current .thought-tab-open{color:#b1ffe3;font-weight:600}
+.thought-tab-close{flex:none;display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;min-height:48px;padding:12px;border-radius:0 16px 0 0;color:#b9d4e5}
+.thought-tab-close svg{width:16px;height:16px}.thought-tab-close:hover{color:#fff;background:#df4fab33}
+.all-thoughts{display:flex;align-items:center;gap:8px;flex-shrink:0;font-size:13px;min-height:48px;border-radius:10px 10px 0 0;color:var(--muted);padding:8px}
+.all-thoughts svg{width:19px;height:19px}.all-thoughts small{font-size:12px;border:1px solid #7eb1c76b;border-radius:10px;padding:1px 6px;margin-left:4px}
+.thought-workspace>.sheet{border-radius:16px 38px 16px 16px}.thought-workspace:has(>.thought-tabs)>.sheet{border-top-left-radius:12px}
+.open-thought-row{display:flex;align-items:stretch;border-bottom:1px solid #6bacc655;gap:8px}.open-thought-row>button:first-child{min-width:0;flex:1;text-align:left;padding:14px 8px}.open-thought-row strong,.open-thought-row small{display:block;overflow-wrap:anywhere}.open-thought-row strong{font-size:17px;font-weight:500}.open-thought-row small{font-size:13px;color:var(--muted);margin-top:5px}.open-thought-row [aria-current]{background:#6ef2c512;border-left:3px solid var(--mint)}.open-thought-row>button:last-child{flex:none;align-self:center;width:44px;padding:12px}.open-thought-row svg{width:18px;height:18px}
+.blueprint .thought-tab{background:#133765}.blueprint .thought-tab.current{background:#20588e}.blueprint .thought-tab.current .thought-tab-open{color:#b3ffe6}
+@media(max-width:700px){.thought-tabs{display:block;padding:0;margin-bottom:10px}.thought-tab-strip{overflow-x:auto;gap:6px;padding:4px 3px 8px;scrollbar-width:thin;scroll-snap-type:x proximity}.thought-tab{flex:0 0 clamp(150px,48%,200px);max-width:72vw;border-radius:12px;scroll-snap-align:start;border:1px solid #619eb8}.thought-tab.current{transform:none;border-color:var(--mint);background:#20578b}.thought-tab-open{padding-left:12px}.thought-tab-close{border-radius:0 12px 12px 0}.all-thoughts{min-height:44px;border-radius:8px;padding:5px 8px;margin-left:auto;font-size:13px}.thought-workspace>.sheet{border-radius:14px 28px 14px 14px}.thought-tabs+.sheet>.title-row>.node-actions{top:10px}}
