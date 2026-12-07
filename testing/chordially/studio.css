@@ -192,3 +192,8 @@ body .layout-handle:not(:disabled):is(:hover,:focus-visible,:active){transform:n
   body button{transition:none!important}
   body :is(button,#beatmaker button,#layout-lock):not(:disabled):not(.layout-handle):is(:hover,:focus-visible,:active){transform:none!important}
 }
+
+/* Keep edit history distinct from the settings immediately below it. */
+#beatmaker .bm-history{grid-column:1 / -1;gap:10px;margin:0 0 18px;}
+#beatmaker #bm-step-view>.bm-controls{grid-column:1 / -1;}
+
