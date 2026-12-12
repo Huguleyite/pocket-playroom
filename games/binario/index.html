@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../../pocket-share.css?v=challenge1">
   <link rel="stylesheet" href="../../streak-celebrations.css?v=1">
   <link rel="stylesheet" href="../../house-promos.css?v=freepages2">
-  <link rel="stylesheet" href="wired-game.css?v=1">
+  <link rel="stylesheet" href="wired-game.css?v=2">
   <script>
     if (top === self) {
       const destination = new URL('../../index.html', location.href);
@@ -29,16 +29,18 @@
 <body>
   <main>
     <h1 id="title" class="sr-only">Neon Logic</h1>
-    <p id="legacy-banner" class="notice" hidden>Saved classic puzzle · Moves scoring</p>
-    <div id="levels" class="levels" aria-label="Difficulty by weekday"></div>
-    <dl class="metrics" aria-label="Round statistics">
-      <div><dt id="score-label">Time</dt><dd id="score">0:00</dd></div>
-      <div id="hint-stat"><dt>Hints</dt><dd id="hints">0</dd></div>
-      <div><dt>Lines lit</dt><dd id="lit">0/12</dd></div>
-      <div><dt>Day streak</dt><dd id="streak">0</dd></div>
-    </dl>
-    <div id="board" class="board" role="group" aria-label="Daily logic puzzle"></div>
-    <p id="wire-key" class="wire-key">Solid wire: match. Broken wire: differ.</p>
+    <section class="board-panel" aria-label="Puzzle board and stats">
+      <p id="legacy-banner" class="notice" hidden>Saved classic puzzle · Moves scoring</p>
+      <div id="levels" class="levels" aria-label="Difficulty by weekday"></div>
+      <dl class="metrics" aria-label="Round statistics">
+        <div><dt id="score-label">Time</dt><dd id="score">0:00</dd></div>
+        <div id="hint-stat"><dt>Hints</dt><dd id="hints">0</dd></div>
+        <div><dt>Lines lit</dt><dd id="lit">0/12</dd></div>
+        <div><dt>Day streak</dt><dd id="streak">0</dd></div>
+      </dl>
+      <div id="board" class="board" role="group" aria-label="Daily logic puzzle"></div>
+      <p id="wire-key" class="wire-key">Solid wire: match. Broken wire: differ.</p>
+    </section>
     <p id="status" role="status" aria-live="polite">Loading the daily puzzle…</p>
     <div class="actions">
       <button id="undo" type="button" disabled>Undo</button>

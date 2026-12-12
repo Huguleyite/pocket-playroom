@@ -12,12 +12,13 @@
     futoshiki:['#board',['#status','.digit-dock','.board-actions','#results']],
     signal:['#board',['.legend','#instruction','.puzzle-actions','#answer-note','#status']]
   };
+  const boardFirst=["futoshiki","shift","weave","tide","signal"].includes(id);
   const layout=layouts[id],main=document.querySelector('main');
   if(!layout||!main)return;
   const board=main.querySelector(layout[0]);if(!board)return;
   document.documentElement.classList.add('pocket-fit');
   document.body.dataset.pocketGame=id;
-  const stage=document.createElement('section');stage.className='pocket-stage';
+  const stage=document.createElement('section');stage.className=boardFirst?'pocket-stage pocket-board-first':'pocket-stage';
   stage.setAttribute('aria-label','Game board and controls');
   const boardColumn=document.createElement('div');boardColumn.className='pocket-board-column';
   const actions=document.createElement('div');actions.className='pocket-actions';
@@ -38,7 +39,7 @@
   function fit(){
     queued=false;
     const wide=innerWidth>=580;
-    stage.classList.toggle('pocket-wide',wide);
+    stage.classList.toggle('pocket-wide',wide&&!boardFirst);
     let available=innerHeight;
     try{
       const frame=window.frameElement;
@@ -57,7 +58,7 @@
     const width=boardColumn.clientWidth;
     const minimum={weave:192,tide:225,shift:215,binario:252,futoshiki:235,signal:264,lock:180,deli:180}[id];
     const budget=available-top-(wide?0:actionsHeight+10)-10;
-    const size=Math.floor(Math.min(width,Math.max(minimum,budget),wide?460:440));
+    const size=boardFirst&&wide?width:Math.floor(Math.min(width,Math.max(minimum,budget),wide?460:440));
     if(size!==lastSize){lastSize=size;document.documentElement.style.setProperty('--pocket-board-size',size+'px');}
     // The parent already accepts natural-height messages. Include secondary content.
     const height=Math.ceil(main.getBoundingClientRect().bottom+scrollY+12);

@@ -92,3 +92,14 @@
 .pocket-fit body[data-pocket-game="signal"] .pocket-actions>#instruction{display:none}
 @media(min-width:580px){.pocket-fit .room-lock .word-list{grid-template-columns:1fr}.pocket-fit .room-deli .tray,.pocket-fit .room-deli .tray.rush{grid-template-columns:repeat(3,minmax(0,1fr))}.pocket-fit .room-deli .food,.pocket-fit .room-deli .tray.rush .food{min-height:74px}}
 .pocket-fit .room-lock .intro #date{color:#cbd7dc!important}
+
+/* A single framed grid, with its controls below and outside the frame. */
+.pocket-fit:has(.pocket-board-first),
+.pocket-fit body[data-pocket-game]:has(.pocket-board-first) { background:transparent!important }
+.pocket-fit .pocket-board-first { gap:12px }
+.pocket-fit .pocket-board-first .pocket-actions { width:min(100%,540px);margin:0 auto }
+@media(min-width:580px){
+  .pocket-fit .pocket-board-first .pocket-board-column { width:min(100%,540px);margin:0 auto }
+  .pocket-fit .pocket-board-first .pocket-board-column > :is(.board,.board-wrap) { width:100% }
+  .pocket-fit body:has(.pocket-board-first) main > :is(.stats,.metrics) { width:min(100%,540px);margin-inline:auto!important }
+}

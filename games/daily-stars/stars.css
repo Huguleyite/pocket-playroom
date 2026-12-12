@@ -31,3 +31,16 @@ body{background-image:var(--scene);background-size:cover;background-position:cen
 .short-mode body{background:#0d1e2b;background-image:none}
 #short-canvas{background-image:linear-gradient(#0c20304d,#0c203066),url('assets/prismatic-constellations.webp');background-size:cover;background-position:center}
 @media(max-width:579px){#play{margin:10px auto;width:calc(100% - 16px)}.embedded #play{margin:0;width:100%}}
+
+/* Let the celestial board remain the frame in the catalogue view. */
+.embedded #play {background:transparent;box-shadow:none}
+.embedded .stage {flex-direction:column;gap:12px}
+.embedded .actions {flex:none;width:min(100%,540px);max-width:none}
+.embedded :is(.mast,.metrics,.actions) {color:#f0f6ff}
+.embedded :is(.eyebrow,.instruction,#status,#stats,#countdown,#challenge-result) {color:#d9e8fc}
+.embedded .mast h1 span {color:#f5d695}
+.embedded .actions .controls {grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}
+@media(min-width:580px){
+  .embedded .mast,.embedded .metrics {max-width:540px}
+  .embedded .instruction {max-width:none}
+}

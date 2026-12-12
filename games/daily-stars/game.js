@@ -97,9 +97,9 @@ function hint(){rollover();if(state.solved)return;const row=puzzle.solution.find
 function rollover(){const nextDate=easternDate(),nextToday=dayNumber();if(nextDate!==date){tick();save();date=nextDate;today=nextToday;midnight=nextMidnight();updateRewards();if(challenge)return;N=selectedDay(params);preview=N!==today;puzzle=bank[(N-1)%bank.length];load();buildCells($('board'),state.grid,true);$('status').textContent='A new day. A fresh constellation.';render();}}
 function countdown(){const seconds=Math.max(0,Math.ceil((midnight-Date.now())/1000));$('countdown').textContent=`Next puzzle in ${String(Math.floor(seconds/3600)).padStart(2,'0')}:${String(Math.floor(seconds/60)%60).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;}
 function fit(){let available=innerHeight;try{if(parent!==window){const f=frameElement.getBoundingClientRect();available=parent.innerHeight-(f.top+parent.scrollY)-12;}}catch{}
- const wide=innerWidth>=580,width=innerWidth-(wide?290:24),stageTop=document.querySelector('.stage').getBoundingClientRect().top+scrollY,actionsHeight=document.querySelector('.actions').getBoundingClientRect().height;
+ const wide=innerWidth>=580,stacked=wide&&parent!==window,width=innerWidth-(wide&&!stacked?290:24),stageTop=document.querySelector('.stage').getBoundingClientRect().top+scrollY,actionsHeight=document.querySelector('.actions').getBoundingClientRect().height;
  const budget=available-stageTop-(wide?0:actionsHeight+8)-12,minimum=Math.min(314,width);
- const size=Math.floor(Math.min(wide?350:420,width,Math.max(minimum,budget)));document.documentElement.style.setProperty('--board-size',Math.max(280,size)+'px');
+ const size=Math.floor(stacked?Math.min(540,width):Math.min(wide?350:420,width,Math.max(minimum,budget)));document.documentElement.style.setProperty('--board-size',Math.max(280,size)+'px');
  document.querySelectorAll('dialog[open]').forEach(fitDialog);
  requestAnimationFrame(()=>{if(parent!==window)parent.postMessage({type:'room:height',height:Math.ceil($('play').getBoundingClientRect().bottom+scrollY+12)},location.origin);});
 }

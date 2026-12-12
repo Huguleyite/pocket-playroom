@@ -243,14 +243,24 @@ body.game-station #game-frame{flex:1;width:100%;height:100%;min-height:0;border:
 /* Keep the board and its controls side by side on desktop puzzle pages. */
 @media (min-width:1001px) {
   body:is(.game-binario,.game-futoshiki) .night-controls { margin:10px 0 4px; }
-  body:is(.game-binario,.game-futoshiki) .game-heading { padding:0 0 16px; }
-  body:is(.game-binario,.game-futoshiki) .game-heading h1 {
+  body:is(.game-binario,.game-futoshiki,.game-shift,.game-weave,.game-tide,.game-signal) .game-heading { padding:0 0 16px; }
+  body:is(.game-binario,.game-futoshiki,.game-shift,.game-weave,.game-tide,.game-signal) .game-heading h1 {
     font-size:clamp(40px,4vw,54px);
     line-height:1.1;
     margin:4px 0 6px;
   }
-  body:is(.game-binario,.game-futoshiki) .game-layout {
+  body:is(.game-binario,.game-futoshiki,.game-shift,.game-weave,.game-tide,.game-signal) .game-layout {
     grid-template-columns:minmax(0,1fr) minmax(610px,680px) minmax(0,1fr);
     gap:clamp(12px,1.5vw,22px);
   }
+}
+
+/* The game frames its puzzle; the surrounding page does not box in its controls. */
+body:is(.game-binario,.game-futoshiki,.game-shift,.game-weave,.game-tide,.game-signal) .game-well {
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+}
+body:is(.game-binario,.game-futoshiki,.game-shift,.game-weave,.game-tide,.game-signal) .game-frame {
+  background:transparent;
 }
