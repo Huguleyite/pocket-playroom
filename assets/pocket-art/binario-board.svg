@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-label="Neon logic puzzle with a six by six grid of cyan circles and magenta squares">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#123c78"/><stop offset="1" stop-color="#09142c"/></linearGradient>
+    <filter id="cyan" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="magenta" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#020817" flood-opacity=".65"/></filter>
+  </defs>
+  <rect width="900" height="600" fill="url(#bg)"/>
+  <circle cx="123" cy="100" r="175" fill="#05a8ff" opacity=".18"/>
+  <circle cx="790" cy="505" r="210" fill="#dc1490" opacity=".13"/>
+  <g filter="url(#shadow)">
+    <rect x="118" y="35" width="664" height="530" rx="32" fill="#101a30" stroke="#39b6df" stroke-opacity=".7" stroke-width="4"/>
+    <rect x="140" y="57" width="620" height="486" rx="22" fill="#111a30" stroke="#344861" stroke-width="3"/>
+    <g fill="#0a1020" stroke="#293953" stroke-width="3">
+      <rect x="158" y="75" width="90" height="68" rx="13"/><rect x="258" y="75" width="90" height="68" rx="13"/><rect x="358" y="75" width="90" height="68" rx="13"/><rect x="458" y="75" width="90" height="68" rx="13"/><rect x="558" y="75" width="90" height="68" rx="13"/><rect x="658" y="75" width="84" height="68" rx="13"/>
+      <rect x="158" y="153" width="90" height="68" rx="13"/><rect x="258" y="153" width="90" height="68" rx="13"/><rect x="358" y="153" width="90" height="68" rx="13"/><rect x="458" y="153" width="90" height="68" rx="13"/><rect x="558" y="153" width="90" height="68" rx="13"/><rect x="658" y="153" width="84" height="68" rx="13"/>
+      <rect x="158" y="231" width="90" height="68" rx="13"/><rect x="258" y="231" width="90" height="68" rx="13"/><rect x="358" y="231" width="90" height="68" rx="13"/><rect x="458" y="231" width="90" height="68" rx="13"/><rect x="558" y="231" width="90" height="68" rx="13"/><rect x="658" y="231" width="84" height="68" rx="13"/>
+      <rect x="158" y="309" width="90" height="68" rx="13"/><rect x="258" y="309" width="90" height="68" rx="13"/><rect x="358" y="309" width="90" height="68" rx="13"/><rect x="458" y="309" width="90" height="68" rx="13"/><rect x="558" y="309" width="90" height="68" rx="13"/><rect x="658" y="309" width="84" height="68" rx="13"/>
+      <rect x="158" y="387" width="90" height="68" rx="13"/><rect x="258" y="387" width="90" height="68" rx="13"/><rect x="358" y="387" width="90" height="68" rx="13"/><rect x="458" y="387" width="90" height="68" rx="13"/><rect x="558" y="387" width="90" height="68" rx="13"/><rect x="658" y="387" width="84" height="68" rx="13"/>
+      <rect x="158" y="465" width="90" height="58" rx="13"/><rect x="258" y="465" width="90" height="58" rx="13"/><rect x="358" y="465" width="90" height="58" rx="13"/><rect x="458" y="465" width="90" height="58" rx="13"/><rect x="558" y="465" width="90" height="58" rx="13"/><rect x="658" y="465" width="84" height="58" rx="13"/>
+    </g>
+    <g fill="#00f3ff" filter="url(#cyan)" opacity=".65"><circle cx="203" cy="187" r="23"/><circle cx="503" cy="265" r="23"/><circle cx="603" cy="421" r="23"/></g>
+    <g fill="#ff0055" filter="url(#magenta)" opacity=".55"><rect x="375" y="172" width="46" height="46" rx="8"/><rect x="275" y="328" width="46" height="46" rx="8"/><rect x="475" y="484" width="46" height="46" rx="8"/></g>
+    <g fill="#00f3ff" stroke="#b7fbff" stroke-width="2"><circle cx="203" cy="187" r="15"/><circle cx="503" cy="265" r="15"/><circle cx="603" cy="421" r="15"/></g>
+    <g fill="#ff0055" stroke="#ffb2cf" stroke-width="2"><rect x="382" y="179" width="32" height="32" rx="6"/><rect x="282" y="335" width="32" height="32" rx="6"/><rect x="482" y="491" width="32" height="32" rx="6"/></g>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="18" font-weight="700"><circle cx="334" cy="574" r="8" fill="#00f3ff"/><text x="352" y="580" fill="#a9c9e1">CYAN</text><rect x="476" y="566" width="16" height="16" rx="3" fill="#ff0055"/><text x="503" y="580" fill="#a9c9e1">MAGENTA</text></g>
+</svg>

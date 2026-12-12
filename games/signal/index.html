@@ -26,7 +26,7 @@
   </style>
 <script>window.roomHaptic=()=>{try{navigator.vibrate?.(8);}catch{}};</script><script>
 window.roomComplete=(id,date)=>{if(window.PocketChallenge.incoming)return;if(!date){const d=window.PocketChallenge.calendarDate();date=window.PocketDay.today(d);}try{window.PocketChallenge.storage.setItem('room-for-play:completed:'+id,JSON.stringify(date));}catch{}parent.postMessage({type:'room:completed',id,date},location.origin);};
-</script><script src="../../mobile-frame.js" defer></script><link rel="stylesheet" href="../../pocket-fit.css"><script src="../../pocket-fit.js" defer></script><style>body{min-height:0;padding:0}main{padding:16px 12px 12px}main>header h1,main>header .intro,.ad-anchor,main>footer{display:none!important}</style><link rel="stylesheet" href="../../house-promos.css?v=freepages2"><script src="../../house-promos.js?v=freepages2" defer></script><link rel="stylesheet" href="../../pocket-share.css?v=challenge1"><script src="../../pocket-share.js?v=challenge1"></script><link rel="stylesheet" href="../../game-invite.css?v=invite1"><script src="../../game-invite.js?v=invite1" defer></script></head>
+</script><script src="../../mobile-frame.js" defer></script><link rel="stylesheet" href="../../pocket-fit.css"><script src="../../pocket-fit.js" defer></script><style>body{min-height:0;padding:0}main{padding:16px 12px 12px}main>header h1,main>header .intro,.ad-anchor,main>footer{display:none!important}</style><link rel="stylesheet" href="../../house-promos.css?v=freepages2"><script src="../../house-promos.js?v=freepages2" defer></script><link rel="stylesheet" href="../../pocket-share.css?v=challenge1"><script src="../../pocket-share.js?v=challenge1"></script><link rel="stylesheet" href="../../game-invite.css?v=invite1"><script src="../../game-invite.js?v=invite1" defer></script><link rel="stylesheet" href="cobalt-review.css?v=states3"></head>
 <body>
   <main>
     <header><div class="topline"><div class="brand-mark"><span class="live"></span>DAILY CIRCUIT / 6 × 6</div><button class="help" id="help-button" aria-label="How to play">?</button></div><h1>Signal<span> Flow</span></h1><p class="intro">One network. Three competing signals.<br>Shared junctions affect every color. Filters keep targets clean.</p></header>
@@ -35,16 +35,27 @@ window.roomComplete=(id,date)=>{if(window.PocketChallenge.incoming)return;if(!da
     <div class="board" id="board"><svg id="tiles" viewBox="0 0 600 600" aria-hidden="true"></svg><svg id="beams" class="beam-layer" viewBox="0 0 600 600" aria-hidden="true"></svg><div class="controls" id="controls" role="group" aria-label="Circuit board. Tap a prism or use Tab and Enter to rotate clockwise."></div></div>
     <div class="legend"><span><i class="dot"></i>Cyan</span><span><i class="dot magenta"></i>Magenta</span><span><i class="dot gold"></i>Gold</span></div>
     <p class="instruction" id="instruction">Tap a prism to rotate it clockwise.<br>Connect the shared network. Use filters to protect both targets of every color.</p>
-    <div class="puzzle-actions" aria-label="Puzzle actions"><button class="secondary" id="restart-button">Restart puzzle</button><button class="secondary result-button" id="results-button" disabled>Daily results</button><button class="secondary" id="answer-button" aria-describedby="answer-note">Show answer</button></div>
+    <div class="puzzle-actions" aria-label="Puzzle actions"><button class="secondary" id="restart-button">Restart puzzle</button><button class="secondary result-button" id="results-button" disabled>Daily results</button><button class="secondary" id="inspect-button" role="switch" aria-checked="false" aria-controls="junction-panel">Inspect a junction</button><button class="secondary" id="answer-button" aria-describedby="answer-note">Show answer</button></div>
     <p class="answer-note" id="answer-note">Showing the answer marks today’s puzzle as assisted.</p>
     <p class="status" id="status" role="status" aria-live="polite"></p>
     <footer class="footer"><span>One circuit. Every day.</span><span>Resets at midnight Eastern</span></footer>
+
+    <section id="junction-panel" class="junction-panel" aria-labelledby="junction-title" hidden>
+      <div class="junction-eyebrow">Junction inspector · selecting is free</div>
+      <h2 id="junction-title">Inside this junction</h2>
+      <p class="junction-instruction">Inspect mode: tap a prism to look inside without rotating it. Use the button below when you want to turn it.</p>
+      <div class="junction-layout"><svg id="junction-diagram" viewBox="-35 -5 330 230" role="img" aria-label="Selected tile's actual channels and directed signals"></svg><div class="junction-explanation"><p id="junction-rule"></p><ul id="junction-flows" aria-label="Signals reaching this junction"></ul></div></div>
+      <p id="junction-next"></p><button id="junction-rotate" class="secondary">Rotate clockwise · 1 move</button>
+      <p class="junction-key">Solid ribbons show each color’s route. Light ends where a port is closed or a filter blocks its color. Turn Inspect off to return to tap-to-rotate.</p>
+    </section>
   </main>
   <dialog id="victory" aria-labelledby="victory-title"><div class="success">● ALL SYSTEMS CONNECTED</div><h2 id="victory-title">You found the flow.</h2><p>Every signal is right where it belongs.</p><div class="modal-stats"><div><strong id="final-moves">0</strong><span class="label">Moves</span></div><div><strong id="final-streak">0</strong><span class="label">Day streak</span></div></div><textarea id="share-text" readonly rows="8" aria-label="Shareable puzzle result" spellcheck="false"></textarea><p class="hint">🟩 Connected target · ⬜ Multiple signals · ⬛ Inactive</p><div class="actions"><button class="primary" id="share-button">Copy result</button><button class="secondary" id="close-victory">Back to circuit</button></div><div id="share-status" role="status" aria-live="polite"></div><aside class="completion-ad" aria-label="Advertisement"><div class="ad-slot" id="ad-completion-slot" data-ad-slot data-ad-width="300" data-ad-height="250"></div></aside></dialog>
   <dialog id="help" aria-labelledby="help-title"><div class="brand-mark">OPERATOR’S GUIDE</div><h2 id="help-title">Follow the signal.</h2><ul><li><span class="help-symbol">▲ Source:</span> fixed on the edge, sending light inward.</li><li><span class="help-symbol">◎ Target:</span> receive only the matching color. A wrong-color arrival turns the ring red and blocks completion.</li><li><span class="help-symbol">│ Straight / └ corner:</span> connect the visible ports to carry or bend light.</li><li><span class="help-symbol">┬ Splitter:</span> sends light through both other connected ports.</li><li><span class="help-symbol">◇ Filter:</span> required at every target; passes only its own color.</li><li>All three colors share junctions. Rotating one can disconnect several signals at once.</li></ul><p>Tap any of the 16 interior prisms for a clockwise quarter turn. Every tap counts as one move. Edge cells stay fixed. You can also use Tab and Enter or Space.</p><p>Solve daily to build your streak. Progress is saved in this browser when storage is available.</p><button class="primary" id="close-help">Let’s connect</button></dialog>
   <noscript><p>This puzzle needs JavaScript enabled to trace its signals.</p></noscript>
   <aside class="ad-anchor" aria-label="Advertisement"><div class="ad-slot" id="ad-anchor-slot" data-ad-slot data-ad-width="320" data-ad-height="50"></div></aside>
   <script src="engine.js"></script>
+  <script src="ribbon-geometry.js?v=ribbons2"></script>
+  <script src="junction-view.js?v=terminals4"></script>
   <script>
     'use strict';
     (() => {
@@ -58,6 +69,8 @@ window.roomComplete=(id,date)=>{if(window.PocketChallenge.incoming)return;if(!da
       const legacyCompletions=new Set();
       let storageAvailable = true, lastTouch = -Infinity;
       const rotors = new Map(), buttons = new Map(), angles = new Map(), targetRings = new Map();
+      let inspecting=false;
+      const junctionView=new SignalJunctions.View({boardElement:$('board'),layer:$('beams'),panel:$('junction-panel'),onMode:on=>{inspecting=on;render();},onRotate:(row,col)=>{if(ensureToday()&&!completed&&!revealed)rotateAt(row,col);}});
       const localDate = () => { const d = window.PocketChallenge.calendarDate(); return window.PocketDay.today(d); };
       const previousDate = day => new Date(Date.parse(day + 'T00:00:00Z') - 86400000).toISOString().slice(0,10);
       function storageWarning() { storageAvailable = false; $('status').textContent = 'Browser storage is unavailable. This session works, but progress may not be saved.'; }
@@ -99,10 +112,11 @@ window.roomComplete=(id,date)=>{if(window.PocketChallenge.incoming)return;if(!da
       function buildBoard() {
         $('tiles').replaceChildren(); $('controls').replaceChildren();
         rotors.clear(); buttons.clear(); angles.clear(); targetRings.clear();
+        const tileDefs=svg('defs',{},$('tiles')); const tileSurface=svg('linearGradient',{id:'signal-prism',x1:'0',y1:'0',x2:'1',y2:'1'},tileDefs); svg('stop',{offset:'0%','stop-color':'#284e7e'},tileSurface); svg('stop',{offset:'100%','stop-color':'#11294d'},tileSurface);
         for (let row=0;row<6;row++) for (let col=0;col<6;col++) {
           const tile = board.grid[row][col], key = `${row},${col}`, x=col*100+50, y=row*100+50;
           const playable = !!ports[tile.type] && !tile.locked && row>0 && row<5 && col>0 && col<5;
-          svg('rect', { x: col*100+1, y: row*100+1, width:98, height:98, rx:11, fill:playable?'#142034':'#0c1321', stroke:'#1d2b40', 'stroke-width':1 }, $('tiles'));
+          svg('rect', { x: col*100+1, y: row*100+1, width:98, height:98, rx:11, fill:playable?'url(#signal-prism)':'#0c2344', stroke:playable?'#537d9e':'#254464', 'stroke-width':1 }, $('tiles'));
           const center = svg('g', { transform:`translate(${x} ${y})` }, $('tiles'));
           if (ports[tile.type]) {
             const rotor = svg('g', { class:'rotor' }, center);
@@ -134,31 +148,12 @@ window.roomComplete=(id,date)=>{if(window.PocketChallenge.incoming)return;if(!da
         trace = E.traceBeams(board);
         const contaminated=new Set(trace.hitTargets.filter(hit=>!hit.matched).map(hit=>`${hit.row},${hit.col}`));
         const matched = new Set(trace.hitTargets.filter(hit=>hit.matched&&!contaminated.has(`${hit.row},${hit.col}`)).map(hit=>`${hit.row},${hit.col}`));
-        $('beams').replaceChildren();
-        // Shared channels are drawn side by side, keeping simultaneous colors legible.
-        const channels = new Map();
-        for (const segment of trace.segments) {
-          const a=segment.from.row*6+segment.from.col,b=segment.to.row*6+segment.to.col;
-          const key=[Math.min(a,b),Math.max(a,b)].join(':');
-          if (!channels.has(key)) channels.set(key,{ from:a<b?segment.from:segment.to, to:a<b?segment.to:segment.from, colors:new Set() });
-          channels.get(key).colors.add(segment.color);
-        }
-        for (const channel of channels.values()) {
-          const palette=[...channel.colors].sort();
-          palette.forEach((color,i)=>{
-            const offset=(i-(palette.length-1)/2)*5;
-            const horizontal=channel.from.row===channel.to.row;
-            const x1=channel.from.col*100+50+(horizontal?0:offset),y1=channel.from.row*100+50+(horizontal?offset:0);
-            const x2=channel.to.col*100+50+(horizontal?0:offset),y2=channel.to.row*100+50+(horizontal?offset:0);
-            svg('line',{x1,y1,x2,y2,stroke:colors[color],color:colors[color],'stroke-width':4,opacity:'.85',class:'beam'},$('beams'));
-            svg('line',{x1,y1,x2,y2,stroke:'#ffffff','stroke-width':1,opacity:'.8'},$('beams'));
-          });
-        }
+        junctionView.render(board,trace,{completed,revealed});
         for (const [key,ring] of targetRings) { ring.setAttribute('stroke',contaminated.has(key)?'#ff6269':colors[board.grid[key.split(',')[0]][key.split(',')[1]].color]);ring.setAttribute('opacity',contaminated.has(key)||matched.has(key)?'1':'.25'); ring.setAttribute('stroke-dasharray',matched.has(key)?'none':'4 5'); }
         for (const [key,button] of buttons) {
           const [row,col]=key.split(',').map(Number),tile=board.grid[row][col];
-          button.setAttribute('aria-label',`Row ${row+1}, column ${col+1}: ${tile.color?tile.color+' ':''}${tile.type}${ports[tile.type]?`, ${tile.rotation*90} degrees. Rotate clockwise.`:''}`);
-          if (ports[tile.type]) button.disabled=completed || revealed || tile.locked;
+          button.setAttribute('aria-label',`Row ${row+1}, column ${col+1}: ${tile.color?tile.color+' ':''}${tile.type}${ports[tile.type]?`, ${tile.rotation*90} degrees. ${inspecting?'Inspect without rotating.':'Rotate clockwise.'}`:''}`);
+          if (ports[tile.type]) button.disabled=tile.locked || ((completed || revealed) && !inspecting);
         }
         $('moves').textContent=moves; $('targets').textContent=`${matched.size} / ${targetRings.size}`; $('streak').textContent=streak();
         $('circuit-state').textContent=revealed?'Answer revealed':completed?(assisted?'Complete · assisted':'Circuit complete'):(contaminated.size?'Wrong-color signal':'Signal pending');
@@ -206,8 +201,15 @@ window.roomComplete=(id,date)=>{if(window.PocketChallenge.incoming)return;if(!da
           if(event.touches.length!==1) return;
           event.preventDefault(); lastTouch=performance.now();
         } else if(event.detail!==0 && performance.now()-lastTouch<700) return;
-        if(!ensureToday() || completed || revealed) return;
-        const row=Number(button.dataset.row),col=Number(button.dataset.col),key=`${row},${col}`;
+        if(!ensureToday()) return;
+        const row=Number(button.dataset.row),col=Number(button.dataset.col);
+        junctionView.select(row,col);
+        if(inspecting){render();return;}
+        if(completed || revealed)return;
+        rotateAt(row,col);
+      }
+      function rotateAt(row,col){
+        const key=`${row},${col}`;
         const result=E.rotateTile(row,col,board);
         if(!result.rotated) return;
         window.roomHaptic?.();moves++; angles.set(key,angles.get(key)+90); rotors.get(key).style.transform=`rotate(${angles.get(key)}deg)`;

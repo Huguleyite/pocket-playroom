@@ -1,0 +1,65 @@
+/* Tile Tide: presentation only. Preserve selection, trace, drop, and scoring states. */
+html{background:#092d76!important}
+html body.room-tide{--green:#6ce9f7!important;--tide-text:#f5f8ff;--tide-muted:#cadfff;--tide-panel:#12377b;--tide-edge:#43cce6;background:radial-gradient(ellipse at 5% 15%,#0088bc44,transparent 55%),linear-gradient(145deg,#092973,#084593 65%,#182b76)!important;color:var(--tide-text)!important}
+html .room-tide .stats{background:linear-gradient(110deg,#164d9b,#112f71)!important;border:1px solid #368bb7!important;border-radius:12px;color:var(--tide-text)!important;box-shadow:inset 0 1px #ffffff20}
+html .room-tide .stats strong{color:var(--tide-text)!important}
+html .room-tide .stats .label{color:var(--tide-muted);font-size:14px;letter-spacing:.04em}
+html .room-tide .board{gap:8px;padding:9px!important;border:2px solid #58efff;border-radius:18px;background:#071e5c!important;box-shadow:0 0 0 2px #008fb1,0 0 20px #00d9ff40,0 12px 24px #00113b66}
+html .room-tide .tile{border:1px solid #fff5db!important;background:linear-gradient(145deg,#fffef1,#eee4d0)!important;color:#092568!important;box-shadow:inset 0 2px 2px #fff,0 3px 0 #bcb19d,0 5px 8px #00103d66;border-radius:12px;font-weight:800}
+html .room-tide .tile.selected{background:linear-gradient(145deg,#e8fcff,#b4e5f0)!important;color:#063a68!important;border:1px solid #75f1ff!important;outline:3px solid #ffdb8b;outline-offset:-4px}
+html .room-tide .tile.match{background:linear-gradient(145deg,#b4ffdf,#4bd9ac)!important;border-color:#b3ffe5!important;color:#073b38!important;outline:2px solid #8bffdc;outline-offset:-3px;box-shadow:0 0 16px #54f4ba66}
+html .room-tide button:not(.tile){background:linear-gradient(#184b9e,#103275)!important;border:1px solid var(--tide-edge)!important;color:var(--tide-text)!important;box-shadow:inset 0 1px #ffffff26,0 4px 10px #00133b44}
+html .room-tide button.primary{background:linear-gradient(#82f5ff,#30c7e5)!important;color:#06315c!important;font-weight:800}
+html .room-tide button:disabled{opacity:.45}
+html .room-tide button:focus-visible{outline:3px solid #ffdb8b!important;outline-offset:3px}
+.pocket-fit .room-tide .goal,.pocket-fit .room-tide .message,.pocket-fit .room-tide #peek,.pocket-fit .room-tide #peekWord{font-size:14px;color:var(--tide-muted)!important}
+.pocket-fit .room-tide .goal strong{color:var(--tide-text);font-variant-numeric:tabular-nums}
+html .room-tide progress{height:8px;accent-color:#62e5ee}
+html .room-tide progress::-webkit-progress-bar{background:#071d4c}
+html .room-tide progress::-webkit-progress-value{background:linear-gradient(90deg,#3fa9ee,#70f3ef)}
+html .room-tide .word{background:#174c80;color:#d3fff1;border:1px solid #55b9c2;font-size:14px}
+html .room-tide dialog{background:linear-gradient(145deg,#102f74,#081c47);color:#f5f8ff;border:1px solid #54d5e7;box-shadow:0 18px 55px #0008}
+html .room-tide dialog p{color:#cbdfff}
+html .room-tide dialog .summary{background:#081d46;color:#e8f4ff}
+html .room-tide dialog::backdrop{background:#020b22bb}
+/* Night Play keeps the same hierarchy and uses muted surfaces and light. */
+html.night-play{background:#091a35!important}
+html.night-play body.room-tide{--tide-text:#e7efff;--tide-muted:#becfe9;--tide-panel:#19375b;--tide-edge:#648eac;background:linear-gradient(145deg,#102747,#091a35)!important;color:var(--tide-text)!important}
+html.night-play .room-tide .stats{background:linear-gradient(110deg,#1a3a60,#142c4a)!important;border-color:#4d7395!important}
+html.night-play .room-tide .board{background:#0b1c36!important;border-color:#67a6ba!important;box-shadow:0 0 12px #42bad41c,0 8px 20px #0004}
+html.night-play .room-tide .tile{background:linear-gradient(145deg,#354b69,#263b58)!important;border-color:#718ca6!important;color:#f0ecdf!important;box-shadow:inset 0 1px #ffffff25,0 3px 0 #071427}
+html.night-play .room-tide .tile.selected{background:linear-gradient(145deg,#2d607a,#20465f)!important;color:#c9f7ff!important;border-color:#93c9d9!important;outline-color:#dfc98f}
+html.night-play .room-tide .tile.match{background:linear-gradient(#276f64,#1d514b)!important;color:#d1ffeb!important;border-color:#88dac0!important;box-shadow:0 0 10px #54f4ba22}
+html.night-play .room-tide button:not(.tile){background:linear-gradient(#24456b,#19324f)!important;color:var(--tide-text)!important;border-color:var(--tide-edge)!important}
+html.night-play .room-tide button.primary{background:linear-gradient(#94cdd8,#69a9bb)!important;color:#0b2946!important}
+html.night-play .room-tide dialog{background:linear-gradient(145deg,#183454,#0c1e39)!important;color:#e7efff}
+@media(hover:hover){html .room-tide .tile:hover{border-color:#6eeeff!important}html .room-tide button:not(.tile):not(:disabled):hover{filter:brightness(1.1)}}
+@media(max-width:579px){.pocket-fit .room-tide .pocket-board-column>.board{width:100%}.pocket-fit .room-tide .controls button{min-height:44px}}
+
+html .room-tide .stat{background:transparent!important;border-color:#4583b4!important;color:var(--tide-text)!important}
+html .room-tide .stat small{font-size:14px;color:var(--tide-muted)}
+html .room-tide .word-bar{color:#b2f7ff;letter-spacing:2px;min-height:44px;font-size:20px;overflow-wrap:anywhere}
+html .room-tide .word-bar.idle{color:var(--tide-muted);font-size:14px;letter-spacing:0}
+.pocket-fit .room-tide #message,.pocket-fit .room-tide #hint,.pocket-fit .room-tide .actions button{font-size:14px;color:var(--tide-text)}
+html .room-tide .tile.selected{background:linear-gradient(#21b9d5,#08799f)!important;color:#fff!important;outline:2px solid #c6f9ff;outline-offset:-3px}
+html .room-tide .tile.tip{background:linear-gradient(#ffe7a3,#eab95b)!important;color:#12365d!important;outline:3px solid #ffdd87;outline-offset:-4px}
+html .room-tide #trace{stroke:#b9fbff;stroke-width:5;opacity:.65;filter:drop-shadow(0 0 3px #00caff)}
+html .room-tide .float{background:#a1f5e2;color:#07394c}
+html .room-tide .scoring,html .room-tide .history>li{background:#103575;border:1px solid #438dbb;color:#e5f2ff;border-radius:12px;font-size:14px}
+html .room-tide .scoring p,html .room-tide .details,html .room-tide .history{color:var(--tide-muted);font-size:14px}
+html .room-tide #scoreBreakdown.cascade-highlight{background:#164d68;color:#e4fff8;border-color:#7de9c9}
+html .room-tide #scoreBreakdown.cascade-highlight summary{color:#e4fff8}
+html .room-tide .scoring .active-wave{color:#a4f4dc}
+html .room-tide .tile.scoring-word{background:#c0f4c9!important;color:#103a34!important;outline:3px solid #4aab7d;outline-offset:-3px}
+html .room-tide dialog textarea{background:#081d46;color:#e8f4ff;border-color:#527caa}
+html .room-tide .badge{color:#99f2ed}
+html.night-play .room-tide .stat{background:transparent!important}
+html.night-play .room-tide .tile.selected{background:linear-gradient(#285e74,#1d465e)!important;color:#d4f9ff!important;outline:2px solid #a4d8e3;outline-offset:-3px}
+html.night-play .room-tide .tile.tip{background:linear-gradient(#766741,#594d30)!important;color:#fff0c9!important;outline:3px solid #ddc790;outline-offset:-4px}
+html.night-play .room-tide .scoring,html.night-play .room-tide .history>li{background:#132e4a!important;color:#d1e4f4!important;border-color:#52728d}
+html.night-play .room-tide #trace{stroke:#a4d8e3;opacity:.6;filter:none}
+html.night-play .room-tide .tile.scoring-word{background:#2f6259!important;color:#d8fff0!important;outline-color:#91cbb0}
+@media(max-width:579px){.pocket-fit .room-tide .pocket-board-column>.board-wrap{width:100%}.pocket-fit .room-tide .board{gap:6px;padding:8px!important}.pocket-fit .room-tide .actions{flex-wrap:wrap}.pocket-fit .room-tide .actions button{min-height:44px}}
+
+.pocket-fit .room-tide .actions #submit{white-space:nowrap;flex:1.4;padding:12px 8px}
+.pocket-fit .room-tide .actions .secondary{padding:10px 8px}

@@ -1,0 +1,53 @@
+/* Signal Flow remains a Night Play circuit; beam colors retain their meaning. */
+html,body{background:#081b3c;color:#eaf4ff}
+body{background:radial-gradient(ellipse at 5% 5%,#0875a02b,transparent 55%),linear-gradient(145deg,#0b2c61,#091b3c 60%,#172447)}
+.stats{background:linear-gradient(#163760,#102847);border:1px solid #4b7fa1;box-shadow:inset 0 1px #ffffff1c;color:#ecf5ff}
+.stats .label{font-size:14px;letter-spacing:.03em;color:#c2d6ef}
+.board{background:linear-gradient(145deg,#153967,#091d3e);border:2px solid #5eb5cb;box-shadow:0 0 18px #36d8ed1f,0 12px 24px #0004}
+.pocket-fit .legend,.pocket-fit .board-meta,.pocket-fit .status,.pocket-fit .answer-note{font-size:14px;color:#c8dbef}
+.pocket-fit .legend{gap:12px}
+.cell:focus-visible{outline:3px solid #fff0ab;outline-offset:-5px}
+.cell:not(:disabled):hover{background:#a1ecff14}
+.secondary{background:linear-gradient(#254d7b,#16375f);border:1px solid #6695b6;color:#edf6ff;box-shadow:inset 0 1px #ffffff20}
+.pocket-fit .puzzle-actions button{font-size:14px;min-height:44px}
+.primary{background:linear-gradient(#93eaf5,#54b9d2);border-color:#a2eff8;color:#08283e}
+dialog{background:linear-gradient(145deg,#193b60,#0b213f);border:1px solid #76b7cc;color:#eaf4ff;box-shadow:0 20px 65px #0009}
+dialog p,dialog li{color:#c8dbef}
+textarea{background:#091e39;color:#eaf4ff;border-color:#5b809f}
+.modal-stats div{background:#102b4b;border-color:#4c7495}
+.completion-ad{max-width:100%}.house-slot,.house-promo{max-width:100%!important;width:100%!important;min-width:0!important}
+.actions{flex-wrap:wrap}.actions button{min-height:44px;font-size:14px}
+@media(max-width:579px){.pocket-fit .pocket-board-column>.board{width:100%}}
+
+/* The tap grid must follow the 6x6 SVG, including on narrow phones. */
+.pocket-fit #controls.controls{gap:0!important}
+.pocket-fit #controls .cell{min-height:0;min-width:0;padding:0;margin:4px}
+#victory #ad-completion-slot{max-width:100%}
+#victory .completion-ad img{max-width:100%;height:auto}
+
+/* Readable glass: decoration stays at the edges; the circuit remains exposed. */
+#tiles>rect{fill:#111e43;stroke:#4c4fa2;stroke-width:1.5}
+#tiles>rect[fill="url(#signal-prism)"]{fill:url(#signal-prism);stroke:#7577ba}
+.signal-strand{filter:drop-shadow(0 0 2px currentColor)}
+#beams{pointer-events:none}
+.pocket-fit .puzzle-actions #inspect-button{grid-column:1/-1}
+#inspect-button[aria-checked="true"]{border-color:#ffe0a0;color:#ffe8b9;background:#313753}
+.junction-panel{margin:16px 0 4px;padding:clamp(12px,3vw,20px);border:1px solid #8b8bc4;border-radius:18px;background:linear-gradient(145deg,#17264f,#0b1d38);box-shadow:inset 0 1px #e5d8ff22,0 10px 24px #0004;min-width:0}
+.junction-eyebrow{font-size:14px;color:#e0c99c}
+.junction-panel h2{font-size:clamp(20px,4vw,26px);line-height:1.25;color:#f1f5ff;margin:6px 0 10px}
+.junction-panel p,.junction-panel li{font-size:14px;line-height:1.6;color:#cad9ef}
+.junction-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center}
+#junction-diagram{width:100%;height:auto;position:static;display:block;max-height:310px;overflow:visible}
+.junction-panel ul{padding-left:20px;margin:8px 0}
+.junction-panel li{margin:10px 0}
+.signal-color{font-weight:800;text-transform:capitalize}.signal-color.cyan{color:#50e9ff}.signal-color.magenta{color:#ff69df}.signal-color.gold{color:#ffda6e}
+#junction-rotate{width:100%;min-height:44px;font-size:14px}
+#junction-next{padding:10px 12px;border:1px solid #5d6b8c;border-radius:10px;background:#0b203c}
+.junction-panel .junction-key{margin-bottom:0;color:#b7c9e2}
+@media(min-width:700px){.junction-layout{grid-template-columns:minmax(240px,.9fr) minmax(0,1.1fr)}}
+@media(prefers-reduced-motion:reduce){.signal-strand{filter:none}}
+
+.signal-ribbon{filter:none}.junction-channel{opacity:.75}
+
+/* Geometry is supplied by the exposed channel layer, including empty paths. */
+#tiles .rotor{opacity:0}

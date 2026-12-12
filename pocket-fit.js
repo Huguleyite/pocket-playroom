@@ -6,9 +6,9 @@
     weave:['#board',['.goal','main > progress','#start','.controls','#message','#peek','#peekWord']],
     tide:['#boardWrap',['#word','#message','#hint','.actions']],
     shift:['main > .board',['.legend','#shiftlock-status','main > .controls','#shiftlock-answer','.keyboard']],
-    lock:['#safe',['#feedback','.proximity','.section-title','#words','#bonus']],
+    lock:['#safe',['#feedback','.proximity','.section-title','#words','#bonus','#results']],
     deli:['#ticket',['#feedback','#tray','#start']],
-    binario:['#board',['#legend','#status','.controls','#hint-text','#instruction','#reset']],
+    binario:['#board',['#legend','#status','.controls','#hint-text','#instruction','#reset','#round-choice']],
     futoshiki:['#board',['#status','.digit-dock','.board-actions','#results']],
     signal:['#board',['.legend','#instruction','.puzzle-actions','#answer-note','#status']]
   };

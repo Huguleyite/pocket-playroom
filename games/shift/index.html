@@ -21,7 +21,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 <script>window.roomHaptic=()=>{try{navigator.vibrate?.(8);}catch{}};</script><script>
 window.roomComplete=(id,date)=>{if(window.PocketChallenge.incoming)return;if(!date){const d=window.PocketChallenge.calendarDate();date=window.PocketDay.today(d);}try{window.PocketChallenge.storage.setItem('room-for-play:completed:'+id,JSON.stringify(date));}catch{}parent.postMessage({type:'room:completed',id,date},location.origin);};
 </script><script src="../../mobile-frame.js" defer></script><link rel="stylesheet" href="../../pocket-fit.css"><script src="../../pocket-fit.js" defer></script> <link rel="stylesheet" href="../../night-game.css"><script src="../../night-frame.js" data-game="shift"></script><link rel="stylesheet" href="../../game-theme.css">
-<link rel="stylesheet" href="../../house-promos.css?v=freepages2"><script src="../../house-promos.js?v=freepages2" defer></script><link rel="stylesheet" href="../../pocket-share.css?v=challenge1"><script src="../../pocket-share.js?v=challenge1"></script><link rel="stylesheet" href="../../game-invite.css?v=invite1"><script src="../../game-invite.js?v=invite1" defer></script></head>
+<link rel="stylesheet" href="../../house-promos.css?v=freepages2"><script src="../../house-promos.js?v=freepages2" defer></script><link rel="stylesheet" href="../../pocket-share.css?v=challenge1"><script src="../../pocket-share.js?v=challenge1"></script><link rel="stylesheet" href="../../game-invite.css?v=invite1"><script src="../../game-invite.js?v=invite1" defer></script><link rel="stylesheet" href="cobalt-review.css?v=2"></head>
 <body class="room-embedded room-shift">
 <main>
 <header><div><div class="eyebrow">A little shift. A little clarity.</div><h1>Shift &amp; Lock</h1></div><span aria-hidden="true" style="font-size:28px">▦</span></header>
@@ -44,7 +44,7 @@ window.roomComplete=(id,date)=>{if(window.PocketChallenge.incoming)return;if(!da
 </main>
 <dialog id="shiftlock-win" aria-labelledby="shiftlock-win-title"><div class="eyebrow">Daily connection complete</div><h2 id="shiftlock-win-title">Locked in.</h2><p>Your path is complete. Come back tomorrow for a fresh shift.</p><div class="win-stats"><div><strong id="shiftlock-final-moves"></strong><span>MOVES</span></div><div><strong id="shiftlock-final-streak"></strong><span>DAY STREAK</span></div></div><pre id="shiftlock-share-preview"></pre><div class="ad-modal-wrapper"><div id="shiftlock-ad-completion" class="ad-slot ad-display" data-ad-placement="completion" role="region" aria-label="Advertisement placeholder, 300 by 250">Advertisement · 300 × 250</div></div><button id="shiftlock-share">Share result</button><p id="shiftlock-share-status" role="status"></p><textarea id="shiftlock-share-text" aria-label="Result text to copy" hidden readonly></textarea><button id="shiftlock-close">Back to board</button></dialog>
 <aside class="ad-anchor-wrapper" aria-label="Bottom advertisement"><div id="shiftlock-ad-anchor" class="ad-slot ad-anchor" data-ad-placement="anchor" role="region" aria-label="Advertisement placeholder, 320 by 50">Advertisement · 320 × 50</div></aside>
-<dialog id="shiftlock-answer-dialog" aria-labelledby="shiftlock-answer-title" style="max-height:90svh;overflow-y:auto"><h2 id="shiftlock-answer-title">One valid solution</h2><p>Match the dark path to connect the dots. Other solutions may also work. Your progress stays unchanged.</p><canvas id="shiftlock-answer-board" width="480" height="480" role="img" aria-label="Solved puzzle layout"></canvas><p id="shiftlock-answer-description" style="font-size:12px"></p><button id="shiftlock-answer-close" style="width:100%">Back to puzzle</button></dialog>
+<dialog id="shiftlock-answer-dialog" aria-labelledby="shiftlock-answer-title" style="max-height:90svh;overflow-y:auto"><h2 id="shiftlock-answer-title">One valid solution</h2><p>Follow the highlighted path to connect the dots. Other solutions may also work. Your progress stays unchanged.</p><canvas id="shiftlock-answer-board" width="480" height="480" role="img" aria-label="Solved puzzle layout"></canvas><p id="shiftlock-answer-description" style="font-size:12px"></p><button id="shiftlock-answer-close" style="width:100%">Back to puzzle</button></dialog>
 <noscript>This puzzle needs JavaScript enabled.</noscript>
 <script>
 // Embedded from engine.js so this page also works from file://.
@@ -341,8 +341,18 @@ function connected(r,c,side) {
   const [dx,dy]=directions[side], nr=r+dy,nc=c+dx;
   return nr>=0&&nr<4&&nc>=0&&nc<4&&state.grid[nr][nc].connections.includes(opposite[side]);
 }
+function paintCircuitTile(context,x,y,locked,radius) {
+ const night=document.documentElement.classList.contains('night-play');
+ const surface=context.createLinearGradient(x,y,x+92,y+92);
+ surface.addColorStop(0,night?'#405b87':'#e2e6ff');
+ surface.addColorStop(.45,night?'#2b4975':'#b6d5fa');
+ surface.addColorStop(1,night?'#20375e':'#93b7ef');
+ context.save();context.fillStyle=surface;context.shadowColor=locked?'#00f2ff66':(night?'#071123':'#00236b66');context.shadowBlur=locked?10:5;context.shadowOffsetY=2;
+ context.beginPath();context.roundRect(x+4,y+4,92,92,radius);context.fill();context.restore();
+ context.strokeStyle=night?'#7c9abb':'#e5f6ff';context.lineWidth=1.4;context.stroke();
+}
 function lockIcon(x,y) {
-  ctx.strokeStyle=window.roomNightColor('#216b53','#82d49b');ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(x,y-3,3,Math.PI,0);ctx.stroke();ctx.fillStyle=window.roomNightColor('#216b53','#82d49b');ctx.fillRect(x-4,y-3,8,7);
+  ctx.strokeStyle=window.roomNightColor('#008da9','#7be1e7');ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(x,y-3,3,Math.PI,0);ctx.stroke();ctx.fillStyle=window.roomNightColor('#008da9','#7be1e7');ctx.fillRect(x-4,y-3,8,7);
 }
 function render() {
   if(!state) return;
@@ -350,24 +360,24 @@ function render() {
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(width*dpr);ctx.setTransform(canvas.width/480,0,0,canvas.height/480,0,0);
   ctx.clearRect(0,0,480,480);
   // A light band identifies every axis blocked by a completed path.
-  ctx.fillStyle='#216b5310';
+  ctx.fillStyle=window.roomNightColor('#38deff18','#38deff0c');
   state.lockedRows.forEach(r=>ctx.fillRect(16,40+r*100,448,100));
   state.lockedCols.forEach(c=>ctx.fillRect(40+c*100,16,100,448));
   for(let r=0;r<4;r++) for(let c=0;c<4;c++) {
     const tile=state.grid[r][c],x=40+c*100,y=40+r*100,cx=x+50,cy=y+50;
-    ctx.fillStyle=tile.isLocked?window.roomNightColor('#dcebdd','#30513c'):window.roomNightColor('#fffdf8','#192a32');ctx.beginPath();ctx.roundRect(x+4,y+4,92,92,15);ctx.fill();if(document.documentElement.classList.contains('night-play')){ctx.strokeStyle='#8197a7';ctx.lineWidth=1.8;ctx.stroke();}
+    paintCircuitTile(ctx,x,y,tile.isLocked,15);
     if(selected[0]===r&&selected[1]===c) {ctx.strokeStyle=window.roomNightColor('#bd9049','#f4cd81');ctx.lineWidth=2;ctx.stroke();}
     // Neutral full tile geometry, with reciprocal connections highlighted.
-    ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=9;ctx.strokeStyle=tile.isLocked?window.roomNightColor('#216b53','#82d49b'):window.roomNightColor('#becbc3','#758e7f');ctx.beginPath();
+    ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=13;ctx.strokeStyle=tile.isLocked?window.roomNightColor('#008da9','#7be1e7'):window.roomNightColor('#3264b5','#7c9cc7');ctx.beginPath();
     const [a,b]=tile.connections.map(side=>directions[side]);ctx.moveTo(cx+a[0]*46,cy+a[1]*46);ctx.lineTo(cx,cy);ctx.lineTo(cx+b[0]*46,cy+b[1]*46);ctx.stroke();
-    if(!tile.isLocked) for(const side of tile.connections) if(connected(r,c,side)) {const [dx,dy]=directions[side];ctx.strokeStyle=window.roomNightColor('#78a68d','#a2dfb0');ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*46,cy+dy*46);ctx.stroke();}
+    if(!tile.isLocked) for(const side of tile.connections) if(connected(r,c,side)) {const [dx,dy]=directions[side];ctx.strokeStyle=window.roomNightColor('#00bed6','#8ad8e6');ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*46,cy+dy*46);ctx.stroke();}
     if(tile.isLocked) lockIcon(x+78,y+24);
   }
   state.lockedRows.forEach(r=>lockIcon(20,90+r*100));state.lockedCols.forEach(c=>lockIcon(90+c*100,20));
   for(const t of state.terminals) {
     const x=t.side==='W'?29:t.side==='E'?451:90+t.index*100;
     const y=t.side==='N'?29:t.side==='S'?451:90+t.index*100;
-    ctx.fillStyle=window.roomNightColor('#216b53','#82d49b');ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=window.roomNightColor('#f5ffff','#c8f5ff');ctx.shadowColor='#00e5ff';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
   }
   $('date').textContent=new Date(`${daily}T12:00:00`).toLocaleDateString(undefined,{month:'short',day:'numeric'});
   $('moves').textContent=state.moves; $('streak').textContent=shownStreak();
@@ -413,12 +423,12 @@ $('answer').onclick=()=>{
   const route=[];
   for(let r=0;r<4;r++)for(let c=0;c<4;c++){
     const tile=solved.grid[r][c],x=40+c*100,y=40+r*100;
-    ac.fillStyle=tile.isLocked?window.roomNightColor('#dcebdd','#30513c'):window.roomNightColor('#eff1ea','#192a32');ac.beginPath();ac.roundRect(x+4,y+4,92,92,14);ac.fill();if(document.documentElement.classList.contains('night-play')){ac.strokeStyle='#8197a7';ac.lineWidth=1.8;ac.stroke();}
-    ac.strokeStyle=tile.isLocked?window.roomNightColor('#216b53','#82d49b'):window.roomNightColor('#becbc3','#758e7f');ac.lineWidth=9;ac.lineCap='round';ac.lineJoin='round';ac.beginPath();
+    paintCircuitTile(ac,x,y,tile.isLocked,14);
+    ac.strokeStyle=tile.isLocked?window.roomNightColor('#008da9','#7be1e7'):window.roomNightColor('#3264b5','#7c9cc7');ac.lineWidth=13;ac.lineCap='round';ac.lineJoin='round';ac.beginPath();
     const [a,b]=tile.connections.map(side=>directions[side]);ac.moveTo(x+50+a[0]*45,y+50+a[1]*45);ac.lineTo(x+50,y+50);ac.lineTo(x+50+b[0]*45,y+50+b[1]*45);ac.stroke();
     if(tile.isLocked)route.push('Row '+(r+1)+', column '+(c+1)+': '+tile.connections.join('–'));
   }
-  for(const t of solved.terminals){const x=t.side==='W'?29:t.side==='E'?451:90+t.index*100;const y=t.side==='N'?29:t.side==='S'?451:90+t.index*100;ac.fillStyle=window.roomNightColor('#216b53','#82d49b');ac.beginPath();ac.arc(x,y,9,0,Math.PI*2);ac.fill();}
+  for(const t of solved.terminals){const x=t.side==='W'?29:t.side==='E'?451:90+t.index*100;const y=t.side==='N'?29:t.side==='S'?451:90+t.index*100;ac.fillStyle=window.roomNightColor('#f5ffff','#c8f5ff');ac.shadowColor='#00e5ff';ac.shadowBlur=10;ac.beginPath();ac.arc(x,y,9,0,Math.PI*2);ac.fill();ac.shadowBlur=0;}
   $('answer-description').textContent=route.join('; ');
   $('answer-board').setAttribute('aria-label','Solved path. '+route.join('; '));
   $('answer-dialog').showModal();

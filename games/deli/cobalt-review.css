@@ -1,0 +1,46 @@
+/* Cobalt counter chrome; retain all destination scenes and ingredient SVGs. */
+html{background:#0a2c70!important}
+html body.room-embedded.room-deli[data-menu]{background:radial-gradient(ellipse at 5% 5%,#008ab844,transparent 50%),linear-gradient(145deg,#0b347c,#0c438e 65%,#1d2d74)!important;color:#edf6ff!important}
+html body.room-deli main{background:linear-gradient(145deg,#123b7cdd,#0a285fdd)!important;border:1px solid #4489b2;box-shadow:0 12px 30px #00133755}
+html .room-deli .destination{color:#d5e7ff;font-size:14px}
+html .room-deli .destination select{background:#0c2b61;color:#eef6ff;border:1px solid #50bdd1;min-height:44px}
+html .room-deli .stats .stat{background:linear-gradient(#1d5193,#133773)!important;border:1px solid #4b8bb2!important;color:#f5f9ff!important;box-shadow:inset 0 1px #ffffff22}
+html .room-deli .stat small{color:#c8def7;font-size:14px;letter-spacing:.02em}
+html .room-deli .ticket{background:linear-gradient(135deg,#fffdf1,#f1e4c9)!important;color:#13305e!important;border:1px solid #f8e6b4;box-shadow:0 4px 0 #b6a47d,0 8px 20px #00133355}
+html .room-deli .ticket h2{color:#13305e}
+html .room-deli .ticketLabel,html .room-deli .counter,html .room-deli .patience{color:#405679!important;font-size:14px}
+html .room-deli .ingredientStep{background:#e0e9ef!important;color:#19365d!important;border-color:#a5bace}
+html .room-deli .ingredientStep.next{background:linear-gradient(#fff2c7,#f7d883)!important;border:2px solid #b88427;box-shadow:0 0 0 2px #dfb95b22}
+html .room-deli .ingredientStep.done{background:#d6eedb!important;border-color:#58a77b}
+html .room-deli .ingredientStep small{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+html .room-deli .food{background:radial-gradient(ellipse at 50% 15%,#fff,#fff5df 65%,#e9dabd)!important;color:#12305e!important;border-color:#a7bad2;box-shadow:inset 0 2px #fff,0 3px 0 #687fa4,0 6px 12px #001c4b44}
+html .room-deli .food.expected{border-color:#d6a53e;box-shadow:inset 0 0 0 1px #ffe6a1,0 3px 0 #687fa4,0 0 16px #ffd26a44}
+html .room-deli .food small{font-size:14px}
+html .room-deli .feedback{color:#a9f6e0!important;font-size:14px}
+html .room-deli .primary{background:linear-gradient(#8df6ff,#38bedc);color:#08325a;border:1px solid #9cf6ff;border-bottom:4px solid #197caa;min-height:44px}
+html .room-deli .secondary,html .room-deli .sound,html .room-deli .roundControls #pause{background:linear-gradient(#20539a,#123676);color:#f4f8ff;border:1px solid #56bfd5;font-size:14px}
+html .room-deli button:focus-visible{outline:3px solid #ffd88d;outline-offset:3px}
+html .room-deli .clock{background:#092251}.room-deli .clock div{background:#5fe0ed}
+html .room-deli .help,html .room-deli .footer,html .room-deli .notice{color:#c9ddf5;font-size:14px}
+html .room-deli dialog{background:linear-gradient(145deg,#143b77,#0c244e);color:#eef6ff;border:1px solid #58c6db;box-shadow:0 20px 60px #0008}
+html .room-deli .resultNumber{color:#91ecf4}.room-deli .resultLabel{color:#c9ddf5}
+html .room-deli .scene{border:1px solid #62cfe0;border-radius:10px}
+html.night-play body.room-embedded.room-deli[data-menu]{background:linear-gradient(145deg,#132d4b,#091b34)!important}
+html.night-play body.room-deli main{background:linear-gradient(145deg,#173250dd,#10233fdd)!important}
+html.night-play .room-deli .stats .stat{background:#1d3857!important;border-color:#527792!important}
+html.night-play .room-deli .ticket{background:linear-gradient(#29435e,#1a304c)!important;color:#e5edf7!important;border-color:#6f8ba6}
+html.night-play .room-deli .ticket h2{color:#e5edf7}
+html.night-play .room-deli .ticketLabel,html.night-play .room-deli .counter,html.night-play .room-deli .patience{color:#c6d7e9!important}
+html.night-play .room-deli .ingredientStep{background:#354d65!important;color:#eef3ff!important;border-color:#687e93}
+html.night-play .room-deli .ingredientStep.next{background:#685c3b!important;border-color:#d6bf83}
+html.night-play .room-deli .ingredientStep.done{background:#244d48!important;border-color:#72b5a3}
+html.night-play .room-deli .food{background:linear-gradient(#37516a,#253c55)!important;color:#eef5ff!important;border-color:#7898b3!important;box-shadow:inset 0 1px #ffffff22,0 3px 0 #0b1c32}
+html.night-play .room-deli .food.expected{border-color:#dfc78b!important;box-shadow:inset 0 0 0 1px #dfc78b66,0 3px 0 #0b1c32}
+html.night-play .room-deli .food.expected:after{color:#f7df9f}
+html.night-play .room-deli .primary{background:#90ccd8!important;color:#102c45!important;border-color:#b1deea!important}
+html.night-play .room-deli dialog{background:linear-gradient(#1d3856,#10233d)!important;color:#e7efff}
+.room-deli dialog .house-slot,.room-deli dialog .house-promo{max-width:100%!important;min-width:0!important;width:100%!important}
+@media(max-width:579px){.pocket-fit .room-deli .pocket-board-column>#ticket{width:100%}.pocket-fit .room-deli .food{min-height:76px}.pocket-fit .room-deli .ingredientStep small{font-size:12px}}
+
+/* Keep long ingredient names intact on the narrowest order tickets. */
+@media(max-width:400px){.pocket-fit .room-deli .recipe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.pocket-fit .room-deli .ingredientStep{max-width:none;width:100%}.pocket-fit .room-deli .ingredientStep small{font-size:14px;overflow-wrap:normal}.pocket-fit .room-deli .ingredientStep .foodArt{max-width:100%}}

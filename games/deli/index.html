@@ -45,7 +45,7 @@ body.room-embedded.room-deli[data-menu="future"]{background-color:#101d38!import
 <script>window.roomHaptic=()=>{try{navigator.vibrate?.(8);}catch{}};</script><script>
 window.roomComplete=(id,date)=>{if(window.PocketChallenge.incoming)return;if(!date){const d=window.PocketChallenge.calendarDate();date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}try{window.PocketChallenge.storage.setItem('room-for-play:completed:'+id,JSON.stringify(date));}catch{}parent.postMessage({type:'room:completed',id,date},location.origin);};
 </script><script src="../../mobile-frame.js" defer></script><link rel="stylesheet" href="../../pocket-fit.css"><script src="../../pocket-fit.js" defer></script> <link rel="stylesheet" href="../../night-game.css"><script src="../../night-frame.js" data-game="deli"></script><link rel="stylesheet" href="../../game-theme.css">
-<link rel="stylesheet" href="../../house-promos.css?v=freepages2"><script src="../../house-promos.js?v=freepages2" defer></script><link rel="stylesheet" href="../../pocket-share.css?v=challenge1"><script src="../../pocket-share.js?v=challenge1"></script><link rel="stylesheet" href="../../game-invite.css?v=invite1"><script src="../../game-invite.js?v=invite1" defer></script></head>
+<link rel="stylesheet" href="../../house-promos.css?v=freepages2"><script src="../../house-promos.js?v=freepages2" defer></script><link rel="stylesheet" href="../../pocket-share.css?v=challenge1"><script src="../../pocket-share.js?v=challenge1"></script><link rel="stylesheet" href="../../game-invite.css?v=invite1"><script src="../../game-invite.js?v=invite1" defer></script><link rel="stylesheet" href="cobalt-review.css?v=2"></head>
 <body class="room-embedded room-deli">
 <main>
 <header><div><h1 style="font-size:clamp(23px,6vw,31px)">Stack to <span>the Future</span></h1><div class="eyebrow">Tiny deli. Big sandwich energy.</div></div><button class="sound" id="sound" aria-pressed="false">Sound off</button></header>
@@ -196,9 +196,9 @@ window.roomComplete=(id,date)=>{if(window.PocketChallenge.incoming)return;if(!da
    buttons.forEach(button=>button.disabled=true);$('pause').disabled=true;
    $('start').textContent='Play another 60 seconds';$('start').classList.remove('hidden');
    const newBest=score>best;if(newBest){best=score;try{window.PocketChallenge.storage.setItem(bestKey(),String(best));}catch{$('notice').textContent='Your best score could not be saved.';}}
-   $('finalScore').textContent=score;$('finalStats').textContent=`${served} sandwiches served · ${perfect} perfect orders · best combo ×${topCombo} · ${mistakes} wrong taps · ${lost} customers lost`;
+   $('finalScore').textContent=score;$('finalStats').textContent=`${served} ${served===1?'sandwich':'sandwiches'} served · ${perfect} perfect ${perfect===1?'order':'orders'} · best combo ×${topCombo} · ${mistakes} wrong ${mistakes===1?'tap':'taps'} · ${lost} ${lost===1?'customer':'customers'} lost`;
    $('bestMessage').textContent=newBest?'A new personal best!':`Personal best: ${best}. Another shift?`;
-   $('feedback').textContent=`Shift complete! ${served} sandwiches served.`;
+   $('feedback').textContent=`Shift complete! ${served} ${served===1?'sandwich':'sandwiches'} served.`;
    $('best').textContent=`Personal best: ${best}`;$('results').showModal();
  }
  function tap(food){

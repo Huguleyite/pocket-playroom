@@ -13,7 +13,7 @@
         !['daily','extra','retro','garden','future','classic','scorecard','guided'].includes(c.mode)) throw Error('Unsupported challenge');
     const modes={binario:['daily','extra'],deli:['retro','garden','future'],draw:['classic'],'draw-scorecard':['scorecard','guided']};
     if (!(modes[c.id] || ['daily']).includes(c.mode)) throw Error('Invalid mode');
-    if(c.variant!==undefined && (c.id!=='binario'||!['balanced-v1','balanced-v2'].includes(c.variant)))throw Error('Invalid puzzle edition');
+    if(c.variant!==undefined && (c.id!=='binario'||!['balanced-v1','balanced-v2','wired-v3'].includes(c.variant)))throw Error('Invalid puzzle edition');
     if(c.id==='daily-stars'&&(c.edition!=='stars-1'||!Number.isSafeInteger(c.hints)||c.hints<0||c.hints>1000000))throw Error('Invalid Stars challenge');
     if(c.id==='tilt-and-tumble' && c.edition!=='cascade-1')throw Error('Invalid Cascade Club challenge');
     return c;
@@ -39,7 +39,7 @@
     d.getFullYear=()=>d.getUTCFullYear();d.getMonth=()=>d.getUTCMonth();d.getDate=()=>d.getUTCDate();
     return d;
   }
-  function metric(id) { return id==='daily-stars'?{unit:'seconds',lower:true}:['weave','tide','deli','draw','draw-scorecard','tilt-and-tumble'].includes(id) ? {unit:'points',lower:false} : {unit:'moves',lower:true}; }
+  function metric(id, variant = incoming?.variant) { return id==='daily-stars'||(id==='binario'&&variant==='wired-v3')?{unit:'seconds',lower:true}:['weave','tide','deli','draw','draw-scorecard','tilt-and-tumble'].includes(id) ? {unit:'points',lower:false} : {unit:'moves',lower:true}; }
   function link(id,data) {
     const c={v:VERSION,id,day:data.day||incoming?.day||localDay(),seed:roundSeed,mode:data.mode||'daily',target:data.value,...(data.variant?{variant:data.variant}:{}),...(id==='daily-stars'?{edition:'stars-1',hints:data.hints||0}:{})};
     if(id==='tilt-and-tumble')c.edition='cascade-1';

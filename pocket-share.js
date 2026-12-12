@@ -66,7 +66,7 @@
       event.preventDefault(); event.stopImmediatePropagation();
       if (!ready() || (beforeShare && !beforeShare())) return;
       reset();
-      const data=challengeData(),m=PocketChallenge.metric(id);
+      const data=challengeData(),m=PocketChallenge.metric(id,data?.variant);
       const invitation=data?`\n\n${m.lower?'Can you beat my result?':'Can you beat my score?'} ${data.value} ${m.unit}. Play my exact round:`:'';
       const text = `${result().trim()}${invitation}\n\n${url()}`;
       if (navigator.share) {

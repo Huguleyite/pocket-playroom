@@ -1,0 +1,37 @@
+/* Weave It to Me: presentation only. Keep tile movement and cascade classes intact. */
+html{background:#092d76!important}
+html body.room-weave{--green:#6ce9f7!important;--weave-text:#f5f8ff;--weave-muted:#cadfff;--weave-panel:#12377b;--weave-edge:#43cce6;background:radial-gradient(ellipse at 5% 15%,#0088bc44,transparent 55%),linear-gradient(145deg,#092973,#084593 65%,#182b76)!important;color:var(--weave-text)!important}
+html .room-weave .stats{background:linear-gradient(110deg,#164d9b,#112f71)!important;border:1px solid #368bb7!important;border-radius:12px;color:var(--weave-text)!important;box-shadow:inset 0 1px #ffffff20}
+html .room-weave .stats strong{color:var(--weave-text)!important}
+html .room-weave .stats .label{color:var(--weave-muted);font-size:14px;letter-spacing:.04em}
+html .room-weave .board{gap:8px;padding:9px!important;border:2px solid #58efff;border-radius:18px;background:#071e5c!important;box-shadow:0 0 0 2px #008fb1,0 0 20px #00d9ff40,0 12px 24px #00113b66}
+html .room-weave .tile{border:1px solid #fff5db!important;background:linear-gradient(145deg,#fffef1,#eee4d0)!important;color:#092568!important;box-shadow:inset 0 2px 2px #fff,0 3px 0 #bcb19d,0 5px 8px #00103d66;border-radius:12px;font-weight:800}
+html .room-weave .tile.selected{background:linear-gradient(145deg,#e8fcff,#b4e5f0)!important;color:#063a68!important;border:1px solid #75f1ff!important;outline:3px solid #ffdb8b;outline-offset:-4px}
+html .room-weave .tile.match{background:linear-gradient(145deg,#b4ffdf,#4bd9ac)!important;border-color:#b3ffe5!important;color:#073b38!important;outline:2px solid #8bffdc;outline-offset:-3px;box-shadow:0 0 16px #54f4ba66}
+html .room-weave button:not(.tile){background:linear-gradient(#184b9e,#103275)!important;border:1px solid var(--weave-edge)!important;color:var(--weave-text)!important;box-shadow:inset 0 1px #ffffff26,0 4px 10px #00133b44}
+html .room-weave button.primary{background:linear-gradient(#82f5ff,#30c7e5)!important;color:#06315c!important;font-weight:800}
+html .room-weave button:disabled{opacity:.45}
+html .room-weave button:focus-visible{outline:3px solid #ffdb8b!important;outline-offset:3px}
+.pocket-fit .room-weave .goal,.pocket-fit .room-weave .message,.pocket-fit .room-weave #peek,.pocket-fit .room-weave #peekWord{font-size:14px;color:var(--weave-muted)!important}
+.pocket-fit .room-weave .goal strong{color:var(--weave-text);font-variant-numeric:tabular-nums}
+html .room-weave progress{height:8px;accent-color:#62e5ee}
+html .room-weave progress::-webkit-progress-bar{background:#071d4c}
+html .room-weave progress::-webkit-progress-value{background:linear-gradient(90deg,#3fa9ee,#70f3ef)}
+html .room-weave .word{background:#174c80;color:#d3fff1;border:1px solid #55b9c2;font-size:14px}
+html .room-weave dialog{background:linear-gradient(145deg,#102f74,#081c47);color:#f5f8ff;border:1px solid #54d5e7;box-shadow:0 18px 55px #0008}
+html .room-weave dialog p{color:#cbdfff}
+html .room-weave dialog .summary{background:#081d46;color:#e8f4ff}
+html .room-weave dialog::backdrop{background:#020b22bb}
+/* Night Play keeps the same hierarchy and uses muted surfaces and light. */
+html.night-play{background:#091a35!important}
+html.night-play body.room-weave{--weave-text:#e7efff;--weave-muted:#becfe9;--weave-panel:#19375b;--weave-edge:#648eac;background:linear-gradient(145deg,#102747,#091a35)!important;color:var(--weave-text)!important}
+html.night-play .room-weave .stats{background:linear-gradient(110deg,#1a3a60,#142c4a)!important;border-color:#4d7395!important}
+html.night-play .room-weave .board{background:#0b1c36!important;border-color:#67a6ba!important;box-shadow:0 0 12px #42bad41c,0 8px 20px #0004}
+html.night-play .room-weave .tile{background:linear-gradient(145deg,#354b69,#263b58)!important;border-color:#718ca6!important;color:#f0ecdf!important;box-shadow:inset 0 1px #ffffff25,0 3px 0 #071427}
+html.night-play .room-weave .tile.selected{background:linear-gradient(145deg,#2d607a,#20465f)!important;color:#c9f7ff!important;border-color:#93c9d9!important;outline-color:#dfc98f}
+html.night-play .room-weave .tile.match{background:linear-gradient(#276f64,#1d514b)!important;color:#d1ffeb!important;border-color:#88dac0!important;box-shadow:0 0 10px #54f4ba22}
+html.night-play .room-weave button:not(.tile){background:linear-gradient(#24456b,#19324f)!important;color:var(--weave-text)!important;border-color:var(--weave-edge)!important}
+html.night-play .room-weave button.primary{background:linear-gradient(#94cdd8,#69a9bb)!important;color:#0b2946!important}
+html.night-play .room-weave dialog{background:linear-gradient(145deg,#183454,#0c1e39)!important;color:#e7efff}
+@media(hover:hover){html .room-weave .tile:hover{border-color:#6eeeff!important}html .room-weave button:not(.tile):not(:disabled):hover{filter:brightness(1.1)}}
+@media(max-width:579px){.pocket-fit .room-weave .pocket-board-column>.board{width:100%}.pocket-fit .room-weave .controls button{min-height:44px}}

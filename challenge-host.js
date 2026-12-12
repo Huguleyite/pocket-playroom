@@ -15,12 +15,12 @@
     let c;try{c=PocketChallenge.decode(token);}catch{
       const p=document.createElement('p');p.textContent='This challenge is unavailable or uses an unsupported rules version. Ask your friend for a new link.';p.setAttribute('role','alert');main.append(p);return true;
     }
-    const stars=c.id==='daily-stars';
+    const stars=c.id==='daily-stars', timed=stars||(c.id==='binario'&&c.variant==='wired-v3');
     if(stars){document.body.classList.add('game-daily-stars');try{const prefs=JSON.parse(localStorage.getItem('room-for-play:night'))||{};document.documentElement.classList.toggle('night-play',prefs.overrides?.['daily-stars']??prefs.global===true);}catch{}}
     document.title=titles[c.id]+(stars?' · Beat my time':' · Beat my score')+' · Pocket Playroom';
     const intro=document.createElement('section');intro.className='challenge-intro';
     const h=document.createElement('h1');h.textContent=titles[c.id];
-    const target=document.createElement('h2');target.textContent=stars?`Beat ${clock(c.target)}`:`Beat ${c.target} ${PocketChallenge.metric(c.id).unit}`;
+    const target=document.createElement('h2');target.textContent=timed?`Beat ${clock(c.target)}`:`Beat ${c.target} ${PocketChallenge.metric(c.id,c.variant).unit}`;
     const p=document.createElement('p');p.textContent=`Same round. Same rules. ${c.day} · ${c.mode}. Your daily progress stays saved separately.`;
     if(stars)p.textContent=`Same puzzle · ${c.day} · ${c.hints?`Use at most ${c.hints} hint${c.hints===1?'':'s'}.`:'No hints.'} Your daily progress stays saved separately.`;
     const start=document.createElement('button');start.textContent='Start challenge';start.className='pill-link';

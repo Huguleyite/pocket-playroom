@@ -1,0 +1,60 @@
+/* Weave It to Me: presentation only. Keep tile movement and cascade classes intact. */
+html{background:#092d76!important}
+html body.room-shift{--green:#6ce9f7!important;--shift-text:#f5f8ff;--shift-muted:#cadfff;--shift-panel:#12377b;--shift-edge:#43cce6;background:radial-gradient(ellipse at 5% 15%,#0088bc44,transparent 55%),linear-gradient(145deg,#092973,#084593 65%,#182b76)!important;color:var(--shift-text)!important}
+html .room-shift .stats{background:linear-gradient(110deg,#164d9b,#112f71)!important;border:1px solid #368bb7!important;border-radius:12px;color:var(--shift-text)!important;box-shadow:inset 0 1px #ffffff20}
+html .room-shift .stats strong{color:var(--shift-text)!important}
+html .room-shift .stats .label{color:var(--shift-muted);font-size:14px;letter-spacing:.04em}
+html .room-shift .board{gap:8px;padding:9px!important;border:2px solid #58efff;border-radius:18px;background:#071e5c!important;box-shadow:0 0 0 2px #008fb1,0 0 20px #00d9ff40,0 12px 24px #00113b66}
+html .room-shift .tile{border:1px solid #fff5db!important;background:linear-gradient(145deg,#fffef1,#eee4d0)!important;color:#092568!important;box-shadow:inset 0 2px 2px #fff,0 3px 0 #bcb19d,0 5px 8px #00103d66;border-radius:12px;font-weight:800}
+html .room-shift .tile.selected{background:linear-gradient(145deg,#e8fcff,#b4e5f0)!important;color:#063a68!important;border:1px solid #75f1ff!important;outline:3px solid #ffdb8b;outline-offset:-4px}
+html .room-shift .tile.match{background:linear-gradient(145deg,#b4ffdf,#4bd9ac)!important;border-color:#b3ffe5!important;color:#073b38!important;outline:2px solid #8bffdc;outline-offset:-3px;box-shadow:0 0 16px #54f4ba66}
+html .room-shift button:not(.tile){background:linear-gradient(#184b9e,#103275)!important;border:1px solid var(--shift-edge)!important;color:var(--shift-text)!important;box-shadow:inset 0 1px #ffffff26,0 4px 10px #00133b44}
+html .room-shift button.primary{background:linear-gradient(#82f5ff,#30c7e5)!important;color:#06315c!important;font-weight:800}
+html .room-shift button:disabled{opacity:.45}
+html .room-shift button:focus-visible{outline:3px solid #ffdb8b!important;outline-offset:3px}
+.pocket-fit .room-shift .goal,.pocket-fit .room-shift .message,.pocket-fit .room-shift #peek,.pocket-fit .room-shift #peekWord{font-size:14px;color:var(--shift-muted)!important}
+.pocket-fit .room-shift .goal strong{color:var(--shift-text);font-variant-numeric:tabular-nums}
+html .room-shift progress{height:8px;accent-color:#62e5ee}
+html .room-shift progress::-webkit-progress-bar{background:#071d4c}
+html .room-shift progress::-webkit-progress-value{background:linear-gradient(90deg,#3fa9ee,#70f3ef)}
+html .room-shift .word{background:#174c80;color:#d3fff1;border:1px solid #55b9c2;font-size:14px}
+html .room-shift dialog{background:linear-gradient(145deg,#102f74,#081c47);color:#f5f8ff;border:1px solid #54d5e7;box-shadow:0 18px 55px #0008}
+html .room-shift dialog p{color:#cbdfff}
+html .room-shift dialog .summary{background:#081d46;color:#e8f4ff}
+html .room-shift dialog::backdrop{background:#020b22bb}
+/* Night Play keeps the same hierarchy and uses muted surfaces and light. */
+html.night-play{background:#091a35!important}
+html.night-play body.room-shift{--shift-text:#e7efff;--shift-muted:#becfe9;--shift-panel:#19375b;--shift-edge:#648eac;background:linear-gradient(145deg,#102747,#091a35)!important;color:var(--shift-text)!important}
+html.night-play .room-shift .stats{background:linear-gradient(110deg,#1a3a60,#142c4a)!important;border-color:#4d7395!important}
+html.night-play .room-shift .board{background:#0b1c36!important;border-color:#67a6ba!important;box-shadow:0 0 12px #42bad41c,0 8px 20px #0004}
+html.night-play .room-shift .tile{background:linear-gradient(145deg,#354b69,#263b58)!important;border-color:#718ca6!important;color:#f0ecdf!important;box-shadow:inset 0 1px #ffffff25,0 3px 0 #071427}
+html.night-play .room-shift .tile.selected{background:linear-gradient(145deg,#2d607a,#20465f)!important;color:#c9f7ff!important;border-color:#93c9d9!important;outline-color:#dfc98f}
+html.night-play .room-shift .tile.match{background:linear-gradient(#276f64,#1d514b)!important;color:#d1ffeb!important;border-color:#88dac0!important;box-shadow:0 0 10px #54f4ba22}
+html.night-play .room-shift button:not(.tile){background:linear-gradient(#24456b,#19324f)!important;color:var(--shift-text)!important;border-color:var(--shift-edge)!important}
+html.night-play .room-shift button.primary{background:linear-gradient(#94cdd8,#69a9bb)!important;color:#0b2946!important}
+html.night-play .room-shift dialog{background:linear-gradient(145deg,#183454,#0c1e39)!important;color:#e7efff}
+@media(hover:hover){html .room-shift .tile:hover{border-color:#6eeeff!important}html .room-shift button:not(.tile):not(:disabled):hover{filter:brightness(1.1)}}
+@media(max-width:579px){.pocket-fit .room-shift .pocket-board-column>.board{width:100%}.pocket-fit .room-shift .controls button{min-height:44px}}
+
+/* Frosted circuit tiles follow the supplied Shiftlock reference. */
+html .room-shift .board{padding:0!important;background:radial-gradient(at 10% 10%,#28429d,#071e5c)!important;border:1px solid #59cfe5;border-radius:20px;box-shadow:0 0 20px #00cfff22}
+html .room-shift .stats{padding:10px!important;gap:8px}
+html .room-shift .stats span,.pocket-fit .room-shift .legend,.pocket-fit .room-shift .status{color:var(--shift-muted)!important;font-size:14px}
+html .room-shift .stats strong{font-size:22px}
+html .room-shift .dot{background:#3ca7cf}.room-shift .dot.lock{background:#70fbff}
+.pocket-fit .room-shift .keyboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+.pocket-fit .room-shift .keyboard select{grid-column:1/-1;min-height:44px;width:100%;font-size:14px;appearance:none;padding-right:32px;background:#123776 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23cdefff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;color:#eef8ff;border:1px solid #55b9d0}
+.pocket-fit .room-shift .keyboard button{min-width:0;padding:8px;font-size:20px}
+.pocket-fit .room-shift .controls button,.pocket-fit .room-shift #shiftlock-answer{font-size:14px}
+html .room-shift p,html .room-shift .legend{color:var(--shift-muted)}
+html .room-shift pre{background:#0a204e;color:#e5f7ff}
+html .room-shift textarea{background:#0a204e;color:#e5f7ff;border-color:#557d9c}
+html.night-play .room-shift .board{background:linear-gradient(145deg,#152c53,#0b1c36)!important;border-color:#668ca8!important}
+html.night-play .room-shift .keyboard select{background-color:#19324f;color:#e7efff;border-color:#648eac}
+@media(max-width:579px){.pocket-fit .room-shift .pocket-board-column>.board{width:100%}}
+
+/* House creative follows the dialog width on narrow phones. */
+.room-shift #shiftlock-win .ad-modal-wrapper{max-width:100%;min-width:0}
+.room-shift #shiftlock-win .house-slot,.room-shift #shiftlock-win .house-promo{width:100%!important;max-width:100%!important;min-width:0!important}
+.room-shift #shiftlock-win .house-copy{min-width:0;overflow-wrap:anywhere}
+.room-shift #shiftlock-win pre{overflow-wrap:anywhere}
