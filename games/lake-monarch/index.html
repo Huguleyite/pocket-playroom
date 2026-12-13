@@ -431,7 +431,12 @@
     }
     #campaign-list button:disabled { opacity: .55; cursor: default; }
     #campaign-list small { display: block; color: #b8ddd6; }
-    .campaign-action { margin: 6px 4px; }
+    .start-actions { display:grid; gap:8px; margin-bottom:14px; }
+    .start-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .start-links button.primary-btn {
+      min-height:44px; padding:8px; border:1px solid var(--glass-border);
+      background:#183956; color:#e0f2fe; font-size:.9rem; box-shadow:none;
+    }
   
     /* Pocket first: readable meters and generous thumb targets in either orientation. */
     .desktop-help { margin:14px 0;text-align:left;font-size:.9rem;color:#bbd8df;touch-action:pan-y; }
@@ -567,6 +572,14 @@
     <div class="modal-card">
       <h1 id="modal-title">LAKE MONARCH</h1>
       <p id="modal-subtitle">Grow from a nimble minnow into the undisputed apex ruler of the lake.</p>
+      <div class="start-actions">
+        <button class="primary-btn" id="next-chapter" hidden>Continue</button>
+        <button class="primary-btn" id="start-btn">DIVE INTO THE LAKE</button>
+        <div class="start-links">
+          <button class="primary-btn" id="start-help" type="button">How to play</button>
+          <button class="primary-btn" id="start-map" type="button">Chapter map</button>
+        </div>
+      </div>
       <ul class="rules-list" id="modal-rules">
         <li><strong>Swim:</strong> Drag your left thumb on the left half of the screen. Hold DASH with your right thumb to boost; release to recharge. Play portrait or landscape.</li>
         <li><strong>Eat & Grow:</strong> Swallow smaller fish and bugs. Hide in green weed beds to break predator line-of-sight.</li>
@@ -575,9 +588,7 @@
         <li><strong>Mate for Extra Lives:</strong> Reach <strong>4.0 lbs</strong> and swim near a glowing mate in the shallows to spawn fry checkpoints.</li>
         <li><strong>Victory:</strong> Reach <strong>50.0 lbs</strong> to become the Lake Monarch.</li>
       </ul>
-      <details class="desktop-help"><summary>Playing on desktop?</summary><p>Steer with your mouse or WASD / arrows. Hold left-click or Space to boost. Hold Shift or right-click for stealth. When hooked, click or tap Space repeatedly. Press P or Escape to pause.</p></details><button class="primary-btn" id="next-chapter" hidden>Continue</button>
-      <button class="primary-btn campaign-action" id="start-help" type="button">How to play</button><button class="primary-btn campaign-action" id="start-map" type="button">Chapter map</button>
-      <button class="primary-btn" id="start-btn">DIVE INTO THE LAKE</button>
+      <details class="desktop-help"><summary>Playing on desktop?</summary><p>Steer with your mouse or WASD / arrows. Hold left-click or Space to boost. Hold Shift or right-click for stealth. When hooked, click or tap Space repeatedly. Press P or Escape to pause.</p></details>
     </div>
   </div>
 

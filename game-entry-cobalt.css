@@ -107,10 +107,6 @@ body[data-cobalt-page="spot-the-dot"] :is(main>header,dialog,.hud) {
   background-color:var(--entry-panel);border-color:var(--entry-edge);color:var(--entry-ink);
 }
 body[data-cobalt-page="spot-the-dot"] dialog :is(p,small,.sub) {color:var(--entry-muted)}
-body[data-cobalt-page="glyph-lock"] {
-  --bg:#07162e;--bg2:#102743;--dim:#d5c5a5;--mute:#a89a84;
-}
-body[data-cobalt-page="glyph-lock"] :is(.hb,#bPrev,#bNext) {background:var(--entry-button);border-color:var(--entry-edge);color:var(--entry-ink)}
 body[data-cobalt-page^="tilt-and-tumble"] {--edge:#8e9be0}
 body[data-cobalt-page="tilt-and-tumble"] {background:radial-gradient(ellipse at 48% 22%,#343173,#111f45 52%,#081830)}
 body[data-cobalt-page="tilt-and-tumble"] #game-picker nav a {background:linear-gradient(148deg,#263b72,#132448 65%,#112039)}
