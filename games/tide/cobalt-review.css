@@ -1,4 +1,4 @@
-/* Tile Tide: presentation only. Preserve selection, trace, drop, and scoring states. */
+/* Tile Tide Cobalt surfaces and arcade feedback. */
 html{background:#092d76!important}
 html body.room-tide{--green:#6ce9f7!important;--tide-text:#f5f8ff;--tide-muted:#cadfff;--tide-panel:#12377b;--tide-edge:#43cce6;background:radial-gradient(ellipse at 5% 15%,#0088bc44,transparent 55%),linear-gradient(145deg,#092973,#084593 65%,#182b76)!important;color:var(--tide-text)!important}
 html .room-tide .stats{background:linear-gradient(110deg,#164d9b,#112f71)!important;border:1px solid #368bb7!important;border-radius:12px;color:var(--tide-text)!important;box-shadow:inset 0 1px #ffffff20}
@@ -33,7 +33,7 @@ html.night-play .room-tide .tile.match{background:linear-gradient(#276f64,#1d514
 html.night-play .room-tide button:not(.tile){background:linear-gradient(#24456b,#19324f)!important;color:var(--tide-text)!important;border-color:var(--tide-edge)!important}
 html.night-play .room-tide button.primary{background:linear-gradient(#94cdd8,#69a9bb)!important;color:#0b2946!important}
 html.night-play .room-tide dialog{background:linear-gradient(145deg,#183454,#0c1e39)!important;color:#e7efff}
-@media(hover:hover){html .room-tide .tile:hover{border-color:#6eeeff!important}html .room-tide button:not(.tile):not(:disabled):hover{filter:brightness(1.1)}}
+@media(hover:hover){html .room-tide button:not(.tile):not(:disabled):hover{filter:brightness(1.16)}}
 @media(max-width:579px){.pocket-fit .room-tide .pocket-board-column>.board{width:100%}.pocket-fit .room-tide .controls button{min-height:44px}}
 
 html .room-tide .stat{background:transparent!important;border-color:#4583b4!important;color:var(--tide-text)!important}
@@ -43,7 +43,39 @@ html .room-tide .word-bar.idle{color:var(--tide-muted);font-size:14px;letter-spa
 .pocket-fit .room-tide #message,.pocket-fit .room-tide #hint,.pocket-fit .room-tide .actions button{font-size:14px;color:var(--tide-text)}
 html .room-tide .tile.selected{background:linear-gradient(#21b9d5,#08799f)!important;color:#fff!important;outline:2px solid #c6f9ff;outline-offset:-3px}
 html .room-tide .tile.tip{background:linear-gradient(#ffe7a3,#eab95b)!important;color:#12365d!important;outline:3px solid #ffdd87;outline-offset:-4px}
-html .room-tide #trace{stroke:#b9fbff;stroke-width:5;opacity:.65;filter:drop-shadow(0 0 3px #00caff)}
+html .room-tide #tide-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 10px}
+html .room-tide #tide-tools button{min-height:44px;padding:8px 12px}
+html .room-tide #sound{min-width:95px}
+html .room-tide #sound[aria-pressed="true"]{background:linear-gradient(#126789,#0c4c67)!important;border-color:#a3f9ff!important}
+html .room-tide .tile:not(.pop,.falling){transition:background .13s,color .13s,box-shadow .13s}
+@media(hover:hover){
+ html .room-tide .board:not(.tracing) .tile:not(:disabled,.selected):hover{
+  translate:0 -2px;
+  border-color:#6eeeff!important;
+  box-shadow:inset 0 2px 2px #fff9,0 4px 0 #acc0c9,0 0 13px #67eaffaa;
+ }
+ html.night-play .room-tide .board:not(.tracing) .tile:not(:disabled,.selected):hover{
+  box-shadow:inset 0 2px 2px #d8edff33,0 4px 0 #071427,0 0 13px #79c0d37a;
+ }
+}
+html .room-tide .tile.selected{
+ z-index:auto;
+ will-change:auto;
+ translate:none;
+ box-shadow:inset 0 3px 7px #00153699,0 1px 0 #061633;
+}
+html .room-tide .tile.selected .tile-letter{position:relative;z-index:3}
+html .room-tide .tile.selected:not(.tip) .tile-letter{color:#f8feff;-webkit-text-stroke:2px #073459;paint-order:stroke fill}
+html .room-tide #traceLayer{--trace-bed:#041c45;--trace-core:#c0fbff;--trace-glow:#00d7ff;--trace-tip:#fff0a1}
+html .room-tide #traceLayer polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+html .room-tide #traceBed{stroke:var(--trace-bed);stroke-width:11px}
+html .room-tide #trace{stroke:var(--trace-core);stroke-width:4px;opacity:1;filter:drop-shadow(0 0 3px var(--trace-glow))}
+html .room-tide #traceTip{fill:none;stroke:var(--trace-tip);stroke-width:2px;filter:drop-shadow(0 0 2px var(--trace-bed))}
+html .room-tide #scoreBreakdown.cascade-active{box-shadow:0 0 0 2px #78f4dc77,0 0 24px #23c4e65c}
+html .room-tide #scoreBreakdown.cascade-active summary small{color:#b7ffeb}
+@media(prefers-reduced-motion:reduce){
+ html .room-tide .board:not(.tracing) .tile:hover{translate:none}
+}
 html .room-tide .float{background:#a1f5e2;color:#07394c}
 html .room-tide .scoring,html .room-tide .history>li{background:#103575;border:1px solid #438dbb;color:#e5f2ff;border-radius:12px;font-size:14px}
 html .room-tide .scoring p,html .room-tide .details,html .room-tide .history{color:var(--tide-muted);font-size:14px}
@@ -57,7 +89,7 @@ html.night-play .room-tide .stat{background:transparent!important}
 html.night-play .room-tide .tile.selected{background:linear-gradient(#285e74,#1d465e)!important;color:#d4f9ff!important;outline:2px solid #a4d8e3;outline-offset:-3px}
 html.night-play .room-tide .tile.tip{background:linear-gradient(#766741,#594d30)!important;color:#fff0c9!important;outline:3px solid #ddc790;outline-offset:-4px}
 html.night-play .room-tide .scoring,html.night-play .room-tide .history>li{background:#132e4a!important;color:#d1e4f4!important;border-color:#52728d}
-html.night-play .room-tide #trace{stroke:#a4d8e3;opacity:.6;filter:none}
+html.night-play .room-tide #traceLayer{--trace-bed:#071d2e;--trace-core:#a9dce9;--trace-glow:#64b6cd;--trace-tip:#f7dfa3}
 html.night-play .room-tide .tile.scoring-word{background:#2f6259!important;color:#d8fff0!important;outline-color:#91cbb0}
 @media(max-width:579px){.pocket-fit .room-tide .pocket-board-column>.board-wrap{width:100%}.pocket-fit .room-tide .board{gap:6px;padding:8px!important}.pocket-fit .room-tide .actions{flex-wrap:wrap}.pocket-fit .room-tide .actions button{min-height:44px}}
 

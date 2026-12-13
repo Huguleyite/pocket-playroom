@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="A Tile Tide board with IDES traced">
+  <!-- Actual Tile Tide daily board for 2026-12-10. -->
+  <defs>
+    <radialGradient id="back"><stop stop-color="#1355a0"/><stop offset="1" stop-color="#071c4b"/></radialGradient>
+    <linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fffef1"/><stop offset="1" stop-color="#ebdfbf"/></linearGradient>
+    <linearGradient id="aqua" x2="0" y2="1"><stop stop-color="#b5f5fa"/><stop offset="1" stop-color="#42c3e0"/></linearGradient>
+    <linearGradient id="amber" x2="0" y2="1"><stop stop-color="#fff4b5"/><stop offset="1" stop-color="#edbc56"/></linearGradient>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#78dff7" opacity=".19"/></pattern>
+    <g id="ivory"><rect y="4" width="52" height="50" rx="8" fill="#a99f8b"/><rect x=".5" y=".5" width="51" height="49" rx="8" fill="url(#cream)" stroke="#fffbed"/></g>
+    <g id="cyan"><rect y="4" width="52" height="50" rx="8" fill="#176786"/><rect x=".5" y=".5" width="51" height="49" rx="8" fill="url(#aqua)" stroke="#e2feff"/></g>
+    <g id="gold"><rect y="4" width="52" height="50" rx="8" fill="#9e6b2f"/><rect x=".5" y=".5" width="51" height="49" rx="8" fill="url(#amber)" stroke="#fff1a7"/></g>
+  </defs>
+  <rect width="640" height="360" fill="url(#back)"/>
+  <rect width="640" height="360" fill="url(#dots)"/>
+  <path d="M138 76v58m-12-12 12 12 12-12m355 77v56m-12-12 12 12 12-12" fill="none" stroke="#63e6ff" stroke-width="4" stroke-linecap="round" opacity=".41"/>
+  <rect x="165" y="24" width="310" height="313" rx="22" fill="#03102e" stroke="#33cbed" stroke-width="12" opacity=".26"/>
+  <rect x="165" y="24" width="310" height="313" rx="22" fill="#072558" stroke="#60eafb" stroke-width="2"/>
+    <use href="#cyan" x="180" y="39"/>
+    <use href="#cyan" x="237" y="39"/>
+    <use href="#gold" x="294" y="39"/>
+    <use href="#ivory" x="351" y="39"/>
+    <use href="#ivory" x="408" y="39"/>
+    <use href="#cyan" x="180" y="96"/>
+    <use href="#ivory" x="237" y="96"/>
+    <use href="#ivory" x="294" y="96"/>
+    <use href="#ivory" x="351" y="96"/>
+    <use href="#ivory" x="408" y="96"/>
+    <use href="#ivory" x="180" y="153"/>
+    <use href="#ivory" x="237" y="153"/>
+    <use href="#ivory" x="294" y="153"/>
+    <use href="#ivory" x="351" y="153"/>
+    <use href="#ivory" x="408" y="153"/>
+    <use href="#ivory" x="180" y="210"/>
+    <use href="#ivory" x="237" y="210"/>
+    <use href="#ivory" x="294" y="210"/>
+    <use href="#ivory" x="351" y="210"/>
+    <use href="#ivory" x="408" y="210"/>
+    <use href="#ivory" x="180" y="267"/>
+    <use href="#ivory" x="237" y="267"/>
+    <use href="#ivory" x="294" y="267"/>
+    <use href="#ivory" x="351" y="267"/>
+    <use href="#ivory" x="408" y="267"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <polyline points="206,64 206,121 263,64 320,64" stroke="#114268" stroke-width="8"/>
+    <polyline points="206,64 206,121 263,64 320,64" stroke="#dcffff" stroke-width="3.5"/>
+    <circle cx="320" cy="64" r="19" stroke="#fff4bb" stroke-width="2"/>
+  </g>
+  <g fill="#092857" stroke="#e9fbf6" stroke-width="1.6" paint-order="stroke" font-family="system-ui,sans-serif" font-size="26" font-weight="850" text-anchor="middle" dominant-baseline="central">
+    <text x="206" y="64">I</text><text x="263" y="64">E</text><text x="320" y="64">S</text><text x="377" y="64">T</text><text x="434" y="64">E</text>
+    <text x="206" y="121">D</text><text x="263" y="121">E</text><text x="320" y="121">T</text><text x="377" y="121">E</text><text x="434" y="121">I</text>
+    <text x="206" y="178">N</text><text x="263" y="178">M</text><text x="320" y="178">T</text><text x="377" y="178">Z</text><text x="434" y="178">N</text>
+    <text x="206" y="235">O</text><text x="263" y="235">I</text><text x="320" y="235">R</text><text x="377" y="235">C</text><text x="434" y="235">W</text>
+    <text x="206" y="292">S</text><text x="263" y="292">I</text><text x="320" y="292">S</text><text x="377" y="292">O</text><text x="434" y="292">T</text>
+  </g>
+</svg>

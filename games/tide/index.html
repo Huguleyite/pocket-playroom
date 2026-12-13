@@ -19,21 +19,21 @@ svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index
 </style>
 <script>window.roomHaptic=()=>{try{navigator.vibrate?.(8);}catch{}};</script><script>
 window.roomComplete=(id,date)=>{if(window.PocketChallenge.incoming)return;if(!date){const d=window.PocketChallenge.calendarDate();date=window.PocketDay.today(d);}try{window.PocketChallenge.storage.setItem('room-for-play:completed:'+id,JSON.stringify(date));}catch{}parent.postMessage({type:'room:completed',id,date},location.origin);};
-</script><script src="../../mobile-frame.js" defer></script><link rel="stylesheet" href="../../pocket-fit.css?v=board-first1"><script src="../../pocket-fit.js?v=board-first1" defer></script> <link rel="stylesheet" href="../../night-game.css"><script src="../../night-frame.js" data-game="tide"></script><link rel="stylesheet" href="../../game-theme.css">
-<link rel="stylesheet" href="../../house-promos.css?v=freepages2"><script src="../../house-promos.js?v=freepages2" defer></script><link rel="stylesheet" href="../../pocket-share.css?v=challenge1"><script src="../../pocket-share.js?v=challenge1"></script><link rel="stylesheet" href="../../game-invite.css?v=invite1"><script src="../../game-invite.js?v=invite1" defer></script><link rel="stylesheet" href="cobalt-review.css?v=2"></head>
+</script><script src="../../mobile-frame.js" defer></script><link rel="stylesheet" href="../../pocket-fit.css?v=board-first1"><script src="../../pocket-fit.js?v=tide-arcade1" defer></script> <link rel="stylesheet" href="../../night-game.css"><script src="../../night-frame.js" data-game="tide"></script><link rel="stylesheet" href="../../game-theme.css">
+<link rel="stylesheet" href="../../house-promos.css?v=freepages2"><script src="../../house-promos.js?v=freepages2" defer></script><link rel="stylesheet" href="../../pocket-share.css?v=challenge1"><script src="../../pocket-share.js?v=challenge1"></script><link rel="stylesheet" href="../../game-invite.css?v=invite1"><script src="../../game-invite.js?v=invite1" defer></script><link rel="stylesheet" href="cobalt-review.css?v=tide-arcade1"></head>
 <body class="room-embedded room-tide">
 <main>
- <header><div class="brand">tile<span>tide</span><span aria-hidden="true">↘</span></div><button class="icon" id="sound" aria-pressed="false">Sound off</button></header>
+ <header><div class="brand">tile<span>tide</span><span aria-hidden="true">↘</span></div></header>
  <p class="eyebrow" id="daily">The daily word cascade</p>
  <h1>Small words. Big drops.</h1>
  <p class="intro">Connect neighbors. Find 3+ letter words. You have 10 moves.</p>
  <section class="stats" aria-label="Game statistics"><div class="stat"><strong id="score">0</strong><small>Score</small></div><div class="stat"><strong id="moves">10</strong><small>Moves left</small></div><div class="stat"><strong id="streak">0</strong><small>Day streak</small></div></section>
  <div class="word-bar idle" id="word">Drag a word to get things moving</div>
- <div class="board-wrap" id="boardWrap"><div class="board" id="board" role="group" aria-label="Tile Tide letter board"></div><svg aria-hidden="true"><polyline id="trace"/></svg></div>
+ <div class="board-wrap" id="boardWrap"><div class="board" id="board" role="group" aria-label="Tile Tide letter board"></div><svg aria-hidden="true" visibility="hidden" id="traceLayer"><polyline id="traceBed"/><polyline id="trace"/><circle id="traceTip" r="16"/></svg></div>
  <div id="message" role="status" aria-live="polite">Diagonal moves count. Each tile can be used once.</div>
  <section class="scoring" aria-label="How scoring works"><details><summary>How do points and cascades work?</summary><p>Every word scores its letter count squared: 3 letters = 9 points, 4 = 16, 5 = 25.</p><p>After tiles clear, letters fall and refill the board. Straight words of 4–5 letters that touch a moved or new tile score automatically, horizontally, vertically or diagonally, in either direction. Each drop can trigger another cascade, up to 10 waves. Cascades cost no extra moves and have no multiplier.</p><p>Each distinct tile path scores once per wave. Overlapping words each earn points, but shared tiles clear only once. The same word on different paths can score more than once.</p></details></section>
  <section class="scoring" id="scoreBreakdown" aria-label="Latest move scoring" hidden></section>
- <div style="text-align:center;margin:0 0 12px"><button class="secondary" id="hint">Hint · suggest a word</button></div>
+ <div id="tide-tools"><button class="secondary" id="hint">Hint · suggest a word</button><button class="secondary" id="sound" type="button" aria-pressed="false">Sound off</button></div>
  <div class="actions"><button class="secondary" id="clear">Clear</button><button class="primary" id="submit">Submit word</button><button class="secondary" id="finish">Finish early</button></div>
  <div class="details"><span id="best">Personal best · 0</span><span>Daily reset · midnight Eastern</span></div>
  <ul class="history" id="history" aria-label="Submitted words"></ul>
@@ -404,15 +404,24 @@ if(candidate && Array.isArray(candidate.paths)) {
 }
 let skipCascade = false;
 let busy = false, path = [], dragging = false, touchId = null, lastPoint = null;
-let soundOn = false, audio;
+const soundKey = 'tile-tide:sound';
+let soundOn = false, audio, soundOutput;
+try { soundOn = localStorage.getItem(soundKey) === 'on'; } catch {}
+const soundButton = $('sound');
+function updateSound() {
+ soundButton.textContent = soundOn ? 'Sound on' : 'Sound off';
+ soundButton.setAttribute('aria-pressed', String(soundOn));
+}
 const board = $('board');
 const cells = [];
 for(let row=0;row<5;row++) for(let col=0;col<5;col++) {
  const button = document.createElement('button');
  button.className='tile'; button.type='button'; button.dataset.row=row; button.dataset.col=col;
+ const letter = document.createElement('span');
+ letter.className = 'tile-letter'; button.append(letter);
  button.addEventListener('click', event => {
   // Pointer selections are handled on down/move/up; synthetic keyboard clicks tap.
-  if(event.detail === 0 && !busy && !record.finished) { addCell({row,col}); tone(330+path.length*35); }
+  if(event.detail === 0 && !busy && !record.finished) addCell({row,col});
  });
  board.append(button); cells.push(button);
 }
@@ -436,7 +445,7 @@ function persist() {
 }
 function renderBoard(grid=game.getState().board) {
  cells.forEach((tile,i)=>{
-  tile.textContent=grid[Math.floor(i/5)][i%5];
+  tile.firstElementChild.textContent=grid[Math.floor(i/5)][i%5];
   tile.className='tile'; tile.style.transform=''; tile.style.opacity='';
   tile.setAttribute('aria-label',`${tile.textContent}, row ${Math.floor(i/5)+1}, column ${i%5+1}`);
   tile.setAttribute('aria-pressed','false');
@@ -457,7 +466,20 @@ function updateStats() {
 function drawPath() {
  cells.forEach((cell,i)=>{const pos=path.findIndex(p=>index(p)===i);cell.classList.toggle('selected',pos!==-1);cell.classList.toggle('tip',pos===path.length-1&&pos!==-1);cell.setAttribute('aria-pressed',String(pos!==-1));});
  const wrap=$('boardWrap').getBoundingClientRect();
- $('trace').setAttribute('points',path.map(p=>{const box=cells[index(p)].getBoundingClientRect();return `${box.left+box.width/2-wrap.left},${box.top+box.height/2-wrap.top}`;}).join(' '));
+ const centers=path.map(p=>{
+  const box=cells[index(p)].getBoundingClientRect();
+  return [box.left+box.width/2-wrap.left,box.top+box.height/2-wrap.top];
+ });
+ const points=centers.map(center=>center.join(',')).join(' ');
+ $('traceBed').setAttribute('points',points);
+ $('trace').setAttribute('points',points);
+ $('traceLayer').setAttribute('visibility',centers.length ? 'visible' : 'hidden');
+ if(centers.length){
+  const [x,y]=centers.at(-1);
+  $('traceTip').setAttribute('cx',x);
+  $('traceTip').setAttribute('cy',y);
+  $('traceTip').setAttribute('r',Math.max(13,cells[index(path.at(-1))].offsetWidth*.33));
+ }
  $('word').textContent=path.length?selectedWord():'Drag a word to get things moving';
  $('word').classList.toggle('idle',!path.length); updateStats();
 }
@@ -469,6 +491,10 @@ function addCell(cell) {
  const last=path.at(-1);
  if(last && (Math.abs(last.row-cell.row)>1 || Math.abs(last.col-cell.col)>1)) return;
  window.roomHaptic?.();path.push(cell);drawPath();
+ if(!reduced)cells[index(cell)].firstElementChild.animate(
+  [{transform:'scale(.87)'},{transform:'scale(1.12)',offset:.55},{transform:'scale(1)'}],
+  {duration:175,easing:'ease-out'});
+ void playCue('select',path.length-1);
 }
 function hit(x,y) {
  const rect=board.getBoundingClientRect();
@@ -488,11 +514,11 @@ function startTrace(x,y) {
  if(busy||record.finished)return false;
  if(utcDay()!==date){message('A new daily board is ready. Reload to play it.');return false;}
  const cell=hit(x,y);if(!cell)return false;
- dragging=true;lastPoint={x,y};clearPath();addCell(cell);tone(360);return true;
+ dragging=true;board.classList.add('tracing');lastPoint={x,y};clearPath();addCell(cell);return true;
 }
 function endTrace(cancel=false) {
  if(!dragging)return;
- dragging=false;touchId=null;lastPoint=null;
+ dragging=false;board.classList.remove('tracing');touchId=null;lastPoint=null;
  if(cancel){clearPath();return;}
  void submit();
 }
@@ -514,16 +540,69 @@ board.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')endTrace(t
 window.addEventListener('blur',()=>endTrace(true));
 window.addEventListener('resize',()=>{if(path.length)drawPath();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)clearPath();});
-async function tone(frequency) {
+function playNote(at, frequency, duration, type, volume, endFrequency=frequency) {
+ const oscillator=audio.createOscillator(), gain=audio.createGain();
+ oscillator.type=type;
+ oscillator.frequency.setValueAtTime(frequency,at);
+ oscillator.frequency.exponentialRampToValueAtTime(endFrequency,at+duration);
+ gain.gain.setValueAtTime(.001,at);
+ gain.gain.linearRampToValueAtTime(volume,at+.008);
+ gain.gain.exponentialRampToValueAtTime(.001,at+duration);
+ oscillator.connect(gain);gain.connect(soundOutput);
+ oscillator.start(at);oscillator.stop(at+duration+.01);
+}
+async function playCue(cue, step=0) {
  if(!soundOn)return;
  try {
-  audio ||= new (window.AudioContext||window.webkitAudioContext)();
-  if(audio.state !== 'running') await audio.resume();
-  const oscillator=audio.createOscillator(),gain=audio.createGain();
-  oscillator.type='sine';oscillator.frequency.value=frequency;
-  gain.gain.setValueAtTime(.08,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.13);
-  oscillator.connect(gain);gain.connect(audio.destination);oscillator.start();oscillator.stop(audio.currentTime+.14);
- } catch {soundOn=false;$('sound').textContent='Sound unavailable';$('sound').setAttribute('aria-pressed','false');}
+  if(!audio){
+   const AudioEngine=window.AudioContext||window.webkitAudioContext;
+   audio=new AudioEngine();
+   soundOutput=audio.createGain();
+   soundOutput.gain.value=.65;
+   soundOutput.connect(audio.destination);
+  }
+  if(audio.state!=='running'){
+   // Reopening the game with sound enabled still needs a user gesture.
+   if(navigator.userActivation && !navigator.userActivation.hasBeenActive)return;
+   await audio.resume();
+  }
+  if(!soundOn || audio.state!=='running')return;
+  const at=audio.currentTime;
+  const root=392*2**(Math.min(step,7)/12);
+  switch(cue){
+   case 'select':
+    playNote(at,523.25*2**([0,2,4,7,9][step%5]/12),.065,'triangle',.1);
+    break;
+   case 'land':
+    playNote(at,190+step*12,.095,'triangle',.15,86+step*6);
+    playNote(at+.025,485+step*24,.065,'sine',.045);
+    break;
+   case 'clear':
+   case 'cascade':
+    playNote(at,root,.13,'triangle',.12);
+    playNote(at+.065,root*1.5,.15,'triangle',.1);
+    if(cue==='cascade')playNote(at+.13,root*2,.18,'sine',.1);
+    break;
+   case 'payoff':
+    [523.25,659.25,783.99,1046.5].forEach((note,i)=>
+     playNote(at+i*.068,note,.23,'triangle',.1));
+    playNote(at+.27,1318.51,.27,'sine',.07);
+    break;
+   case 'invalid':
+    playNote(at,220,.15,'triangle',.075,146.83);
+    break;
+   case 'hint':
+    playNote(at,659.25,.14,'sine',.1);
+    break;
+   case 'on':
+    playNote(at,587.33,.1,'triangle',.095);
+    break;
+  }
+ } catch {
+  soundOn=false;
+  updateSound();
+  soundButton.textContent='Sound unavailable';
+ }
 }
 function popup(text) {const el=document.createElement('div');el.className='float';el.textContent=text;$('boardWrap').append(el);setTimeout(()=>el.remove(),950);}
 function buildBreakdown(result, through=result.waves.length-1) {
@@ -576,7 +655,8 @@ async function animateWave(wave,n,result) {
   await wait(340 * pace / wave.matches.length);
  }
  wave.removed.forEach(p=>cells[index(p)].classList.add('pop'));
- tone(440+n*65); await wait(100 * pace);
+ if(!skipCascade && !reduced)void playCue(n ? 'cascade' : 'clear',n);
+ await wait(100 * pace);
  renderBoard(wave.after);
  const distance=cells[5].getBoundingClientRect().top-cells[0].getBoundingClientRect().top;
  const moving=[];
@@ -588,19 +668,24 @@ async function animateWave(wave,n,result) {
  popup(n?`Cascade ${n} · +${wave.points}`:`Your word · +${wave.points}`);
  $('score').textContent=(result.score-result.points+result.waves.slice(0,n+1).reduce((sum,w)=>sum+w.points,0)).toLocaleString();
  await wait(drop);
+ if(!skipCascade && !reduced)void playCue('land',n);
 }
 async function submit() {
  if(busy||record.finished)return;
  if(utcDay()!==date){clearPath();message('A new daily board is ready. Reload to play it.');return;}
  const chosen=path.map(p=>({...p}));
  if(chosen.length<3){clearPath();message('Connect at least 3 letters.');return;}
- if(!isValidWord(selectedWord())){clearPath();message('That word is not in our dictionary. Try another.');tone(180);return;}
+ if(!isValidWord(selectedWord())){clearPath();message('That word is not in our dictionary. Try another.');void playCue('invalid');return;}
  const result=game.processWordClear(chosen);
  if(!result.accepted){clearPath();message(result.reason);return;}
  skipCascade=false;busy=true;record.paths.push(chosen);history.push(result);
  if(result.movesRemaining===0)record.finished=true;
  persist();clearPath();message(`${result.word} · +${result.points}${result.waves.length>1?' · bonus cascade!':''}`);
- try {for(let i=0;i<result.waves.length && !skipCascade;i++)await animateWave(result.waves[i],i,result);}
+ try {
+  for(let i=0;i<result.waves.length && !skipCascade;i++)await animateWave(result.waves[i],i,result);
+  if(result.waves.length>1)void playCue('payoff');
+  else if(reduced)void playCue('clear');
+ }
  finally {busy=false;renderBoard();clearPath();showBreakdown(result);message(`${result.word}: ${result.waves[0].points} word + ${result.points-result.waves[0].points} cascade = ${result.points} points. Breakdown below.`);if(record.finished)showResults();}
  if(!storageOK)message('Progress is available this session, but browser storage is unavailable.');
 }
@@ -616,7 +701,14 @@ function showResults() {
  $('summary').value=summaryText();
  if(!$('results').open)$('results').showModal();
 }
-$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(soundOn));tone(500);});
+updateSound();
+soundButton.addEventListener('click',()=>{
+ soundOn=!soundOn;
+ updateSound();
+ try { localStorage.setItem(soundKey,soundOn ? 'on' : 'off'); } catch {}
+ if(soundOutput)soundOutput.gain.setValueAtTime(soundOn ? .65 : 0,audio.currentTime);
+ if(soundOn)void playCue('on');
+});
 $('clear').addEventListener('click',clearPath);
 $('hint').addEventListener('click',()=>{
  if(busy || dragging || record.finished)return;
@@ -625,7 +717,7 @@ $('hint').addEventListener('click',()=>{
  if(!hint){clearPath();message('No words remain in the dictionary. Choose Finish early to save your score.');return;}
  path=hint.path;drawPath();
  message(`Try ${hint.word}. Its path is highlighted. Tap Submit word to play it. No move used for the hint.`);
- tone(480);
+ void playCue('hint');
 });
 $('submit').addEventListener('click',()=>void submit());
 $('finish').addEventListener('click',()=>{if(!busy&&!record.finished)$('confirmFinish').showModal();});

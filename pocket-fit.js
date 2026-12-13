@@ -4,7 +4,7 @@
   const id=location.pathname.match(/games\/([^/]+)\//)?.[1];
   const layouts={
     weave:['#board',['.goal','main > progress','#start','.controls','#message','#peek','#peekWord']],
-    tide:['#boardWrap',['#word','#message','#hint','.actions']],
+    tide:['#boardWrap',['#word','#message','#tide-tools','.actions']],
     shift:['main > .board',['.legend','#shiftlock-status','main > .controls','#shiftlock-answer','.keyboard']],
     lock:['#safe',['#feedback','.proximity','.section-title','#words','#bonus','#results']],
     deli:['#ticket',['#feedback','#tray','#start']],

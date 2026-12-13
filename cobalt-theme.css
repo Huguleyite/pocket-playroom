@@ -63,6 +63,11 @@ body.pocket-page .game-card{background:linear-gradient(150deg,#092651,#0b326c);c
 body.pocket-page .game-card:hover,body.pocket-page .game-card:focus-visible{border-color:#49e7f6;box-shadow:0 12px 28px #00132eaa,0 0 22px #20d9f044}
 body.pocket-page .card-category,body.pocket-page .card-body p,body.pocket-page .card-bottom{color:#d0e1fa}
 body.pocket-page .card-body h3{color:#fff}
+body:is(.home-page,.pocket-page) .game-card.aa-card .card-body{background:linear-gradient(155deg,#103568,#0a244c);color:#f5f8ff}
+html.night-play body:is(.home-page,.pocket-page) .game-card.aa-card .card-body{background:linear-gradient(155deg,#102b4e,#091b36)}
+body:is(.home-page,.pocket-page) .game-card.aa-card :is(.card-category,.card-body p,.card-bottom){color:#d0e1fa}
+body:is(.home-page,.pocket-page) .game-card:is(.aa-card,[href="#games/tide"]) .play-label{color:#9deeff}
+body:is(.home-page,.pocket-page) .game-card:is(.aa-card,[href="#games/tide"]):is(:hover,:focus-visible) .play-label{color:#e3fcff}
 body.pocket-page .home-note{border-top:1px solid #5ea5d955}
 body.pocket-page .home-note h2{color:#f7f9ff}
 body.pocket-page .home-note p{color:#cbdcf5}
