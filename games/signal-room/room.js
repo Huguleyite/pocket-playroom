@@ -40,11 +40,12 @@ const levels = [
       [0, 2, 2, 1], [0, 3, 2, 1, false], [0, 4, 2, 1]],
     preset: { 1: 1 }
   },
-  ...campaignBoards.map(parseCampaignBoard)
+  ...campaignBoards.map(parseCampaignBoard),
+  ...expansionBoards.map(parseCampaignBoard)
 ];
+const campaignLength = chapterNames.length * 6;
 
-const width = 7;
-const height = 5;
+const { width, height, makeBoard, slide, pulse } = signalCircuit;
 const byId = id => document.getElementById(id);
 const grid = byId("grid");
 const rows = byId("rows");
@@ -53,13 +54,20 @@ const nextButton = byId("next");
 const picker = byId("puzzle-select");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const progressKey = "signal-room.completed";
+const expertKey = "signal-room.expert-best";
 let completed = 0;
+let expertBest = [];
 try {
   const saved = Number(localStorage.getItem(progressKey));
-  if (Number.isInteger(saved) && saved >= 0 && saved <= levels.length) completed = saved;
+  if (Number.isInteger(saved) && saved >= 0 && saved <= campaignLength) completed = saved;
 } catch {
   // Progress remains available for the current session when storage is blocked.
 }
+try {
+  const saved = JSON.parse(localStorage.getItem(expertKey));
+  expertBest = levels.slice(campaignLength).map((level, i) =>
+    Number.isInteger(saved?.[i]) && saved[i] > 0 && saved[i] <= level.moves ? saved[i] : null);
+} catch { /* Invalid saves and blocked storage can be ignored. */ }
 let levelIndex = 0;
 let board, moves, startingBoard, slidingRows;
 let history = [];
@@ -69,50 +77,6 @@ let swipe = null;
 let trace = [];
 const tileElements = [];
 const rowButtons = [];
-
-function makeBoard(level) {
-  const endpoints = [
-    [level.source, "source", "▶"],
-    [level.receiver, "receiver", "◎"]
-  ].map(([[x, y], kind, symbol]) => ({ x, y, w: 1, h: 1, kind, symbol, on: true }));
-  return endpoints.concat(level.relays.map(([x, y, w, h, on = true, sliding = false]) => ({
-    x: x + (sliding ? (level.preset?.[y] || 0) : 0), y, w, h, on, sliding, kind: "relay"
-  })));
-}
-
-function overlaps(a, b) {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-}
-
-function slide(tiles, row, step) {
-  const onRow = tile => tile.sliding && tile.y === row;
-  if (!tiles.some(onRow)) return null;
-  const shifted = tiles.map(tile => onRow(tile) ? { ...tile, x: tile.x + step } : tile);
-  return shifted.some((tile, index) => onRow(tile) &&
-    (tile.x < 0 || tile.x + tile.w > width || shifted.some((other, j) => index !== j && overlaps(tile, other))))
-    ? null : shifted;
-}
-
-function adjacent(a, b) {
-  // Blocks connect along horizontal lanes. Tall relays span two lanes.
-  const side = a.x + a.w === b.x || b.x + b.w === a.x;
-  return side && a.y < b.y + b.h && b.y < a.y + a.h;
-}
-
-function pulse(tiles) {
-  const distance = new Map([[0, 0]]);
-  const queue = [0];
-  for (const i of queue) {
-    if (i === 1) continue;
-    tiles.forEach((tile, j) => {
-      if (tile.on && !distance.has(j) && adjacent(tiles[i], tile)) {
-        distance.set(j, distance.get(i) + 1);
-        queue.push(j);
-      }
-    });
-  }
-  return distance;
-}
 
 function addBoardElements() {
   grid.replaceChildren();
@@ -167,7 +131,7 @@ function render() {
       block.setAttribute("aria-pressed", tile.on);
       block.setAttribute("aria-label", `${tile.sliding ? "Sliding " : ""}${shape.toLowerCase()} relay, row ${tile.y + 1}, column ${tile.x + 1}`);
     } else {
-      block.setAttribute("aria-label", tile.kind === "source" ? "Pulse source" : "Pulse receiver");
+      block.setAttribute("aria-label", tile.label);
     }
   });
   for (const { button, y, step } of rowButtons) {
@@ -186,6 +150,24 @@ function say(message) {
   byId("status").textContent = message;
 }
 
+function updateGoals(result) {
+  const goal = byId("goal-progress");
+  const dual = board.filter(tile => tile.kind === "receiver").length > 1;
+  const protectedTerminal = board.some(tile => tile.kind === "protected");
+  goal.hidden = !dual && !protectedTerminal;
+  const parts = [];
+  if (dual) parts.push(result ? result.delivered + " / " + result.required + " receivers reached" : "Both receivers required");
+  if (protectedTerminal) parts.push(result ? (result.protectedHit ? "Protected terminal hit" : "Protected terminal stayed dark") : "Keep × dark");
+  goal.textContent = parts.join(" · ");
+}
+
+function showExpertBest() {
+  const status = byId("expert-score");
+  const best = expertBest[levelIndex - campaignLength];
+  status.hidden = !best;
+  if (best) status.textContent = "Best: " + best + " moves · Target: " + expertTargets[levelIndex - campaignLength];
+}
+
 function loadLevel(index) {
   levelIndex = index;
   const level = levels[index];
@@ -199,24 +181,36 @@ function loadLevel(index) {
   trace = [];
   solved = false;
   busy = false;
-  byId("stage").textContent = `${chapterNames[Math.floor(index / 6)]} · ${index + 1} / ${levels.length}`;
+  const expert = index >= campaignLength;
+  byId("stage").textContent = expert
+    ? "Expert · " + (index - campaignLength + 1) + " / " + expertTargets.length
+    : chapterNames[Math.floor(index / 6)] + " · " + (index + 1) + " / " + campaignLength;
   byId("level-name").textContent = level.name;
   byId("objective").textContent = level.objective;
-  nextButton.textContent = index === levels.length - 1 ? "Replay first puzzle" : "Next puzzle →";
+  nextButton.textContent = index === campaignLength - 1 ? "Try Expert puzzles →"
+    : index === levels.length - 1 ? "Replay first puzzle" : "Next puzzle →";
   picker.value = index;
   say("Ready to send.");
   addBoardElements();
+  updateGoals();
+  showExpertBest();
   render();
   byId("level-name").focus({ preventScroll: true });
 }
 
 function unlockLevels() {
-  const last = Math.min(completed, levels.length - 1);
+  const last = completed === campaignLength ? levels.length - 1 : completed;
+  let group;
   for (let index = picker.options.length; index <= last; index++) {
+    if (index === campaignLength) {
+      group = document.createElement("optgroup");
+      group.label = "Optional Expert puzzles";
+      picker.append(group);
+    }
     const option = document.createElement("option");
     option.value = index;
-    option.textContent = `${index + 1}. ${levels[index].name}`;
-    picker.add(option);
+    option.textContent = (index < campaignLength ? (index + 1) : "Expert " + (index - campaignLength + 1)) + ". " + levels[index].name;
+    (group || picker).append(option);
   }
 }
 
@@ -225,6 +219,7 @@ function changeBoard(next, message) {
   board = next;
   moves--;
   trace = [];
+  updateGoals();
   say(moves ? message : "Last move used. Send the pulse or undo a move.");
   render();
 }
@@ -255,8 +250,10 @@ async function sendPulse() {
   trace = [];
   say("Pulse in flight…");
   render();
-  const distances = pulse(board);
-  const max = distances.get(1) ?? Math.max(...distances.values());
+  const result = pulse(board);
+  const { distances } = result;
+  const advanced = result.required > 1 || board.some(tile => tile.kind === "protected");
+  const max = advanced ? Math.max(...distances.values()) : (distances.get(1) ?? Math.max(...distances.values()));
   for (let hop = 0; hop <= max; hop++) {
     const reached = [...distances].filter(([, distance]) => distance === hop).map(([index]) => index);
     // Reduced motion completes immediately; avoid stacking all hop sounds.
@@ -270,16 +267,31 @@ async function sendPulse() {
     }
   }
   if (reduceMotion.matches) await delay(320);
-  solved = distances.has(1);
+  solved = result.solved;
+  updateGoals(result);
   signalAudio.play(solved ? "success" : "stop");
   busy = false;
   if (solved) {
-    if (levelIndex === completed) {
+    if (levelIndex === completed && levelIndex < campaignLength) {
       completed++;
       try { localStorage.setItem(progressKey, completed); } catch { /* Storage is optional. */ }
       unlockLevels();
     }
-    say(levelIndex === levels.length - 1 ? "All 30 signals received." : "Signal received.");
+    if (levelIndex >= campaignLength) {
+      const expertIndex = levelIndex - campaignLength;
+      const used = levels[levelIndex].moves - moves;
+      expertBest[expertIndex] = Math.min(used, expertBest[expertIndex] ?? Infinity);
+      try { localStorage.setItem(expertKey, JSON.stringify(expertBest)); } catch { /* Storage is optional. */ }
+      showExpertBest();
+      say((expertBest.filter(Boolean).length === expertTargets.length ? "All Expert puzzles cleared. " : "Expert signal received. ") +
+        (used === expertTargets[expertIndex] ? "Target met in " : "Solved in ") + used + " moves.");
+    } else {
+      say(levelIndex === campaignLength - 1 ? "Campaign complete. Six optional Expert puzzles are unlocked." : "Signal received.");
+    }
+  } else if (result.protectedHit) {
+    say("The pulse hit the × terminal. Switch off or reroute that branch" + (moves ? "." : ", or undo a move."));
+  } else if (result.required > 1 && result.delivered > 0) {
+    say("Only one receiver lit. Reach both in the same pulse" + (moves ? "." : ", or undo a move."));
   } else {
     say(moves ? "Signal stopped. Check where the illuminated route ends." : "Signal stopped. Undo a move or reset the puzzle.");
   }
@@ -290,14 +302,19 @@ async function sendPulse() {
 const confirmation = byId("confirm-rules");
 const startButton = byId("start");
 confirmation.checked = false;
-if (completed > 0 && completed < levels.length) startButton.textContent = "Continue game →";
+if (completed > 0 && completed < campaignLength) startButton.textContent = "Continue game →";
 confirmation.addEventListener("change", () => { startButton.disabled = !confirmation.checked; });
 function startGame() {
   byId("intro").hidden = true;
   byId("game").hidden = false;
   byId("help-button").hidden = false;
   unlockLevels();
-  loadLevel(completed === levels.length ? 0 : completed);
+  if (completed === campaignLength) {
+    loadLevel(campaignLength - 1);
+    say("Campaign complete. Choose an Expert puzzle from the menu.");
+  } else {
+    loadLevel(completed);
+  }
 }
 const instructionsKey = "signal-room.instructions-read";
 startButton.addEventListener("click", () => {
@@ -318,6 +335,7 @@ byId("undo").addEventListener("click", () => {
   board = history.pop();
   moves++;
   trace = [];
+  updateGoals();
   say("Move undone.");
   render();
 });

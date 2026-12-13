@@ -5,16 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080e1a">
 <meta name="description" content="Route a pulse through a wall of glowing relays.">
-<title>Signal Room · Pocket Playroom</title>
+<title>Signal Room 2.0 · Pocket Playroom</title>
 <link rel="canonical" href="https://pocketplayroom.com/games/signal-room/">
-<meta property="og:title" content="Signal Room · Pocket Playroom">
-<meta property="og:description" content="Slide glowing relays to connect the source to the receiver. 30 levels, untimed.">
+<meta property="og:title" content="Signal Room 2.0 · Pocket Playroom">
+<meta property="og:description" content="Slide glowing relays to connect the source to the receiver. 48 campaign levels and 6 Expert puzzles, untimed.">
 <meta property="og:image" content="https://pocketplayroom.com/assets/signal-room-card.png">
-<link rel="stylesheet" href="room.css">
+<link rel="stylesheet" href="room.css?v=2">
 <script defer src="../../recent-games.js"></script>
-<script defer src="campaign.js"></script>
+<script defer src="campaign.js?v=2"></script>
+<script defer src="expansion.js?v=2"></script>
+<script defer src="circuit.js?v=2"></script>
 <script defer src="audio.js"></script>
-<script defer src="room.js"></script>
+<script defer src="room.js?v=2"></script>
 </head>
 <body>
 <main class="shell">
@@ -27,11 +29,12 @@
   <section id="intro" class="intro" aria-labelledby="intro-title">
     <div class="intro-copy">
       <h1 id="intro-title">Send a signal.</h1>
-      <p>Connect the blue source to the red receiver across 30 puzzles.</p>
+      <p>Route the pulse through 48 campaign puzzles and 6 optional Expert puzzles.</p>
       <ol class="instructions">
         <li><strong>Trace a route.</strong> The pulse moves between lit blocks in neighboring columns. Tall blocks span two rows and let the pulse switch rows.</li>
         <li><strong>Change the board.</strong> Tap a relay to switch it on or off. Use the row arrows or swipe to slide all blocks marked ↔ in that row together, one column at a time.</li>
-        <li><strong>Spend moves on the route.</strong> Each toggle or slide costs one move. Spare relays and dead ends can stay on or off. Plan backward from the receiver if you see several branches.</li>
+        <li><strong>Spend moves on the route.</strong> Each toggle or slide costs one move. Plan backward from the receiver if you see several branches.</li>
+        <li><strong>Read the terminals.</strong> Light every red receiver in the same pulse. Keep the amber × terminal dark when one is present.</li>
         <li><strong>Test your route.</strong> Press Send for free. Watch which blocks the pulse reaches. Use Undo to take back a move or Reset to start the puzzle over.</li>
       </ol>
       <label class="confirmation"><input id="confirm-rules" type="checkbox" autocomplete="off"> I’ve read the gameplay instructions.</label>
@@ -52,6 +55,7 @@
         <p id="stage" class="stage"></p>
         <h1 id="level-name" tabindex="-1"></h1>
         <p id="objective"></p>
+        <p id="goal-progress" class="goal-progress" hidden></p>
       </div>
       <div class="move-count"><strong id="moves"></strong><span>Moves left</span></div>
     </div>
@@ -67,6 +71,7 @@
         <button id="next" class="primary" type="button" hidden></button>
       </div>
       <p id="status" class="status" role="status"></p>
+      <p id="expert-score" class="expert-score" hidden></p>
       <label class="level-picker">Puzzles <select id="puzzle-select"></select></label>
     </div>
   </section>

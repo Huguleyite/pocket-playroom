@@ -154,3 +154,15 @@ dialog::backdrop { background: #030711cc; }
   .mast { flex-wrap: wrap; padding-block: 10px; gap: 8px; }
   .mast-controls .quiet { padding-inline: 10px; }
 }
+
+/* Numbered receivers and the protected terminal use symbols as well as color. */
+.tile.protected {
+  --face: #41341e;
+  --highlight: #574323;
+  --glow: #e8be5840;
+  color: #ffe29a;
+  box-shadow: inset 0 0 0 1px #c39b54;
+}
+.tile.protected.traced { background: #ffda83; color: #331a0b; }
+.goal-progress, .expert-score { color: #ffd98d; font-size: .9rem; line-height: 1.4; }
+.goal-progress { margin-top: 7px; }

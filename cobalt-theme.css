@@ -322,3 +322,23 @@ body.game-daily-stars :is(.back-link,.game-invite-button) {
   opacity:1;
   text-shadow:none;
 }
+
+.game-release-badge {
+  align-self: flex-start;
+  display: inline-block;
+  width: fit-content;
+  margin: 0 0 8px;
+  padding: 2px 7px;
+  border: 1px solid #638ab8;
+  border-radius: 2em;
+  background: #173865;
+  color: #e1ecff;
+  font-size: .68rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.game-release-badge[data-release="version"] {
+  border-color: #77e4f3;
+  background: #104660;
+  color: #e4fcff;
+}

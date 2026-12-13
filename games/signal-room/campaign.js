@@ -1,6 +1,6 @@
 "use strict";
 
-const chapterNames = ["First Signal", "Dead Ends", "Linked Rows", "Clearance", "Full Transmission"];
+const chapterNames = ["First Signal", "Dead Ends", "Linked Rows", "Clearance", "Full Transmission", "Traffic Control", "Split Signal", "Crosstalk"];
 
 // Letters identify individual blocks. Repeated letters form a single rectangle.
 // Lowercase blocks start dark. The final string marks the blocks that slide.
@@ -89,11 +89,14 @@ const campaignBoards = [
 
 function parseCampaignBoard([name, objective, moves, rows, sliding]) {
   const blocks = new Map();
-  let source, receiver;
+  let source, receiver, protectedTerminal;
+  const otherReceivers = [];
   rows.forEach((row, y) => [...row].forEach((symbol, x) => {
     if (symbol === ".") return;
     if (symbol === "S") { source = [x, y]; return; }
     if (symbol === "R") { receiver = [x, y]; return; }
+    if (symbol === "2") { otherReceivers.push([x, y]); return; }
+    if (symbol === "!") { protectedTerminal = [x, y]; return; }
     const first = blocks.get(symbol);
     if (first) {
       first[2] = Math.max(first[2], x - first[0] + 1);
@@ -102,6 +105,6 @@ function parseCampaignBoard([name, objective, moves, rows, sliding]) {
       blocks.set(symbol, [x, y, 1, 1, symbol === symbol.toUpperCase(), sliding.includes(symbol)]);
     }
   }));
-  return { name, objective, moves, source, receiver, relays: [...blocks.values()] };
+  return { name, objective, moves, source, receiver, otherReceivers, protectedTerminal, relays: [...blocks.values()] };
 }
 
