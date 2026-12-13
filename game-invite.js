@@ -7,7 +7,7 @@
   if(!game)return;
   const existing=document.querySelector('.game-invite-area'),barHost=document.querySelector('.game-invite-bar');
   // Signal Station's top controls share one wrapping row with the invitation.
-  const night=document.querySelector('body.game-station .night-controls');
+  const night=document.querySelector('body:is(.game-station,.game-spot-the-dot) .night-controls');
   if(barHost&&night&&night.parentElement!==barHost)barHost.append(night);
   if(existing&&barHost){const destination=document.querySelector('dialog[open] .overlay-tools')||barHost;if(existing.parentElement!==destination)destination.append(existing);return;}
   const anchor=document.querySelector('#main > .back-link,#main > .picture-return > .back-link,.playroom-return');

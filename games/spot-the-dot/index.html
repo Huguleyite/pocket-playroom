@@ -7,8 +7,10 @@
 <link rel="stylesheet" href="style.css">
 <script>
 window.roomComplete=(id,date)=>{if(!date){const d=new Date();date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}try{localStorage.setItem('room-for-play:completed:'+id,JSON.stringify(date));}catch{}parent.postMessage({type:'room:completed',id,date},location.origin);};
-</script><script src="../../night-frame.js" data-game="spot-the-dot"></script><script src="collection-fit.js" defer></script><link rel="stylesheet" href="../../game-invite.css?v=invite1"><script src="../../game-invite.js?v=invite1" defer></script></head>
-<body>
+</script><script src="../../night-frame.js" data-game="spot-the-dot"></script><script src="collection-fit.js" defer></script><link rel="stylesheet" href="../../game-invite.css?v=invite1"><script src="../../game-invite.js?v=invite1" defer></script>
+<link rel="stylesheet" href="../../game-entry-cobalt.css?v=pocket-review1">
+</head>
+<body data-cobalt-page="spot-the-dot">
 <main>
 <header><div class="brand"><span>VISUAL PUZZLE LAB</span><h1>Spot the Dot<span>.</span></h1></div><div class="toolbar"><button id="sound" aria-pressed="true">Sound on</button><button id="menu">Scenes</button></div></header>
 <div class="search-info">

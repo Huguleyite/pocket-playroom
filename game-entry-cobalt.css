@@ -1,0 +1,141 @@
+/* Pocket Games chrome, scoped per title so boards and illustrated scenes keep their palettes. */
+body[data-cobalt-page] {
+  --entry-bg:#071830;
+  --entry-panel:#102c54;
+  --entry-control:#1a426e;
+  --entry-edge:#5098bb;
+  --entry-ink:#f4f8ff;
+  --entry-muted:#d2e3f7;
+  --entry-accent:#a5f3ff;
+  --entry-button:linear-gradient(157deg,#235d93,#133760);
+  --entry-surface:linear-gradient(145deg,#153961,#0b2246);
+  --entry-back:radial-gradient(ellipse at 45% 0,#1e4e83 0%,transparent 62%),#071830;
+}
+html.night-play body[data-cobalt-page],body[data-cobalt-page].night-play {
+  --entry-bg:#08162a;
+  --entry-panel:#172b46;
+  --entry-control:#274766;
+  --entry-edge:#587b9c;
+  --entry-accent:#b3e5f1;
+  --entry-button:linear-gradient(#2b4c6f,#18314d);
+  --entry-surface:linear-gradient(145deg,#1b3855,#10253e);
+  --entry-back:radial-gradient(ellipse at 45% 0,#243e61 0%,transparent 62%),#08162a;
+}
+body[data-cobalt-page] :is(a,button,summary,select,input):focus-visible {
+  outline:2px solid var(--entry-accent);
+  outline-offset:3px;
+}
+body[data-cobalt-page] :is(.playroom-home,.collection-return,.home-link,.section-war-return) {
+  color:var(--entry-ink);
+}
+
+/* Arcade covers and in-game art retain their existing framing and overlays. */
+body[data-cobalt-page="section-war"] #opening-screen {background-color:#0a2850}
+body[data-cobalt-page="section-war"] :is(.duel-screen,#battle-tools,#card-help) {
+  background-color:var(--entry-bg);border-color:var(--entry-edge);
+}
+body[data-cobalt-page="origami-angler"] .oa-return,
+body[data-cobalt-page="skyborn"] .skyborn-return {
+  background:var(--entry-button);color:var(--entry-ink);border-color:var(--entry-edge);
+}
+body[data-cobalt-page="origami-angler"] .modal-card {border-color:#88b6cf;box-shadow:0 10px 34px #061b48aa}
+body[data-cobalt-page="origami-angler"] .modal-card .modal-header {background:var(--entry-surface);color:var(--entry-ink)}
+body[data-cobalt-page="origami-angler"] .modal-card .modal-title {color:var(--entry-ink)}
+body[data-cobalt-page="skyborn"] {background-color:var(--entry-bg)}
+body[data-cobalt-page="tempo-run"] {background:var(--entry-back);--navy:#0c2346}
+body[data-cobalt-page="tempo-run"] :is(#liveHeader,.overlay) {background-color:#102f58;border-color:var(--entry-edge)}
+body[data-cobalt-page="tempo-run"] #songButton {background:var(--entry-button);color:var(--entry-ink);border-color:var(--entry-edge)}
+
+/* Keep the 3D games' scene and material colors. */
+body[data-cobalt-page="resonance-spire"] main>header,
+body[data-cobalt-page="resonance-spire"] dialog,
+body[data-cobalt-page="chroma-citadel"] :is(header.glass,#game-menu,#result,#instructions) {
+  background-color:#10284c;border-color:var(--entry-edge);
+}
+body[data-cobalt-page="resonance-spire"] :is(.playroom-home,.mobileToggle),
+body[data-cobalt-page="chroma-citadel"] :is(.playroom-home, #pause-game) {
+  background:var(--entry-button);color:var(--entry-ink);border-color:var(--entry-edge);
+}
+body[data-cobalt-page="lake-monarch"] {
+  --glass-bg:rgba(12,40,75,.88);--glass-border:rgba(136,207,241,.48);
+}
+body[data-cobalt-page="lake-monarch"] :is(#chapter-intro,#marsh-intro,#first-play-guide,#campaign-dialog,#pause-dialog) {
+  background:var(--entry-surface)!important;color:var(--entry-ink)!important;border-color:var(--entry-edge)!important;
+}
+
+/* Timing, bank colors and input state remain the game's own. */
+body[data-cobalt-page="overclock"] {
+  --bg:#081a36;--surface:#112749;--surface-2:#183b63;--border:#3b749a;--muted:#bacde4;
+}
+body[data-cobalt-page="overclock"] .app {box-shadow:0 12px 38px #040e2566}
+body[data-cobalt-page="overclock"] .collection-return {color:var(--entry-accent)}
+body[data-cobalt-page="lumina"] {
+  --bg-deep:#0a1832;--bg-mid:#132e51;--glass:rgba(16,43,78,.88);--glass-border:#4e85a77d;--text-dim:#b3cae8;
+}
+body[data-cobalt-page="lumina"] .guide {background:var(--entry-surface);border-color:var(--entry-edge)}
+body[data-cobalt-page="lumina"] .playroom-home {border-color:var(--entry-edge)}
+body[data-cobalt-page^="lumina-pillars"] {background-color:#0b1c3c}
+body[data-cobalt-page="lumina-pillars-3d"] {--panel:rgba(18,43,85,.91);--line:#9576df87}
+body[data-cobalt-page="lumina-pillars-2d"] {--bg:#111d3b}
+body[data-cobalt-page^="lumina-pillars"] .playroom-home {color:#d6ebff}
+body[data-cobalt-page^="lumina-pillars"] :is(button.lv,#levels,#menu,#mute,#snd,#mus,#music) {border-color:#598ab8}
+
+/* Gallery artwork remains visible under the Cobalt card scrim. */
+body[data-cobalt-page="chroma-zen"]:not([data-scene]) {background:var(--entry-back)}
+body[data-cobalt-page="chroma-zen"] .gallery-hero::after {background:linear-gradient(#1024463b,#11274638 55%,#081b36)}
+body[data-cobalt-page="chroma-zen"] #menu .card {border-color:var(--entry-edge);background-color:#15395e}
+body[data-cobalt-page="chroma-zen"] .gallery-image::after {background:linear-gradient(95deg,#09213bec,#1335577a 65%,#102b4420)}
+body[data-cobalt-page="chroma-zen"] :is(dialog,.game-controls button,.control-dock #controls-toggle,#hero-play) {
+  background:var(--entry-surface);color:var(--entry-ink);border-color:var(--entry-edge);
+}
+body[data-cobalt-page="chroma-zen"] #hero-play {border:1px solid var(--entry-edge)}
+
+/* Protect the illustrated boards, clue glyphs, and unlocked-mode treatments. */
+body[data-cobalt-page="picnic-siege"] {background:var(--entry-back);color:var(--entry-ink)}
+body[data-cobalt-page="picnic-siege"] :is(main>header,.panel:not(.board)) {border-color:var(--entry-edge)}
+body[data-cobalt-page="picnic-siege"] .playroom-home {background:var(--entry-button);color:var(--entry-ink);border-color:var(--entry-edge)}
+body[data-cobalt-page="picnic-siege"] #veil .card {
+  background:var(--entry-surface);color:var(--entry-ink);border-color:var(--entry-edge);
+}
+body[data-cobalt-page="picnic-siege"] #veil .card p {color:var(--entry-muted)}
+body[data-cobalt-page="picnic-siege"] #start {background:var(--entry-button);color:var(--entry-ink);border-color:var(--entry-edge)}
+@media (max-width:599px) and (orientation:portrait) {
+  body[data-cobalt-page="picnic-siege"] #veil:not(.result-open) .card>a {display:none}
+  body[data-cobalt-page="picnic-siege"] #veil:not(.result-open) .card {padding:10px}
+}
+body[data-cobalt-page="spot-the-dot"] :is(main>header,dialog,.hud) {
+  background-color:var(--entry-panel);border-color:var(--entry-edge);color:var(--entry-ink);
+}
+body[data-cobalt-page="spot-the-dot"] dialog :is(p,small,.sub) {color:var(--entry-muted)}
+body[data-cobalt-page="glyph-lock"] {
+  --bg:#07162e;--bg2:#102743;--dim:#d5c5a5;--mute:#a89a84;
+}
+body[data-cobalt-page="glyph-lock"] :is(.hb,#bPrev,#bNext) {background:var(--entry-button);border-color:var(--entry-edge);color:var(--entry-ink)}
+body[data-cobalt-page^="tilt-and-tumble"] {--edge:#8e9be0}
+body[data-cobalt-page="tilt-and-tumble"] {background:radial-gradient(ellipse at 48% 22%,#343173,#111f45 52%,#081830)}
+body[data-cobalt-page="tilt-and-tumble"] #game-picker nav a {background:linear-gradient(148deg,#263b72,#132448 65%,#112039)}
+body[data-cobalt-page="tilt-and-tumble"] :is(#splash button,.play) {background:var(--entry-button);border-color:var(--entry-edge)}
+body[data-cobalt-page="tilt-and-tumble-play"] :is(.topbar,.toolbar,dialog) {border-color:var(--entry-edge)}
+body[data-cobalt-page="aether"] {--bg:#081b37;--muted:#b6cad7;--line:#416b86}
+body[data-cobalt-page="aether"] :is(.panel,dialog) {background:var(--entry-surface);border-color:var(--entry-edge)}
+body[data-cobalt-page="aether"] .controls .button:not(.active) {background:var(--entry-button);color:var(--entry-ink)}
+
+/* Pocket Worlds keeps the cream illustration, its swatches and invested color. */
+body:is([data-cobalt-page="village"],[data-cobalt-page="hidden-magic"])>header {
+  background:var(--entry-surface);color:var(--entry-ink);border-color:var(--entry-edge);
+}
+body:is([data-cobalt-page="village"],[data-cobalt-page="hidden-magic"])>header :is(a,button):not(.active) {
+  background:var(--entry-button);color:var(--entry-ink);border-color:var(--entry-edge);
+}
+body:is([data-cobalt-page="village"],[data-cobalt-page="hidden-magic"])>header :is(a,button):is(.active,[aria-current="page"]) {
+  background:#779bcf;color:#081b34;border-color:#b0d8f8;
+}
+body:is([data-cobalt-page="village"],[data-cobalt-page="hidden-magic"]) #pictures {
+  background:var(--entry-button);color:var(--entry-ink);border-color:var(--entry-edge);
+}
+body:is([data-cobalt-page="village"],[data-cobalt-page="hidden-magic"]) main {border-color:var(--entry-edge)}
+body[data-cobalt-page="hows-it-go"] {background:var(--entry-back)}
+body[data-cobalt-page="hows-it-go"] .cabinet {border-color:var(--entry-edge)}
+body[data-cobalt-page="hows-it-go"] :is(.home-link,#sound,#go) {
+  color:var(--entry-ink);background:var(--entry-button);border-color:var(--entry-edge);
+}

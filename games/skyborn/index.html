@@ -18,8 +18,10 @@ html,body{margin:0;height:100%;background:#0d0d0d;overflow:hidden;touch-action:n
 .skyborn-return:focus-visible{outline:2px solid #efc66d;outline-offset:-3px}
 #wrap{top:var(--skyborn-nav-height)}
 </style>
+
+<link rel="stylesheet" href="../../game-entry-cobalt.css?v=pocket-review1">
 </head>
-<body>
+<body data-cobalt-page="skyborn">
 <a class="skyborn-return" href="../../#home">Back to Pocket Playroom</a>
 <div id="wrap"><canvas id="c"></canvas></div>
 <script>
@@ -1189,8 +1191,8 @@ function drawComic(){
   for(var i=0;i<words.length;i++){var tt=ln?ln+' '+words[i]:words[i];if(g.measureText(tt).width>276&&ln){lines.push(ln);ln=words[i];}else ln=tt;}
   lines.push(ln);
   var bh=lines.length*24+24,by=H-96-bh;
-  g.fillStyle='rgba(239,230,210,0.96)';rrect(28,by,W-56,bh,12);g.fill();g.lineWidth=2.5;g.strokeStyle='#121212';g.stroke();
-  g.fillStyle='#121212';g.textAlign='center';
+  g.fillStyle='rgba(10,32,65,0.96)';rrect(28,by,W-56,bh,12);g.fill();g.lineWidth=2.5;g.strokeStyle='#75acd0';g.stroke();
+  g.fillStyle='#f5f9ff';g.textAlign='center';
   for(var j=0;j<lines.length;j++)g.fillText(lines[j],W/2,by+28+j*24);
   var last=cmI===cmS.cap.length-1;
   g.globalAlpha=ca*(0.55+0.35*Math.sin(t*0.08));g.font='500 13px sans-serif';g.fillStyle='#efe6d2';
