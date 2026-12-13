@@ -57,7 +57,7 @@ export function wireBoardDisplay({ defaultStyle = "flat" } = {}) {
       css.addEventListener("load",resolve,{once:true});
       css.addEventListener("error",reject,{once:true});
     });
-    return Promise.all([stylesheet,import("./table.js?v=clean-tiles1")]).then(([,module])=>
+    return Promise.all([stylesheet,import("./table.js?v=atlas-engraved1")]).then(([,module])=>
       module.mountTable(document,showFallback));
   }
 

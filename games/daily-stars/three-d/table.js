@@ -1,6 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "./vendor/loaders/GLTFLoader.js";
-import { createRegionEffects, makeTilePalettes } from "./region-effects.js";
+import { createRegionEffects, makeTilePalettes } from "./region-effects.js?v=atlas-engraved1";
 
 // The puzzle game's region indices are purple, teal, gold, rose, blue, green, orange.
 const regionCodes = ["P", "M", "Y", "R", "B", "O", "A"];
