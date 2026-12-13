@@ -80,8 +80,6 @@
 .pocket-fit body.room-futoshiki .digit-dock{display:block!important;padding:0!important;margin:0!important;border:0}
 .pocket-fit .room-futoshiki .digits{gap:5px;grid-template-columns:repeat(5,minmax(0,1fr))}
 .pocket-fit .room-futoshiki .digits button{min-height:44px;font-size:21px}
-.pocket-fit .room-futoshiki .digits button:last-child{grid-column:1/-1;font-size:12px}
-.pocket-fit .room-futoshiki .dock-label{margin:0 0 5px}
 .pocket-fit .room-futoshiki .board-actions{gap:5px;flex-wrap:wrap}
 .pocket-fit .room-futoshiki .board-actions button{font-size:12px;padding:8px;flex:1}
 .pocket-fit .board-meta{font-size:10px;margin-bottom:7px}

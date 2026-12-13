@@ -264,3 +264,51 @@ body:is(.game-binario,.game-futoshiki,.game-shift,.game-weave,.game-tide,.game-s
 body:is(.game-binario,.game-futoshiki,.game-shift,.game-weave,.game-tide,.game-signal) .game-frame {
   background:transparent;
 }
+
+/* Pair Futoshiki’s page controls with the raised puzzle keys. */
+body.game-futoshiki .night-controls .night-toggle,
+body.game-futoshiki #game-instructions button {
+  border-color:#77cce9;
+  box-shadow:inset 0 2px #c2ecff70,0 3px #0b2150,0 6px 11px #020b2366;
+}
+body.game-futoshiki .night-controls .night-toggle:active,
+body.game-futoshiki #game-instructions button:active {
+  transform:translateY(2px);
+  box-shadow:inset 0 1px #bceaff60,0 1px #0b2150;
+}
+
+body.game-futoshiki .game-invite-button {
+  background:linear-gradient(#174a86,#143264)!important;
+  border-color:#519bc4!important;
+  box-shadow:inset 0 1px #c2ecff60,0 2px #071b43,0 4px 8px #020b2344!important;
+  opacity:1;
+}
+body.game-futoshiki .game-invite-button:active {
+  transform:translateY(2px);
+  box-shadow:inset 0 1px #c2ecff60!important;
+}
+
+/* Classic Daily Stars uses cobalt around its original pastel regions. */
+html:is(:not([data-stars-board]),[data-stars-board="classic"]) body.game-daily-stars {
+  background:linear-gradient(155deg,#153b76 0%,#0d2653 52%,#091b3b 100%) fixed!important;
+}
+html.night-play:is(:not([data-stars-board]),[data-stars-board="classic"]) body.game-daily-stars {
+  background:linear-gradient(155deg,#132b4a,#080f22 72%) fixed!important;
+}
+html:is(:not([data-stars-board]),[data-stars-board="classic"]) body.game-daily-stars
+  :is(.site-header,.site-footer,.next-games) {
+  background:#102a51;
+  border-color:#416998;
+  color:#eef5ff;
+  backdrop-filter:none;
+}
+body.game-daily-stars .game-well { border-color:transparent;box-shadow:none; }
+body.game-daily-stars :is(.back-link,.game-invite-button) {
+  color:#f3f8ff!important;
+  background:#102746!important;
+  border:1px solid #477396!important;
+  border-radius:8px;
+  padding-inline:9px;
+  opacity:1;
+  text-shadow:none;
+}

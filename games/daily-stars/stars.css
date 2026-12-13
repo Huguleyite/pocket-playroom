@@ -33,7 +33,7 @@ body{background-image:var(--scene);background-size:cover;background-position:cen
 @media(max-width:579px){#play{margin:10px auto;width:calc(100% - 16px)}.embedded #play{margin:0;width:100%}}
 
 /* Let the celestial board remain the frame in the catalogue view. */
-.embedded #play {background:transparent;box-shadow:none}
+.embedded #play {background:transparent;box-shadow:none;backdrop-filter:none}
 .embedded .stage {flex-direction:column;gap:12px}
 .embedded .actions {flex:none;width:min(100%,540px);max-width:none}
 .embedded :is(.mast,.metrics,.actions) {color:#f0f6ff}
@@ -43,4 +43,16 @@ body{background-image:var(--scene);background-size:cover;background-position:cen
 @media(min-width:580px){
   .embedded .mast,.embedded .metrics {max-width:540px}
   .embedded .instruction {max-width:none}
+}
+
+/* Keep the board palette while anchoring its text and controls in dark blue. */
+.embedded:is(:not([data-board]),[data-board="classic"]) #play {
+  --glass: transparent;
+  --rim: #40648a;
+}
+.embedded .actions :is(#stats,#countdown,#status,.instruction) { color:#e7f2ff; }
+.embedded .mast h1 { color:#f5f8ff; }
+@media(max-width:579px){
+  .embedded .actions .controls {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .embedded .actions .controls button {padding-inline:4px}
 }

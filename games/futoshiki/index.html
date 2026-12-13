@@ -45,11 +45,9 @@
       .digit-dock { bottom:0; padding-bottom:calc(14px + env(safe-area-inset-bottom)); }
       main { padding-bottom:calc(150px + env(safe-area-inset-bottom)); }
     }
-    .digits { max-width:440px; margin:auto; display:grid; grid-template-columns:repeat(5,1fr) 1.2fr; gap:7px; }
+    .digits { max-width:440px; margin:auto; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; }
     .digits button { min-height:56px; padding:0; border:1px solid var(--line); border-radius:12px; background:#fffdf7; font-size:25px; font-weight:600; }
-    .digits button:last-child { font-size:13px; }
     button:disabled { cursor:default; opacity:.45; }
-    .dock-label { text-align:center; font-size:11px; color:var(--muted); margin:0 0 9px; }
     dialog { width:min(92vw,420px); border:0; border-radius:22px; padding:28px; color:var(--ink); background:var(--paper); box-shadow:0 20px 80px #122b3540; }
     dialog::backdrop { background:#142e28a6; }
     dialog h2 { font:36px Georgia,serif; margin:12px 0; }
@@ -70,21 +68,21 @@
   </style>
 <script>window.roomHaptic=()=>{try{navigator.vibrate?.(8);}catch{}};</script><script>
 window.roomComplete=(id,date)=>{if(window.PocketChallenge.incoming)return;if(!date){const d=window.PocketChallenge.calendarDate();date=window.PocketDay.today(d);}try{window.PocketChallenge.storage.setItem('room-for-play:completed:'+id,JSON.stringify(date));}catch{}parent.postMessage({type:'room:completed',id,date},location.origin);};
-</script><script src="../../mobile-frame.js" defer></script><link rel="stylesheet" href="../../pocket-fit.css?v=board-first1"><script src="../../pocket-fit.js?v=board-first1" defer></script><style>.room-futoshiki .digit-dock{position:static;width:100%;transform:none;box-shadow:none;padding:12px 0;margin-top:16px}.room-futoshiki .digits{max-width:100%}</style> <link rel="stylesheet" href="../../night-game.css"><script src="../../night-frame.js" data-game="futoshiki"></script><link rel="stylesheet" href="../../game-theme.css">
-<link rel="stylesheet" href="../../house-promos.css?v=freepages2"><script src="../../house-promos.js?v=freepages2" defer></script><link rel="stylesheet" href="../../pocket-share.css?v=challenge1"><script src="../../pocket-share.js?v=challenge1"></script><link rel="stylesheet" href="../../game-invite.css?v=invite1"><script src="../../game-invite.js?v=invite1" defer></script><link rel="stylesheet" href="cobalt-review.css?v=3"></head>
+</script><script src="../../mobile-frame.js" defer></script><link rel="stylesheet" href="../../pocket-fit.css?v=board-first2"><script src="../../pocket-fit.js?v=board-first1" defer></script><style>.room-futoshiki .digit-dock{position:static;width:100%;transform:none;box-shadow:none;padding:12px 0;margin-top:16px}.room-futoshiki .digits{max-width:100%}</style> <link rel="stylesheet" href="../../night-game.css"><script src="../../night-frame.js" data-game="futoshiki"></script><link rel="stylesheet" href="../../game-theme.css">
+<link rel="stylesheet" href="../../house-promos.css?v=freepages2"><script src="../../house-promos.js?v=freepages2" defer></script><link rel="stylesheet" href="../../pocket-share.css?v=challenge1"><script src="../../pocket-share.js?v=challenge1"></script><link rel="stylesheet" href="../../game-invite.css?v=invite1"><script src="../../game-invite.js?v=invite1" defer></script><link rel="stylesheet" href="cobalt-review.css?v=5"></head>
 <body class="room-embedded room-futoshiki">
   <main>
     <header><div><div class="eyebrow">A little order, every day</div><h1>Futoshiki</h1></div><span class="tag">Daily · 5 × 5</span></header>
     <p class="intro">Five numbers. One place for each.<br>Follow the signs and find your balance.</p>
     <div class="metrics"><span id="date"></span><span><span id="filled">0</span>/25 filled · <time id="timer">0:00</time></span></div>
     <div id="board" class="board" role="group" aria-label="Futoshiki puzzle, five rows and five columns"></div>
-    <p id="status" class="status" role="status" aria-live="polite">Select an empty cell, then choose a number.</p>
+    <p id="status" class="status" role="status" aria-live="polite">Tap an empty square, then pick a number. Tap your number to clear it.</p>
     <button id="results" class="action secondary" hidden>View results</button>
-    <div class="board-actions"><button id="clear-cell" disabled>Clear selected cell</button><button id="reset-board">Reset board</button></div>
+    <div class="board-actions"><button id="undo" disabled>Undo</button><button id="reset-board">Reset board</button></div>
     <p id="storage" class="storage" role="status" hidden>Progress cannot be saved in this browser. Keep this page open to continue.</p>
-    <details><summary>How to play</summary><p>Use 1–5 exactly once in every row and column. The open side of each sign faces the larger number. A vertical ∧ means the top number is smaller; ∨ means it is larger.</p><p>Tap a filled cell, then Erase or Clear selected cell to leave it blank. Starting clues stay fixed. Reset board clears all your entries and resets today’s timer and stats after confirmation. Keyboard: arrow keys to move, 1–5 to enter, and Backspace or Delete to erase. Conflicting entries stay editable and briefly glow red.</p><p>The daily puzzle changes at midnight in your local time. The timer counts time while this page is visible.</p></details>
+    <details><summary>How to play</summary><p>Use 1–5 exactly once in every row and column. The open side of each sign faces the larger number. A vertical ∧ means the top number is smaller; ∨ means it is larger.</p><p>Tap a number you entered to clear it. Undo restores recent entries or clears. Starting clues stay fixed. Reset board clears all your entries and resets today’s timer and stats after confirmation. Keyboard: arrow keys to move, 1–5 to enter, and Backspace or Delete to erase. Conflicting entries stay editable and briefly glow red.</p><p>The daily puzzle changes at midnight Eastern. The timer counts time while this page is visible.</p></details>
     <noscript>This puzzle requires JavaScript. Enable it to play.</noscript>
-  <footer class="digit-dock"><p class="dock-label" id="input-label">Select a cell to begin</p><div class="digits" role="group" aria-label="Enter a number"><button data-digit="1" disabled>1</button><button data-digit="2" disabled>2</button><button data-digit="3" disabled>3</button><button data-digit="4" disabled>4</button><button data-digit="5" disabled>5</button><button data-digit="0" disabled>Erase</button></div></footer></main>
+  <footer class="digit-dock"><div class="digits" role="group" aria-label="Enter a number"><button data-digit="1" disabled>1</button><button data-digit="2" disabled>2</button><button data-digit="3" disabled>3</button><button data-digit="4" disabled>4</button><button data-digit="5" disabled>5</button></div></footer></main>
 
 
   <dialog id="victory" aria-labelledby="victory-title">
@@ -287,6 +285,8 @@ function generateDailyPuzzle(dateString, { inequalityCount = 12, clueCount = 7 }
     const key = `futoshiki:v1:${date}`;
     let puzzle, state, selected = null, lastTick = performance.now(), fractionalTime = 0, flashTimer;
     const cells = [];
+    const history = [];
+    const undoLimit = 50;
     const digits = [...document.querySelectorAll('[data-digit]')];
     try {
       puzzle = generateDailyPuzzle(date);
@@ -300,6 +300,7 @@ function generateDailyPuzzle(dateString, { inequalityCount = 12, clueCount = 7 }
           ['moves','errors','elapsed'].every(k => Number.isSafeInteger(saved[k]) && saved[k]>=0)) {
           state = { board:saved.board, moves:saved.moves, errors:saved.errors, elapsed:saved.elapsed,
             completed:isBoardComplete(saved.board,puzzle.inequalities) };
+          if (!state.completed) restoreHistory(saved.history);
         }
       } catch { $('storage').hidden = false; }
       initialize();
@@ -308,8 +309,23 @@ function generateDailyPuzzle(dateString, { inequalityCount = 12, clueCount = 7 }
       console.error(error);
     }
 
+    function restoreHistory(previous) {
+      if (!Array.isArray(previous)) return;
+      const board = state.board.flat();
+      const valid = [];
+      for (const change of previous.slice(-undoLimit).reverse()) {
+        if (!change || !Number.isInteger(change.index) || change.index < 0 || change.index >= board.length ||
+            puzzle.board[Math.floor(change.index/5)][change.index%5] ||
+            !Number.isInteger(change.before) || change.before < 0 || change.before > 5 ||
+            !Number.isInteger(change.after) || change.after < 0 || change.after > 5 ||
+            change.before === change.after || board[change.index] !== change.after) break;
+        board[change.index] = change.before;
+        valid.push(change);
+      }
+      history.push(...valid.reverse());
+    }
     function save() {
-      try { window.PocketChallenge.storage.setItem(key,JSON.stringify({...state, fingerprint:JSON.stringify(puzzle.board)})); }
+      try { window.PocketChallenge.storage.setItem(key,JSON.stringify({...state, history, fingerprint:JSON.stringify(puzzle.board)})); }
       catch { $('storage').hidden = false; }
     }
     function tick() {
@@ -329,7 +345,7 @@ function generateDailyPuzzle(dateString, { inequalityCount = 12, clueCount = 7 }
         const button = document.createElement('button');
         button.className = 'cell';
         button.type = 'button';
-        button.addEventListener('click',() => select(r,c));
+        button.addEventListener('click',() => select(r,c,true));
         cells.push(button); $('board').append(button);
       }
       for (const rule of puzzle.inequalities) {
@@ -345,7 +361,7 @@ function generateDailyPuzzle(dateString, { inequalityCount = 12, clueCount = 7 }
       digits.forEach(button => button.addEventListener('click',() => enter(Number(button.dataset.digit))));
       $('close').addEventListener('click',() => $('victory').close());
       $('results').addEventListener('click',showVictory);
-      $('clear-cell').addEventListener('click',() => enter(0));
+      $('undo').addEventListener('click',undo);
       $('reset-board').addEventListener('click',resetBoard);
       window.PocketShare.install({id:'futoshiki',title:'Daily Futoshiki',container:'#victory',button:'#share',ad:'.completion-ad',back:'#close',result:resultText,challenge:()=>({day:date,value:state.moves})});
 $('share').addEventListener('click',share);
@@ -372,10 +388,17 @@ $('share').addEventListener('click',share);
         sign.style.top = `${y-origin.top-board.clientTop}px`;
       });
     }
-    function select(r,c) {
+    function select(r,c,clearOnTap=false) {
       if (state.completed) return;
-      window.roomHaptic?.();selected = [r,c]; render();
-      $('status').textContent = puzzle.board[r][c] ? 'This is a starting clue. Choose an empty or editable cell.' : `Row ${r+1}, column ${c+1}. Choose a number.`;
+      selected = [r,c];
+      if (clearOnTap && !puzzle.board[r][c] && state.board[r][c]) {
+        enter(0);
+        return;
+      }
+      window.roomHaptic?.();
+      render();
+      $('status').textContent = puzzle.board[r][c] ? 'This is a starting clue. Choose an empty square.'
+        : `Row ${r+1}, column ${c+1}. Choose a number.`;
     }
     function render() {
       let filled=0;
@@ -385,13 +408,12 @@ $('share').addEventListener('click',share);
         cell.textContent = value || '';
         cell.classList.toggle('given',given);
         cell.classList.toggle('selected',!!selected && selected[0]===r && selected[1]===c);
-        cell.setAttribute('aria-label',`Row ${r+1}, column ${c+1}, ${value || 'empty'}${given?', starting clue':''}`);
+        cell.setAttribute('aria-label',`Row ${r+1}, column ${c+1}, ${value || 'empty'}${given?', starting clue':value?', tap to clear':''}`);
         cell.setAttribute('aria-pressed',String(!!selected && selected[0]===r && selected[1]===c));
       });
       const editable=selected && !state.completed && !puzzle.board[selected[0]][selected[1]];
       digits.forEach(button => button.disabled=!editable);
-      $('clear-cell').disabled = !editable || !state.board[selected[0]][selected[1]];
-      $('input-label').textContent = state.completed ? 'Today’s puzzle complete' : editable ? `Row ${selected[0]+1} · Column ${selected[1]+1}` : 'Select an editable cell';
+      $('undo').disabled = state.completed || !history.length;
       $('filled').textContent=filled;
       $('timer').textContent=formatTime(state.elapsed);
       $('results').hidden=!state.completed;
@@ -418,16 +440,14 @@ $('share').addEventListener('click',share);
       const [r,c]=selected;
       if(puzzle.board[r][c] || state.board[r][c]===value) return;
       tick();
-      window.roomHaptic?.();state.board[r][c]=value; state.moves++;
+      window.roomHaptic?.();
+      history.push({ index:r*5+c, before:state.board[r][c], after:value });
+      if (history.length > undoLimit) history.shift();
+      state.board[r][c]=value; state.moves++;
       const bad=conflicts();
       if(value && bad.has(r*5+c)) state.errors++;
-      clearTimeout(flashTimer);
-      cells.forEach(cell=>cell.classList.remove('conflict'));
       render();
-      // Restart the brief highlight even when consecutive entries conflict.
-      void $('board').offsetWidth;
-      bad.forEach(i=>cells[i].classList.add('conflict'));
-      flashTimer=setTimeout(()=>cells.forEach(cell=>cell.classList.remove('conflict')),1100);
+      flashConflicts(bad);
       const valid=validateBoard(state.board,puzzle.inequalities);
       $('status').textContent=valid ? (value?'Looking good. Keep going.':'Cell cleared.') : 'Conflicting cells highlighted. Check the rows, columns and signs.';
       if(isBoardComplete(state.board,puzzle.inequalities)) {
@@ -437,12 +457,36 @@ $('share').addEventListener('click',share);
       }
       save();
     }
+    function flashConflicts(bad) {
+      clearTimeout(flashTimer);
+      cells.forEach(cell=>cell.classList.remove('conflict'));
+      if (!bad.size) return;
+      // Restart the brief highlight even when consecutive entries conflict.
+      void $('board').offsetWidth;
+      bad.forEach(i=>cells[i].classList.add('conflict'));
+      flashTimer=setTimeout(()=>cells.forEach(cell=>cell.classList.remove('conflict')),1100);
+    }
+    function undo() {
+      checkDate();
+      if (state.completed || !history.length) return;
+      tick();
+      const {index,before} = history.pop();
+      const r = Math.floor(index/5), c = index%5;
+      state.board[r][c] = before;
+      selected = [r,c];
+      window.roomHaptic?.();
+      render();
+      flashConflicts(conflicts());
+      $('status').textContent = 'Move undone.';
+      save();
+    }
     function resetBoard() {
       if (!window.confirm('Reset today’s board? This clears your entries, timer and stats. Starting clues stay in place.')) return;
       clearTimeout(flashTimer);
       cells.forEach(cell => cell.classList.remove('conflict'));
       state = { board:puzzle.board.map(row => row.slice()), moves:0, errors:0, elapsed:0, completed:false };
       selected = null;
+      history.length = 0;
       fractionalTime = 0;
       lastTick = performance.now();
       if ($('victory').open) $('victory').close();
