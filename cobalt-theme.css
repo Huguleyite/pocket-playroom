@@ -288,15 +288,20 @@ body.game-futoshiki .game-invite-button:active {
   box-shadow:inset 0 1px #c2ecff60!important;
 }
 
-/* Classic Daily Stars uses cobalt around its original pastel regions. */
-html:is(:not([data-stars-board]),[data-stars-board="classic"]) body.game-daily-stars {
-  background:linear-gradient(155deg,#153b76 0%,#0d2653 52%,#091b3b 100%) fixed!important;
+/* Shade the selected Daily Stars wallpaper without replacing its artwork. */
+body.game-daily-stars { isolation:isolate; }
+body.game-daily-stars::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:linear-gradient(90deg,#09193266,#071631b3 25%,#071631b3 75%,#09193266);
 }
-html.night-play:is(:not([data-stars-board]),[data-stars-board="classic"]) body.game-daily-stars {
-  background:linear-gradient(155deg,#132b4a,#080f22 72%) fixed!important;
+html.night-play body.game-daily-stars::before {
+  background:linear-gradient(90deg,#06102544,#0610258c 25%,#0610258c 75%,#06102544);
 }
-html:is(:not([data-stars-board]),[data-stars-board="classic"]) body.game-daily-stars
-  :is(.site-header,.site-footer,.next-games) {
+body.game-daily-stars :is(.site-header,.site-footer,.next-games) {
   background:#102a51;
   border-color:#416998;
   color:#eef5ff;
