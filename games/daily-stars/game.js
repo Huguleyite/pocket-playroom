@@ -1,5 +1,5 @@
 import bank from './bank.js';
-import {wireBoardDisplay} from './three-d/display.js';
+import {wireBoardDisplay} from './three-d/display.js?v=clean-tiles1';
 import {LAUNCH_DATE,PREVIEW_KEY,BOARD_THEMES,rewardProgress,COLORS,easternDate,serial,dayNumber,selectedDay,nextMidnight,conflicts,solved,givenIndex,freshGrid,streakFor,timeText} from './core.js';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),short=params.get('short')==='1';
 const incoming=window.PocketChallenge?.incoming,challenge=incoming?.id==='daily-stars'?incoming:null;
@@ -108,7 +108,7 @@ function modal(id){$(id).showModal();fitDialog($(id));}
 function fitDialog(dialog){if(parent===window)return;try{const frameTop=frameElement.getBoundingClientRect().top,top=Math.max(0,-frameTop),bottom=Math.min(innerHeight,(parent.visualViewport?.height||parent.innerHeight)-frameTop),height=Math.max(0,bottom-top);dialog.style.maxHeight=Math.max(44,height-24)+'px';dialog.style.top=top+12+'px';dialog.style.margin='0';}catch{}}
 if(short){showShort();}else if(invalidChallenge){if(parent!==window)document.documentElement.classList.add('embedded');const h=document.createElement('h1'),p=document.createElement('p'),back=document.createElement('a');h.textContent='Challenge unavailable';p.textContent='This link is invalid, uses an unsupported puzzle edition, or refers to an unreleased puzzle. Ask your friend for a new link.';p.setAttribute('role','alert');back.textContent='Play today’s puzzle';back.href='../../index.html#games/daily-stars';back.target='_top';$('play').replaceChildren(h,p,back);parent.postMessage({type:'room:height',height:300},location.origin);}else{
  if(parent!==window)document.documentElement.classList.add('embedded');load();if(!challenge&&!preview&&!boardPreview&&stats.days.length)updateRewards(true);applyBoard(activeBoard);buildCells($('board'),state.grid,true);render();countdown();
- $('help').onclick=()=>modal('howto');$('settings').onclick=()=>modal('preferences');$('stars-display').hidden=false;$('stars-display').onclick=()=>{modal('preferences');$('stars-style').focus();};wireBoardDisplay();document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+ $('help').onclick=()=>modal('howto');$('settings').onclick=()=>modal('preferences');$('stars-display').hidden=false;$('stars-display').onclick=()=>{modal('preferences');$('stars-style').focus();};wireBoardDisplay({defaultStyle:challenge||boardPreview ? "flat" : "atlas"});document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
  $('boards').onclick=openBoards;$('wardrobe').addEventListener('close',()=>$('settings').focus());
  $('howto').addEventListener('close',()=>{write(prefix+'instructions',true);parent.postMessage({type:'room:stars-help'},location.origin);});
  for(const id of Object.keys(defaults)){$(id).checked=prefs[id];$(id).onchange=()=>{prefs[id]=$(id).checked;write(prefix+'settings',prefs);render();fit();};}

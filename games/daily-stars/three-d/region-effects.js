@@ -1,6 +1,5 @@
 import * as T from "three";
 
-export const regionMarks = ["◌", "≋", "+", "⌃", "◆", "∴", "◇"];
 const colorValues = [0x6036aa, 0x39c3d5, 0xf4be4f, 0xea8daa, 0x386ab9, 0x5b6215, 0xb75128];
 
 function keepTextureGrain(shader) {

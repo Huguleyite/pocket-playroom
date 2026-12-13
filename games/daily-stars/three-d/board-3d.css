@@ -47,14 +47,8 @@ html.stars-3d .board-shell .controls button{
 }
 html.stars-3d #board .cell{cursor:pointer;touch-action:manipulation}
 html.stars-3d #board .cell .mark,html.stars-3d #board .cell::before,html.stars-3d #board .cell.given::after{display:none}
-html.stars-3d #board :is(.region-letter,.region-symbol){
-  position:absolute;display:none;top:18%;left:15%;min-width:13px;height:13px;
-  padding:0 2px;border:1px solid #f1e7c799;border-radius:3px;background:#111e35;color:#fff;
-  font:700 10px/11px system-ui,sans-serif;text-align:center;
-}
-html.stars-3d[data-stars-markers="letters"] #board .region-letter,
-html.stars-3d[data-stars-markers="symbols"] #board .region-symbol{display:block!important}
-html:not(.stars-3d) .region-symbol{display:none!important}
+html.stars-3d #board .region-letter,
+html.stars-3d #preferences label:has(#letters){display:none!important}
 html.stars-3d #board .cell.error{box-shadow:inset 0 0 0 3px #780e2f,inset 0 0 0 5px #ffe3d8!important}
 html.stars-3d .board-shell .controls button{
   color:#fff1bf!important;font:700 clamp(11px,2.2vw,18px)/1 Georgia,serif;

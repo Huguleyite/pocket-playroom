@@ -1,6 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "./vendor/loaders/GLTFLoader.js";
-import { createRegionEffects, makeTilePalettes, regionMarks } from "./region-effects.js";
+import { createRegionEffects, makeTilePalettes } from "./region-effects.js";
 
 // The puzzle game's region indices are purple, teal, gold, rose, blue, green, orange.
 const regionCodes = ["P", "M", "Y", "R", "B", "O", "A"];
@@ -198,14 +198,6 @@ export async function mountTable(doc, onContextLost) {
     effects.paint(hovered,skin,age,motion,cellCenters[target]);
     cells.forEach((cell,i) => {
       const color=regions[i];
-      let mark=cell.querySelector(".region-symbol");
-      if(!mark){
-        mark=doc.createElement("span");
-        mark.className="region-symbol";
-        mark.setAttribute("aria-hidden","true");
-        cell.append(mark);
-      }
-      if(mark.textContent!==regionMarks[color])mark.textContent=regionMarks[color];
       const lift=i===target && motion ? .14*(1-Math.exp(-age/65)) : 0;
       meshes[i].position.y=tileHeights[i]+lift;
       meshes[i].material = palettes[skin][cell.classList.contains("error") ? "error" : "normal"][color];
@@ -307,13 +299,12 @@ export async function mountTable(doc, onContextLost) {
   canvas.addEventListener("webglcontextlost", onContextLost, { once: true });
 
   return {
-    setOptions(view,style,markers) {
+    setOptions(view,style) {
       camera=view==="top" ? plan : angled;
       skin=style;
       hitNodes=null;
       doc.documentElement.dataset.starsView=view;
       doc.documentElement.dataset.starsStyle=style;
-      doc.documentElement.dataset.starsMarkers=markers;
       if(target>=0)hoverStart=win.performance.now();
       schedule();
     },
