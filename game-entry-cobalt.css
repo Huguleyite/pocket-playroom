@@ -45,6 +45,16 @@ body[data-cobalt-page="skyborn"] {background-color:var(--entry-bg)}
 body[data-cobalt-page="tempo-run"] {background:var(--entry-back);--navy:#0c2346}
 body[data-cobalt-page="tempo-run"] :is(#liveHeader,.overlay) {background-color:#102f58;border-color:var(--entry-edge)}
 body[data-cobalt-page="tempo-run"] #songButton {background:var(--entry-button);color:var(--entry-ink);border-color:var(--entry-edge)}
+@media (max-width:600px), (pointer:coarse) {
+  body[data-cobalt-page="tempo-run"] .hud-tool {
+    top:50.6%;translate:0 -50%;width:44px;height:44px;
+    background:#102b4de8;border:1px solid var(--entry-edge);border-radius:10px;
+  }
+  body[data-cobalt-page="tempo-run"] .hud-tool::before {content:none}
+  body[data-cobalt-page="tempo-run"] .hud-tool:active {background:#23537a}
+  body[data-cobalt-page="tempo-run"] .hud-tool.pause {left:max(2px,calc(12.43% - 22px))}
+  body[data-cobalt-page="tempo-run"] .hud-tool.sound {right:max(2px,calc(12.33% - 22px))}
+}
 
 /* Keep the 3D games' scene and material colors. */
 body[data-cobalt-page="resonance-spire"] main>header,
@@ -69,6 +79,15 @@ body[data-cobalt-page="overclock"] {
 }
 body[data-cobalt-page="overclock"] .app {box-shadow:0 12px 38px #040e2566}
 body[data-cobalt-page="overclock"] .collection-return {color:var(--entry-accent)}
+@media (max-width:600px), (pointer:coarse) {
+  body[data-cobalt-page="overclock"] .app>header {justify-content:space-between;gap:8px}
+  body[data-cobalt-page="overclock"] .brand-top {text-align:left}
+  body[data-cobalt-page="overclock"] .brand h1 {font-size:clamp(17px,6.5vw,26px)}
+  body[data-cobalt-page="overclock"] .header-actions {position:static;flex:none;gap:6px}
+  body[data-cobalt-page="overclock"] .header-actions .icon-btn {
+    min-width:44px;min-height:44px;font-size:16px;
+  }
+}
 body[data-cobalt-page="lumina"] {
   --bg-deep:#0a1832;--bg-mid:#132e51;--glass:rgba(16,43,78,.88);--glass-border:#4e85a77d;--text-dim:#b3cae8;
 }
@@ -76,6 +95,11 @@ body[data-cobalt-page="lumina"] .guide {background:var(--entry-surface);border-c
 body[data-cobalt-page="lumina"] .playroom-home {border-color:var(--entry-edge)}
 body[data-cobalt-page^="lumina-pillars"] {background-color:#0b1c3c}
 body[data-cobalt-page="lumina-pillars-3d"] {--panel:rgba(18,43,85,.91);--line:#9576df87}
+body[data-cobalt-page="lumina-pillars-3d"] #hint {
+  align-self:center;max-width:min(100%,42rem);margin-bottom:2px;padding:6px 10px;
+  background:#0a162e;color:#edf5ff;border:1px solid #6084ad;border-radius:8px;
+  box-shadow:0 3px 10px #050b1f80;line-height:1.35;
+}
 body[data-cobalt-page="lumina-pillars-2d"] {--bg:#111d3b}
 body[data-cobalt-page^="lumina-pillars"] .playroom-home {color:#d6ebff}
 body[data-cobalt-page^="lumina-pillars"] :is(button.lv,#levels,#menu,#mute,#snd,#mus,#music) {border-color:#598ab8}
