@@ -48,3 +48,8 @@
 @media(max-width:700px){.note-formatting{bottom:calc(82px + env(safe-area-inset-bottom));max-width:calc(100vw - 20px)}.note-formatting .finish-writing{margin-left:0}}
 
 .blueprint.mobile-focused .note-footer{color:#315570;border-color:#7eacbf88}
+
+.note-tab-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}.new-note-tab{display:flex;align-items:center;gap:6px;min-height:44px;border:1px solid #78b7cf99;border-radius:10px 10px 0 0;background:#164777;color:#effaff;font-size:14px;white-space:nowrap;padding:9px 12px}.new-note-tab svg{width:18px;height:18px}.new-note-tab:hover{background:#286597}.focused-context button{display:inline-flex;align-items:center;gap:6px}.focused-context svg{width:16px;height:16px}.open-thought-list{margin-top:14px}.blueprint .new-note-tab{background:#164777;color:#effaff}.blueprint.mobile-focused .focused-context button{color:#244e70}
+@media(max-width:700px){.note-tab-actions{justify-content:space-between;gap:8px}.new-note-tab{border-radius:10px;min-height:44px}.note-tab-actions .all-thoughts{margin:0;min-height:44px}.note-tab-actions .all-thoughts span{white-space:nowrap}}
+
+@media(max-width:700px){.thought-tab-strip{scroll-snap-type:none}}

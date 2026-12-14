@@ -1,4 +1,10 @@
+import {makeNode} from './model.mjs';
 // Navigation references only: closing a tab never edits or deletes a thought.
+export function createProjectNote(w,projectId,title='Untitled note'){
+ const p=w.projects.find(p=>p.id===projectId&&!p.deleted),root=w.nodes.find(n=>n.id===p?.rootId&&!n.deleted);
+ if(!p||!root)throw Error('Open a project before creating a new note.');
+ const n=makeNode(title,p.id,p.rootId,'<p><br></p>');w.nodes.push(n);keepThoughtOpen(w,n.id);return n;
+}
 export function openThoughts(w){
  const projects=new Set(w.projects.filter(p=>!p.deleted).map(p=>p.id));
  const available=new Set(w.nodes.filter(n=>!n.deleted&&(!n.projectId||projects.has(n.projectId))).map(n=>n.id));
