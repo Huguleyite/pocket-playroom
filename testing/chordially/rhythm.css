@@ -1,0 +1,35 @@
+#rhythm-preview .h{margin:0}#rhythm-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#rhythm-pager{display:flex;align-items:center;gap:5px;font-size:12px}#rhythm-pager button{padding:3px 7px;min-height:32px}
+#rhythm-preview .rhythm-count{display:grid;grid-template-columns:34px repeat(16,minmax(0,1fr));gap:1px;font-size:9px;color:#a8b7cc;text-align:center;margin-top:12px}
+.rhythm-row{display:flex;align-items:center;gap:0;margin:4px 0}.rhythm-label{flex:0 0 34px;font-size:10px;color:#c1cada}
+.rhythm-track{position:relative;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:1px;flex:1;min-width:0;background:#080d16;padding:2px 0;border-radius:5px;box-shadow:inset 0 2px 5px #000d,0 1px 0 #ffffff15;touch-action:pan-y}
+.rhythm-cell{height:29px;background:#101927;border-radius:2px;pointer-events:none}.rhythm-cell.quarter{border-left:1px solid #53617a}
+.rhythm-hit{position:absolute;top:2px;height:29px;background:linear-gradient(#ffcc7a,#de902f);color:#211605;border:1px solid #ffca7b;border-radius:4px;box-shadow:inset 0 1px 1px #fff6,0 2px 3px #0009;min-width:0;overflow:hidden;padding:0 2px;font-size:10px;display:flex;align-items:center;white-space:nowrap;cursor:grab;user-select:none;-webkit-user-select:none}
+.rhythm-hit.rhythm-dragging{cursor:grabbing;z-index:5;box-shadow:0 0 0 2px #ffe3b2,0 5px 10px #000b}
+.rhythm-hit.ghost{background:linear-gradient(#77542c,#483319);color:#ffdfac;border-style:dashed}.rhythm-hit.selected{outline:2px solid #f7dfb7;outline-offset:0;z-index:2}.rhythm-hit.held:after{content:'→';margin-left:auto}
+.rhythm-resize{position:absolute;right:0;top:0;height:100%;width:9px;background:#ffffff20;cursor:ew-resize}
+.rhythm-ref{position:absolute;top:4px;height:25px;background:linear-gradient(#65d8cf,#287f7b);border-radius:3px;box-shadow:inset 0 1px 0 #fff4;pointer-events:none}.rhythm-ref.bass{background:linear-gradient(#b19ce9,#7057a5)}
+#rhythm-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}#rhythm-overview button{padding:5px;font-size:10px;min-height:48px}
+.rhythm-mini{position:relative;height:12px;background:#0c1320;border-radius:3px;margin-top:5px;pointer-events:none}.rhythm-mini span{position:absolute;height:6px;top:3px;background:#ffb347;border-radius:2px}
+.rhythm-note{font-size:11px;color:#9baac0;margin:10px 0 0}
+#rhythm-editor{margin-top:12px;border-top:1px solid #46526a;padding-top:12px}#rhythm-selected{font-size:12px;color:#ffce88;margin-bottom:10px}
+.rhythm-exact{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rhythm-exact label{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px}.rhythm-stepper{display:flex;align-items:center;gap:5px;background:#0f1723;border:1px solid #3f4d65;border-radius:7px;padding:2px}.rhythm-stepper button{min-height:32px;padding:3px 7px}.rhythm-stepper output{min-width:16px;text-align:center;color:#ffce88}
+.rhythm-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.rhythm-actions button{font-size:12px;padding:5px 8px}.rhythm-checks{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-top:12px}.rhythm-checks label{display:flex;align-items:center;gap:4px}
+#rhythm-feels{margin-top:10px}#rhythm-feels button{font-size:12px;margin-right:6px}#rhythm-status{font-size:11px;color:#9fe4d6;margin-top:10px;min-height:16px}
+
+.rhythm-native #detail-chord label:has(#len){display:none}
+#rhythm-legacy{padding:12px;border:1px solid #a2763e;border-radius:8px;color:#ffdaad}
+
+.rhythm-playhead{position:absolute;top:0;bottom:0;width:2px;background:#9ff5e9;box-shadow:0 0 6px #4fd1c5;pointer-events:none;z-index:4}.rhythm-playing{outline:2px solid #4fd1c5}
+
+
+#rhythm-prev,#rhythm-next,#rhythm-overview{display:none}
+#rhythm-bar{color:#aebfd1;font-size:12px}
+#rhythm-lanes .rhythm-row{margin:9px 0}
+#rhythm-lanes .rhythm-label{font-size:11px;color:#aab9cd}
+#rhythm-lanes .selected-bar .rhythm-label{color:#ffd08a}
+#rhythm-editor{margin-top:14px}
+#rhythm-lanes .rhythm-track{min-height:35px;padding-top:3px;padding-bottom:3px}
+#rhythm-lanes .rhythm-hit{top:3px;height:29px}
+
+#rhythm-lanes .rhythm-row.rhythm-playing{outline:none}#rhythm-lanes .rhythm-row.rhythm-playing .rhythm-label{color:#8ce9dc}
