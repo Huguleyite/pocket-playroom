@@ -11,3 +11,5 @@
 .brand-emblem{display:block;flex:0 0 auto;object-fit:contain;width:72px;height:60px}.brand{min-width:0}.brand>div{overflow-wrap:anywhere}@media(max-width:720px){.masthead{gap:12px;padding:16px 20px;flex-wrap:wrap}.brand{font-size:1.4rem;gap:10px}.brand-emblem{width:60px;height:50px}}
 
 body[data-workspace="reader"] .sidebar{display:none}body[data-workspace="reader"] .layout{grid-template-columns:minmax(0,1fr)}#bible-reader[hidden]{display:none}.toolbar-actions [aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--teal)}
+
+.apps-return{display:inline-flex;align-items:center;min-height:44px;margin-left:16px;color:inherit;font:600 .9rem system-ui}

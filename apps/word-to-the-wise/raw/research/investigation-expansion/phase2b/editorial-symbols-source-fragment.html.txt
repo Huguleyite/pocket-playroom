@@ -1,0 +1,41 @@
+<div class="chapter">
+  <span class="pageno" id="Page_xxx">xxx</span>
+  <h2 class="c007">ABBREVIATIONS, BRACKETS, AND SYMBOLS SPECIALLY USED IN THE TRANSLATION OF 1 ENOCH</h2>
+</div>
+<p class="c004">E denotes the Ethiopic Version.</p>
+
+<p class="c005">G<sup>s</sup> denotes the fragments of the Greek Version preserved
+in Syncellus: in the case of 8<sup>b</sup>-9<sup>b</sup> there are two forms of the
+text, G<sup>s1</sup> G<sup>s2</sup>.</p>
+
+<p class="c005">G<sup>g</sup> denotes the large fragment of the Greek Version discovered
+at Akhmîm, and deposited in the Gizeh Museum,
+Cairo.</p>
+
+<hr class="c015">
+
+<p class="c005">The following brackets are used in the translation of
+1 Enoch:</p>
+
+<p class="c005">⌜ ⌝. The use of these brackets means that the words so
+enclosed are found in G<sup>g</sup> but not in E.</p>
+
+<p class="c005">〚 〛. The use of these brackets means that the words so
+enclosed are found in E but not in G<sup>g</sup> or G<sup>s</sup>.</p>
+
+<p class="c005">‹ ›. The use of these brackets means that the words so
+enclosed are restored.</p>
+
+<p class="c005">[ ]. The use of these brackets means that the words so
+enclosed are interpolations.</p>
+
+<p class="c005">( ). The use of these brackets means that the words so
+enclosed are supplied by the editor.</p>
+
+<p class="c005">The use of <b>thick type</b> denotes that the words so printed
+are emended.</p>
+
+<p class="c005">† † = corruption in the text.</p>
+
+<p class="c005">A series of points, ... = some words which have been lost.</p>
+

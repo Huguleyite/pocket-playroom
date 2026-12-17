@@ -69,6 +69,7 @@ function renderPassage(){
   if(data.mode==='native')introduction.append(node('p',data.mapping_notice,{class:'small'}));
   if(data.study){const plain=data.study.claims[0],panel=node('section',null,{class:'panel plain-language',id:'plain-language'});panel.append(node('div','In plain language',{class:'claim-kind'}),node('p',plain.text),citationsLine(plain.citations,data.citations));introduction.append(panel);}
   else introduction.append(node('p',data.mode==='modern'?'Read the mapped source editions and any available studies below. No suggested rendering covers this entire selection yet.':'Read this edition in its own numbering.',{class:'summary'}));
+  if(data.investigation){const action=button('Investigate · Enoch and Jude',()=>window.Investigation?.open(data.investigation.passage_id,action,data.reference));introduction.append(action);}
   root.append(introduction);
   if(!data.study&&data.related_studies?.length){const related=node('section',null,{class:'panel'});related.append(node('h3','Studies within this selection'));data.related_studies.forEach(n=>related.append(button(n.reference+' · '+n.title,()=>openPassage(n.reference,'modern','nestle1904-xhtml'),'pilot')));root.append(related);}
   const evidenceHeading=node('section',null,{class:'evidence-heading'});evidenceHeading.append(node('h2',data.study?'Why we read it this way':'Explore the available evidence'),node('p','Explore the wording, context, and evidence.',{class:'small'}));root.append(evidenceHeading);
@@ -102,11 +103,12 @@ function renderPassage(){
     view.append(node('p','Edition text is preserved with editorial brackets. Superscripts, titles, and other edition material are identified separately. An edition is not an independent manuscript witness.',{class:'source-status'}));
     const grid=node('div',null,{class:'source-grid'});
     data.groups.forEach(group=>{const card=node('section',null,{class:'source-card'});card.append(node('h3',group.title),node('p',group.description,{class:'small'}));
+      if(group.source_notice){const info=group.source_notice;card.append(node('p',info.coverage,{class:'source-status'}),node('p',info.rights,{class:'small'}));const key=node('details');key.append(node('summary','Editorial symbols and source notices'));info.symbols.forEach(t=>key.append(node('p',t)));info.links.forEach(l=>key.append(node('p',null),node('a',l.title,{href:'/api/source?'+new URLSearchParams({path:l.path}),target:'_blank',rel:'noopener noreferrer'})));card.append(key);}
       (group.reference_statuses||[]).forEach(s=>card.append(node('p',`${s.reference}: ${s.status.replaceAll('_',' ')}. ${s.note}`,{class:'annotation'})));
       if(!group.rows.length)card.append(node('p','No text is separately numbered here in this edition. This is an edition observation, not a verified manuscript omission.'));
       group.rows.forEach(row=>{if(row.kind==='edition_material'){card.append(node('div',`Edition material: ${row.text}`,{class:'edition-material'}));return;}
         const section=node('div',null,{class:'source-row'});section.append(node('span',`${row.chapter}:${row.verse}`,{class:'verse-label'}));
-        const text=node('div',row.text,{class:'source-text',lang:group.source_id==='wlc-ebible'?'he':'grc',dir:group.source_id==='wlc-ebible'?'rtl':'ltr'});section.append(text);
+        const text=node('div',row.text,{class:'source-text',lang:group.language||(group.source_id==='wlc-ebible'?'he':'grc'),dir:group.source_id==='wlc-ebible'?'rtl':'ltr'});section.append(text);
         const loc=node('div',null,{class:'locator'});const raw=node('a','Inspect raw source',{href:'/api/source?'+new URLSearchParams({path:row.source_file}),target:'_blank',rel:'noopener noreferrer'});loc.append(raw,node('span',` · ${row.locator.type}: ${row.locator.value||row.locator.name}${row.locator.offset!==undefined?'; character offset '+row.locator.offset:''}`));section.append(loc);
         if(row.mapping_annotation)section.append(node('div',`Mapped from ${row.modern_reference}. ${row.mapping_annotation}`,{class:'annotation'}));
         row.annotations.forEach(a=>section.append(node('div',`Edition annotation (${a.role.replaceAll('_',' ')}): ${a.text}`,{class:'annotation'})));card.append(section);
@@ -122,7 +124,8 @@ function renderPassage(){
 function showWorkspace(mode){
   if(window.ReaderAnnotations&&!window.ReaderAnnotations.beforeNavigate()){status('Your reader note has unsaved edits. Open Save to resolve the warning before switching views.',true);return false;}
   if(window.PersonalStudy&&!window.PersonalStudy.beforeRestore()){status('Your note has unsaved edits. Open Save to resolve the warning before switching views.',true);return false;}
-  if(mode==='reader')$('corpus-count').textContent='WEB · ASV · KJV · Bible reader';else if(state.meta){const total=Object.values(state.meta.counts).reduce((n,c)=>n+(c.verse||0),0);$('corpus-count').textContent=`4 source editions · ${total.toLocaleString()} verse records · ${state.meta.studies.length} studies`;}
+  window.Investigation?.close(false);
+  if(mode==='reader')$('corpus-count').textContent='WEB · ASV · KJV · Bible reader';else if(state.meta){const total=Object.values(state.meta.counts).reduce((n,c)=>n+(c.verse||0),0);$('corpus-count').textContent=`4 original-language editions + Enoch English pilot · ${total.toLocaleString()} original-language verse records · ${state.meta.studies.length} studies`;}
   state.workspace=mode;document.body.dataset.workspace=mode;$('bible-reader').hidden=mode!=='reader';$('passage').hidden=mode==='reader';
   document.querySelector('.search-box').hidden=mode==='reader';$('search-results').hidden=true;$('personal-notebook').hidden=true;$('notebook-menu').hidden=false;$('notebook-menu').setAttribute('aria-expanded','false');
   $('open-reader').setAttribute('aria-pressed',String(mode==='reader'));$('open-study').setAttribute('aria-pressed',String(mode==='study'));
@@ -164,6 +167,7 @@ async function init(){
     (state.meta.word_studies||[]).forEach(e=>$('word-study').append(node('option',e.reference+' · '+e.title,{value:e.reference})));
     if(!state.meta.word_studies){$('word-study').disabled=true;$('open-word-study').disabled=true;$('word-study-help').textContent='Relaunch Word to the Wise to load the new word studies.';}
     $('open-word-study').addEventListener('click',()=>openPassage($('word-study').value,'modern','nestle1904-xhtml','words'));
+    $('open-enoch').addEventListener('click',()=>openPassage('1 Enoch 1','native','enoch-charles-spck-pg77935'));
     $('open-witnesses').addEventListener('click',()=>openWitnessLibrary());$('close-witnesses').addEventListener('click',()=>{closeWitnessLibrary();$('open-witnesses').focus();});
     $('witness-form').addEventListener('submit',e=>{e.preventDefault();openWitnessLibrary($('witness-query').value,$('witness-order').value);});
     $('witness-order').addEventListener('change',()=>openWitnessLibrary($('witness-query').value,$('witness-order').value));
