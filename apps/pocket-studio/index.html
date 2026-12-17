@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Pocket Studio</title>
-<link rel="stylesheet" href="beatmaker.css?v=phase4-1">
+<link rel="stylesheet" href="beatmaker.css?v=phase11-1">
 <link rel="stylesheet" href="workspace.css">
 <style>
 :root{--surface-1:#f3f2ee;--surface-2:#ffffff;--border:rgba(31,30,29,.15);--border-strong:rgba(31,30,29,.32);--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--bg-accent:#e4effb;--text-accent:#185fa5;--border-accent:#378add;--fill-accent:#2a7bd0;--font-mono:ui-monospace,Consolas,Menlo,monospace}
@@ -97,6 +97,7 @@ h1{font-size:18px;font-weight:600;margin:0}
 <link rel="stylesheet" href="materials.css">
 <link rel="stylesheet" href="chords.css">
 <link rel="stylesheet" href="rhythm.css?v=stacked-1">
+<link rel="canonical" href="https://pocketplayroom.com/apps/pocket-studio/">
 </head>
 <body>
 <main>
@@ -1297,7 +1298,7 @@ function build() {
 }
 build();
 </script>
-<script src="beatmaker.js?v=phase4-1"></script>
+<script src="beatmaker.js?v=phase11-1"></script>
 <script>
 beatmaker = createChordiallyBeatmaker({
   tempo:()=>S.bpm,
@@ -1318,11 +1319,14 @@ $('half').addEventListener('click',()=>beatmaker.half(S.half));
 </script>
 <script src="workspace.js"></script>
 <script src="appearance.js"></script>
-<script src="foundation.js"></script>
-<script src="chords.js"></script>
-<script src="rhythm-engine.js"></script>
+<script src="foundation.js?v=chords-undo-1"></script>
+<script src="chords.js?v=chords-undo-1"></script>
+<script src="rhythm-engine.js?v=phase11-1"></script>
 <script src="rhythm.js?v=stacked-1"></script>
 <script src="beat-studio.js?v=phase4-1"></script>
-<script src="studio-tools.js?v=studio-1"></script>
+<script src="studio-tools.js?v=phase12-1"></script>
+<script src="ideas.js?v=ideas-1"></script>
+<link rel="stylesheet" href="tool-screens.css?v=phase12-1">
+<script src="tool-screens.js?v=phase12-1"></script>
 </body>
 </html>

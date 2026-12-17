@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
+<meta name="robots" content="noindex, nofollow, noarchive">
 <title>Listen</title>
 <style>
 :root{--bg:#f5f3fa;--card:#fff;--ink:#1c1730;--dim:#6b6485;--line:#e0dbee;--acc:#6a45d1;--melt:#c2410c}
@@ -18,6 +18,7 @@ button,select,.file{font:inherit;border:1px solid var(--line);background:var(--c
 audio{width:100%;margin-top:8px}[hidden]{display:none!important}
 </style><style>:root{color-scheme:dark;--bg:#101620;--card:#1c2534;--ink:#e8eaf0;--dim:#acb6c8;--line:#46516a;--acc:#4fd1c5;--melt:#ffb347}body{background:#141c29!important;color:#e8eaf0!important;padding:12px!important;max-width:100%!important;margin:0!important}button,select,.file{background:linear-gradient(#414c61,#283246 55%,#17202d)!important;color:#e8eaf0!important;border-color:#65728a!important;box-shadow:inset 0 1px #fff4,0 3px 5px #000b!important}a{color:#4fd1c5}header.top>a,header.top>img{display:none}.seg{flex-wrap:wrap}.seg b{min-width:0}input,select{max-width:100%}#name{font-size:38px}.row{max-width:100%}nav a{display:none}</style></head><body>
 
+<button type="button" onclick="parent.pocketTools.closeTool('studio-listen')">Back to studio</button>
 <h1>Listen</h1><p>Hears it, names it. Works best on keys held a second or more.</p>
 <div class="row"><label class="file main">Open a recording<input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav" hidden></label><button id="live">Listen live</button></div>
 <p>Played chords are estimates. For a sung melody, these are suggested fitting chords, not detected chords.</p><div class="row"><label>Source <select id="source-kind"><option>Played chords</option><option>Sung melody · suggestions</option></select></label><label>Preview <select id="preview-sound"><option>Full piano</option><option>Warm pad</option><option>Low voicing</option></select></label><label>Register <input id="register" type="range" min="-12" max="12" step="12" value="0"></label></div><div class="row"><button id="all">Play all</button><button id="original">Original</button><button id="both">Original + chords</button><button id="stop-preview">Stop preview</button></div><div id="msg" role="status"></div>
@@ -66,7 +67,7 @@ function guessKey(t){const P=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,
 for(let k=0;k<12;k++){let s=0;for(let i=0;i<12;i++)s+=(t[(k+i)%12]-mt)*(P[i]-mp);if(s>bs){bs=s;best=k}}return best}
 </script>
 <script>
-const $=id=>document.getElementById(id);let ac,segs=[],stream,timer,rec=[],touched;
+const $=id=>document.getElementById(id);let ac,segs=[],stream,timer,rec=[],touched,liveNodes=[];
 const ctx=()=>{ac=ac||parent.pocketTools.audio().ctx;ac.resume();return ac};
 N.forEach((n,i)=>$('key').add(new Option(n+' major',i)));
 N.forEach((n,i)=>$('key').add(new Option(n+' minor',i+12)));
@@ -94,10 +95,10 @@ $('player').ontimeupdate=()=>{const t=$('player').currentTime,s=segs.find(s=>t>=
 function down(chunks,rate){const len=chunks.reduce((a,c)=>a+c.length,0),all=new Float32Array(len);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}
 const step=rate/SR,out=new Float32Array(Math.floor(len/step));for(let i=0;i<out.length;i++){const a=Math.floor(i*step),b=Math.max(a+1,Math.floor((i+1)*step));let v=0;for(let j=a;j<b;j++)v+=all[j];out[i]=v/(b-a)}return out}
 $('live').onclick=async()=>{
-if(stream){clearInterval(timer);stream.getTracks().forEach(t=>t.stop());stream=null;$('live').textContent='Listen live';const a=down(rec,ac.sampleRate);rec=[];finish(a);return}
-try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(x){$('msg').textContent='The microphone is blocked on this page. Record a voice memo and use Open a recording.';return}
+if(stream){clearInterval(timer);stream.getTracks().forEach(t=>t.stop());liveNodes.forEach(n=>n.disconnect());liveNodes=[];stream=null;$('live').textContent='Listen live';const a=down(rec,ac.sampleRate);rec=[];finish(a);return}
+try{stream=await parent.pocketTools.getMicrophone({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(x){$('msg').textContent='The microphone is blocked on this page. Record a voice memo and use Open a recording.';return}
 const a=ctx(),src=a.createMediaStreamSource(stream),proc=a.createScriptProcessor(4096,1,1),mute=a.createGain();mute.gain.value=0;src.connect(proc);proc.connect(mute).connect(a.destination);
-rec=[];segs=[];draw();$('player').hidden=true;$('live').textContent='Stop and chart it';$('msg').textContent='Listening...';
+liveNodes=[src,proc,mute];rec=[];segs=[];draw();$('player').hidden=true;$('live').textContent='Stop and chart it';$('msg').textContent='Listening...';
 proc.onaudioprocess=e=>{if(stream&&rec.length<5200)rec.push(e.inputBuffer.getChannelData(0).slice())};
 timer=setInterval(()=>{const need=Math.ceil(a.sampleRate*1.5/4096);if(rec.length<need)return;const s=down(rec.slice(-need),a.sampleRate);let c=new Array(12).fill(0),b=c.slice(),rms=0;
 for(let at=0;at+FFT<=s.length;at+=HOP){const f=frame(s,at);c=add(c,f.ch);b=add(b,f.bass);rms=Math.max(rms,f.rms)}if(rms<.006)return;const r=rank(c,b);show(r[0],label(r[0],b),label(r[1],b))},400)};

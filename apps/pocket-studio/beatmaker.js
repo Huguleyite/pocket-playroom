@@ -428,15 +428,15 @@ function plugins(master=false){
   draw();modal(master?'Beat plug-ins':`Plug-ins: ${P.pads[P.sel].name}`,list,picker,button('Hear selected pad',()=>hit(P.sel)));
 }
 function download(blob,name){const a=el('a',{href:URL.createObjectURL(blob),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);}
-async function exportBundle(){
-  const audio={};for(const p of P.pads)if(p.sample&&samples.has(p.sample)){const a=samples.get(p.sample);let s='';for(const b of new Uint8Array(a.bytes))s+=String.fromCharCode(b);audio[p.sample]={data:btoa(s),name:a.name};}
+async function exportBundle(options={}){
+  const audio={};for(const p of P.pads)if(p.sample&&samples.has(p.sample)){const a=samples.get(p.sample);if(options.binary){audio[p.sample]={data:a.bytes.slice(0),name:a.name};continue;}let s='';for(const b of new Uint8Array(a.bytes))s+=String.fromCharCode(b);audio[p.sample]={data:btoa(s),name:a.name};}
   return {project:JSON.parse(JSON.stringify(P)),audio,integration:{bassMode,enabled,bassTracks:JSON.parse(JSON.stringify(bassTracks)),mutedPads:[...mutedPads],bassMuted,repeatGrid,studioState:JSON.parse(JSON.stringify(studioState))}};
 }
 async function restoreBundle(bundle){
   if(!bundle?.project||!Array.isArray(bundle.project.pads)||!bundle.project.patterns)throw Error('Invalid beat project.');
   const next=sanitize(bundle.project),loading=new Map();
-  for(const p of next.pads)if(p.sample&&!loading.has(p.sample)){const a=bundle.audio?.[p.sample];if(!a||typeof a.data!=='string')throw Error('A saved beat sample is missing.');const bytes=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0)).buffer,decoder=new OfflineAudioContext(1,1,RATE);loading.set(p.sample,{bytes,name:String(a.name||'Imported sample'),buffer:await decoder.decodeAudioData(bytes.slice(0))});}
-  for(const [old,a]of loading){const id=crypto.randomUUID();await transaction('audio','readwrite',s=>s.put({bytes:a.bytes,name:a.name},id));samples.set(id,a);next.pads.forEach(p=>{if(p.sample===old)p.sample=id;});}
+  for(const p of next.pads)if(p.sample&&!loading.has(p.sample)){const a=bundle.audio?.[p.sample];if(!a||!(typeof a.data==='string'||a.data instanceof ArrayBuffer))throw Error('A saved beat sample is missing.');const bytes=typeof a.data==='string'?Uint8Array.from(atob(a.data),c=>c.charCodeAt(0)).buffer:a.data.slice(0),hash=await crypto.subtle.digest('SHA-256',bytes),id='studio-sample-'+Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join(''),decoder=new OfflineAudioContext(1,1,RATE);loading.set(p.sample,{id,bytes,name:String(a.name||'Imported sample'),buffer:samples.get(id)?.buffer||await decoder.decodeAudioData(bytes.slice(0))});}
+  for(const [old,a]of loading){const id=a.id;await transaction('audio','readwrite',s=>s.put({bytes:a.bytes,name:a.name},id));samples.set(id,a);next.pads.forEach(p=>{if(p.sample===old)p.sample=id;});}
   host.stop();remember();P=next;bindTempo();const s=bundle.integration||{};bassMode=['follow','pads','off','editable'].includes(s.bassMode)?s.bassMode:'follow';enabled=s.enabled!==false;loadExtras(s);selectedBar=0;changed();await flush();
 }
 async function saveProject(){
@@ -524,6 +524,8 @@ return {
     notify,
   },
   exportBundle,restoreBundle,
+  resetHistory:()=>{past.length=0;future.length=0;render();},
+  emptyBundle:()=>({project:defaults(),audio:{},integration:{bassMode:'off',enabled:false,bassTracks:Object.fromEntries(IDS.map(id=>[id,[]])),mutedPads:[],bassMuted:false,repeatGrid:.25,studioState:{version:1,follow:true,notes:Object.fromEntries(IDS.map(id=>[id,[]])),songSteps:[{pattern:'A',repeats:1}]}}}),
   ready:readyJob, events, schedule, seed, bassEvents, repeatTick, holding:()=>holds.size>0,
   snapshot:()=>JSON.parse(snapshot()),
   restoreSnapshot:s=>{past.length=0;future.length=0;restore(JSON.stringify(s));},

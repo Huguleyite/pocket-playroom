@@ -22,6 +22,7 @@
     $('studio-transpose').textContent = transpose > 0 ? '+' + transpose : transpose;
     const dirty = ready && !restoring && snapshot() !== last;
     $('studio-undo').disabled = !past.length && !dirty;
+    if($('phase2-undo'))$('phase2-undo').disabled=$('studio-undo').disabled;
     $('studio-redo').disabled = !future.length || dirty;
     savedStatus();
   }
@@ -98,6 +99,7 @@
     return true;
   }
   window.pocketStudio = {
+    refresh:syncControls,
     checkpoint:commit,
     resetHistory:()=>{clearTimeout(pending);past.length=0;future.length=0;last=snapshot();paint();},
     transpose,

@@ -82,8 +82,9 @@
   }
   const originalRender=render;
   render=()=>{originalRender();draw();};
-  const actions=[['Add','phase2-add',()=>show('Chord',{picker:true})],['Replace','phase2-replace',()=>show('Chord',{picker:true})],['Open voicing','phase2-voicing',()=>show('Chord',{voicing:true})],['Sound','phase2-sound',()=>show('Sound')],['Arp','phase2-arp',()=>show('Arp')]];
+  const actions=[['Add','phase2-add',()=>show('Chord',{picker:true})],['Replace','phase2-replace',()=>show('Chord',{picker:true})],['Remove','phase2-remove',()=>{preview=null;$('del').click();}],['Undo','phase2-undo',()=>$('studio-undo').click()],['Open voicing','phase2-voicing',()=>show('Chord',{voicing:true})],['Sound','phase2-sound',()=>show('Sound')],['Arp','phase2-arp',()=>show('Arp')]];
   for(const [label,id,action]of actions){const button=document.createElement('button');button.type='button';button.id=id;button.textContent=label;button.onclick=action;$('phase2-tools').append(button);}
+  $('phase2-undo').disabled=$('studio-undo').disabled;
   $('phase2-close').onclick=()=>sheet.close();
   sheet.addEventListener('close',()=>{if(picking||preview)openPicker(false);returnFocus?.isConnected&&returnFocus.focus({preventScroll:true});});
   window.pocketChords={open:show,close:()=>{if(sheet.open)sheet.close();},paint:index=>{playing=index;for(const card of $('phase2-cards').children)card.classList.toggle('playing',+card.dataset.chordCard===index);},inspect:()=>({open:sheet.open,panel:activePanel,selected:S.cur,count:S.chords.length})};
