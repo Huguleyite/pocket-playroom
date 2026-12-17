@@ -44,3 +44,7 @@ Command an enchanted checkers army through five sectors and the Boss Commander. 
 The complete game and artwork are embedded in one HTML file. The optional local Archmage preview is not subscriber verification; no live Beehiiv verification endpoint or ad provider is configured. No email is collected by the default configuration.
 
 Authoring sources are in `Game-Development/Pocket-Playroom` and the sibling `Hex-Gambit` project. This release adds Hex-Gambit, its showcase images, and shared navigation while preserving the other published game runtimes. Collection checks covered six viewport sizes, image loading, instructions, repository-subpath launch, saves/reload, return links, three-game navigation, and Pocket Games/Night Play preservation.
+
+## Apps
+
+The Apps section at `/apps/` contains Pocket Studio, Word to the Wise, VIN Check, and Unfold. Pocket Studio, Word to the Wise, and Unfold are in development. Actual app screenshots live in `assets/apps/`. The apps use the same origin and storage keys as their former testing locations, preserving browser saves. VIN Check dark mode remains a separate follow-up.

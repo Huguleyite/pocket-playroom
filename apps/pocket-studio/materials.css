@@ -1,0 +1,27 @@
+/* Chordially's tactile materials, recolored for Pocket Studio. Preview only. */
+.c{background-image:url('assets/panel-grain.svg'),linear-gradient(120deg,#252d3c 0%,#1a2130 48%,#121824 100%);background-size:160px,auto;border:1px solid #44516a;border-bottom-color:#101722;box-shadow:inset 0 1px 0 #ffffff26,inset 1px 0 0 #ffffff0c,inset 0 -1px 0 #000b,0 3px 5px #0009,0 12px 25px #0007}
+.c:before{display:block;background:linear-gradient(180deg,#ffffff09,transparent 70px)}
+#transport-section{background-image:url('assets/panel-grain.svg'),linear-gradient(120deg,#283143f7,#151c29fc);background-size:160px,auto}
+h1,.h{text-shadow:0 2px 2px #0009}
+button,select,.phase1-key button,#beatmaker .bm-pads button,#lane .sl{background:linear-gradient(#414c61,#2c3548 48%,#1a2230);border:1px solid #69768c;border-bottom-color:#111925;box-shadow:inset 0 1px 1px #ffffff42,inset 0 -2px 2px #000b,0 2px 3px #000b,0 5px 8px #0005;text-shadow:0 1px 1px #000b}
+button:hover{background:linear-gradient(#4c5c70,#344358 48%,#243343);border-color:#9dded8}
+.phase1-key{background:linear-gradient(#090e17,#182130);border-color:#405069;box-shadow:inset 0 2px 5px #000c,0 1px 0 #ffffff1a}
+.phase1-key button{border-radius:5px}
+input[type=number],input[type=text],#beatmaker .bm-field>input{background:linear-gradient(#0d121b,#222b3a);border-color:#46516a;box-shadow:inset 0 2px 5px #000c,0 1px 0 #ffffff24}
+#transport-section #bpm{appearance:textfield}
+#transport-section #bpm::-webkit-inner-spin-button,#transport-section #bpm::-webkit-outer-spin-button{appearance:none;margin:0}
+input[type=range]{background:linear-gradient(#080e15,#34404c);box-shadow:inset 0 1px 3px #000e,0 1px 0 #ffffff35}
+input[type=range]::-webkit-slider-thumb{background:linear-gradient(#a1f0e7,#4fd1c5 45%,#217d78);border-color:#69dcd1;box-shadow:0 2px 4px #000c,inset 0 1px 1px #fff8}
+.on,#beatmaker button[aria-pressed=true],#layout-lock[aria-pressed=false]{color:#ffe1ad!important;border-color:#ffc778!important;background:linear-gradient(#775226,#4b3318 48%,#30200e)!important;box-shadow:inset 0 1px 1px #ffe0a875,inset 0 -2px 3px #251000c9,0 0 3px #ffb3478c,0 0 12px #ffb34725,0 3px 5px #000b}
+#transport-section #play{background:linear-gradient(#ffda95,#ffb347 48%,#c17b20);border-color:#ffdda0;border-bottom-color:#734817;color:#201405;box-shadow:inset 0 1px 1px #fffbd7b0,inset 0 -2px 2px #70441599,0 2px 3px #000b,0 5px 8px #0005;text-shadow:0 1px 0 #fff4}
+#lane{background:linear-gradient(#090f18,#101723);border-color:#37435a;box-shadow:inset 0 2px 5px #000b,0 1px 0 #ffffff18}
+#lane .sl{color:#ffd18a;box-shadow:inset 0 1px 1px #ffffff35,inset 0 -3px 3px #000b,0 3px 6px #0009}
+#beatmaker #bm-steps{background:linear-gradient(#080d15,#121b28);box-shadow:inset 0 3px 9px #000d,0 1px 0 #ffffff25;border-color:#39485d}
+#beatmaker .bm-step-row button.on{background:linear-gradient(#ffda91,#ffb347 48%,#b57622)!important;box-shadow:inset 0 1px 1px #fff8,inset 0 -2px 2px #59350aa8,0 0 9px #ffb34735,0 2px 4px #000a;color:#211607!important}
+#appearance-panel{background-image:url('assets/panel-grain.svg'),linear-gradient(#273244,#141c29);box-shadow:inset 0 1px 0 #ffffff25,0 10px 30px #000b}
+@media(hover:hover) and (pointer:fine){
+ body :is(button,#beatmaker button,#layout-lock):not(:disabled):not(.layout-handle):hover{transform:translateY(-4px);border-color:#a2e8df!important;box-shadow:inset 0 1px 1px #fff8,inset 0 -2px 1px #0009,0 8px 0 #0b1420,0 13px 13px #0009!important}
+}
+body :is(button,#beatmaker button,#layout-lock):not(:disabled):not(.layout-handle):focus-visible{border-color:#a2e8df!important;box-shadow:inset 0 1px 1px #fff8,inset 0 -2px 1px #0009,0 8px 0 #0b1420,0 13px 13px #0009!important}
+body :is(button,#beatmaker button,#layout-lock):not(:disabled):not(.layout-handle):active{transform:translateY(2px);box-shadow:inset 0 3px 5px #000c,0 1px 1px #fff2!important}
+@media(prefers-reduced-motion:reduce){body :is(button,#beatmaker button,#layout-lock):not(:disabled):not(.layout-handle):is(:hover,:focus-visible,:active){transform:none!important}}

@@ -1,0 +1,28 @@
+
+:root{--surface-1:#0e1016;--surface-2:#161a24;--border:#262c3b;--border-strong:#3b455c;--text-primary:#e8eaf0;--text-secondary:#a2aabe;--bg-accent:#302617;--text-accent:#ffb347;--border-accent:#ffb347;--fill-accent:#ffb347}
+html{background:#0e1016}body{padding:12px 10px 30px;color:#e8eaf0}body main{max-width:760px}
+.phase1-review{color:#4fd1c5;font-size:12px;margin-bottom:10px;letter-spacing:.04em}
+.c{background:#161a24;border-color:#262c3b;box-shadow:0 5px 18px #0003;border-radius:12px}.c:before{display:none}
+button,select,input[type=number],input[type=text],#beatmaker .bm-field>input{background:#1d2331;color:#e8eaf0;border-color:#3b455c;box-shadow:inset 0 1px 0 #ffffff09,0 2px 3px #0003;text-shadow:none;min-height:38px}
+button:hover{background:#293246;border-color:#4fd1c5}button:focus-visible,select:focus-visible,input:focus-visible{outline-color:#4fd1c5}
+input[type=range],input[type=checkbox]{accent-color:#4fd1c5}
+h1{font-size:22px;letter-spacing:-.4px;text-shadow:none}.h{text-shadow:none;color:#e8eaf0}
+#transport-section{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:12px;padding:14px 12px;background:#161a24f5;backdrop-filter:blur(14px)}
+#transport-section>h1{flex:1}#studio-header-actions{margin-left:auto}#transport-section>.r{width:100%;gap:8px;align-items:center}
+#transport-section #play{background:#ffb347;color:#191309;border-color:#ffb347;box-shadow:none;flex:1;min-width:92px;font-weight:600}
+#transport-section label{font-size:12px;color:#a2aabe;display:flex;gap:5px;align-items:center}#transport-section #bpm{width:58px;padding:5px}
+.phase1-key{display:flex;gap:5px;align-items:center;border:1px solid #3b455c;background:#10141d;border-radius:8px;padding:2px}
+.phase1-key button{padding:3px 8px;min-height:32px;min-width:28px;background:transparent;border:0;box-shadow:none}.phase1-key span{font-size:12px;white-space:nowrap}.phase1-key strong{color:#ffb347;font-weight:500}
+.phase1-foundation{width:100%;display:flex;gap:6px;align-items:center}.phase1-foundation>button{padding:4px 8px;font-size:12px}.phase1-save{font-size:11px;color:#4fd1c5;margin-left:auto}
+#transport-end{flex:1;justify-content:flex-end}#transport-section #half{font-size:12px;padding:4px 8px}#transport-section #swing{width:65px!important}
+#appearance-panel{background:#161a24;border-color:#3b455c}.studio-wallpaper{opacity:.28}
+#lane{background:#0e1016;border-color:#262c3b;box-shadow:none}#lane .sl{background:#1d2331;border-color:#3b455c;color:#ffb347;box-shadow:none}
+#chord-editor{border-color:#262c3b}#beatmaker .bm-group{border-color:#262c3b;background:#121722}#beatmaker #bm-steps{background:#0e1016;border-color:#262c3b;box-shadow:none}
+#beatmaker .bm-step-row button.on{background:#ffb347!important;color:#17120b!important;border-color:#ffb347!important}#beatmaker #bm-record{color:#ff6b9d}
+#studio-sound-design{border-color:#262c3b}#beatmaker .bm-pads button{background:#1d2331;border-color:#3b455c;color:#e8eaf0}
+.on,#beatmaker button[aria-pressed=true],#layout-lock[aria-pressed=false]{color:#ffb347!important;border-color:#ffb347!important;background:#302617!important;box-shadow:none}
+#transport-section #play{flex:1 1 84px;min-width:84px;padding:6px}#transport-section #bpm{width:44px}.phase1-key button{min-width:22px;padding:3px 5px}
+@media(max-width:480px){#transport-section{padding:12px 10px}h1{font-size:20px}.phase1-foundation{gap:5px}.phase1-key button{padding:3px 5px}.phase1-key{gap:3px}#transport-section .phase1-save{font-size:10px}.c{padding:12px 10px}}
+/* Let unlocked sections move through the header area without an overlay blocking handles. */
+body:has(#layout-lock[aria-pressed=false]) #transport-section{position:relative}
+#studio-save[data-state=failed]{color:#ff9dbb}
