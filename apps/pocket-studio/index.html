@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Pocket Studio</title>
-<link rel="stylesheet" href="beatmaker.css?v=phase11-1">
+<link rel="stylesheet" href="beatmaker.css?v=keep-feel-1">
 <link rel="stylesheet" href="workspace.css">
 <style>
 :root{--surface-1:#f3f2ee;--surface-2:#ffffff;--border:rgba(31,30,29,.15);--border-strong:rgba(31,30,29,.32);--text-primary:#1f1e1d;--text-secondary:#5f5e5a;--bg-accent:#e4effb;--text-accent:#185fa5;--border-accent:#378add;--fill-accent:#2a7bd0;--font-mono:ui-monospace,Consolas,Menlo,monospace}
@@ -95,7 +95,7 @@ h1{font-size:18px;font-weight:600;margin:0}
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="foundation.css">
 <link rel="stylesheet" href="materials.css">
-<link rel="stylesheet" href="chords.css">
+<link rel="stylesheet" href="chords.css?v=reorder-1">
 <link rel="stylesheet" href="rhythm.css?v=stacked-1">
 <link rel="canonical" href="https://pocketplayroom.com/apps/pocket-studio/">
 </head>
@@ -369,7 +369,17 @@ function rowSteps(row) {
   const st = S.styles[S.style];
   return row === 'snare' ? (S.half ? st.snareHalf : st.snareFull) : st[row];
 }
-function buildLoop(){return window.pocketRhythm?.active()?pocketRhythm.buildLoop():buildLegacyLoop();}
+let patternTestRhythm=null;
+function buildLoop(){if(patternTestRhythm)return patternTestRhythm.mode==='rhythm'?PocketRhythmCore.build(patternTestRhythm):buildLegacyLoop();return window.pocketRhythm?.active()?pocketRhythm.buildLoop():buildLegacyLoop();}
+function buildPatternTest(chord){
+  const rhythm=window.pocketRhythm?.snapshot(),original=S.chords;
+  try{
+    patternTestRhythm=rhythm;
+    S.chords=original.map((c,i)=>i===S.cur?mk([...chord.notes],c.bars,chord.def,chord):c);
+    if(rhythm)patternTestRhythm=PocketRhythmCore.fillVacantSlots(rhythm);
+    return buildLoop();
+  }finally{S.chords=original;patternTestRhythm=null;}
+}
 function buildLegacyLoop() {
   const spans = [], events = [];
   let beats = 0;
@@ -652,15 +662,16 @@ function ensureAudio() {
 const beatNow = () => play.anchorBeat + (actx.currentTime - play.anchorTime) * play.bpm / 60;
 function tick() {
   if (!actx) return;
+  if(play?.testLoop && beatNow()>=play.testLoop.L){stopPlay();return;}
   if (beatmaker) beatmaker.repeatTick(actx.currentTime, actx.currentTime + .06);
   if (!play) {
     if (!beatmaker || !beatmaker.holding()) { clearInterval(schedulerTimer); schedulerTimer = null; }
     return;
   }
   const spb = 60 / play.bpm;
-  const horizon = beatNow() + (document.hidden ? 1.6 : 0.15) / spb;
+  const horizon = Math.min(play.testLoop?.L??Infinity,beatNow() + (document.hidden ? 1.6 : 0.15) / spb);
   if (play.sched >= horizon) return;
-  const loop = play.loop = buildLoop();
+  const loop = play.loop = play.testLoop || buildLoop();
   let guard = 0;
   while (play.sched < horizon - 1e-9 && guard++ < 64) {
     let rel = play.sched - play.loopStart;
@@ -677,6 +688,7 @@ function tick() {
 function paint() {
   if (!play) return;
   const loop = play.loop, b = beatNow();
+  if(play.testLoop && b>=loop.L){stopPlay();return;}
   let playing = -1;
   if (b >= 0) { const rel = ((b - play.loopStart) % loop.L + loop.L) % loop.L; const sp = loop.spans.find(x => rel >= x.start && rel < x.start + x.len); if (sp) playing = sp.index; }
   [...$('lane').children].forEach((el, i) => el.classList.toggle('play', i === playing));
@@ -685,14 +697,15 @@ function paint() {
   if(window.pocketRhythm)pocketRhythm.paint(b);
   play.frame = requestAnimationFrame(paint);
 }
-function startPlay() {
+function startPlay(options={}) {
   if (play) return;
   if (beatmaker && !beatmaker.inspect().ready) { $('msg').textContent = 'Loading the saved beat…'; return; }
   ensureAudio();
   const graph = createGraph(actx, limiter, 0.65);
-  play = {graph, bpm:S.bpm, anchorBeat:0, anchorTime:actx.currentTime + 0.1, loopStart:0, sched:0};
+  play = {graph, bpm:S.bpm, anchorBeat:0, anchorTime:actx.currentTime + 0.1, loopStart:0, sched:0,testLoop:options.testLoop||null};
   tick(); wakeScheduler(); paint();
   $('play').innerHTML = '&#9632;&#xFE0E; Stop'; $('play').classList.add('on');
+  if(play.testLoop)$('test-pattern').textContent='Stop test';
 }
 function stopPlay() {
   if (beatmaker) beatmaker.stop();
@@ -702,6 +715,7 @@ function stopPlay() {
   g.master.gain.setValueAtTime(g.master.gain.value, now); g.master.gain.setTargetAtTime(0, now, 0.015);
   setTimeout(() => { g.master.disconnect(); PARTS.forEach(([id]) => { try { g.buses[id].lfo.stop(); } catch (e) {} }); }, 200);
   play = null;
+  $('test-pattern').textContent='Test pattern once';
   [...$('lane').children].forEach(el => el.classList.remove('play'));
   if(window.pocketChords)pocketChords.paint(-1);
   if(window.pocketRhythm)pocketRhythm.paint(null);
@@ -720,6 +734,7 @@ function auditionNote(midi) {
   sounds.forEach((s, i) => voice(actx, auditionGraph.buses.chords.input, s, midi, actx.currentTime + 0.01, 0.9, layerLevel(sounds, i), S.parts.chords.shape));
 }
 function audition(chord) {
+  if(play?.testLoop)stopPlay();
   ensureAudio();
   const now = actx.currentTime;
   if (auditionChord) { auditionChord.gain.setTargetAtTime(0, now, 0.03); }
@@ -1202,9 +1217,27 @@ function renderPreviewBar() {
   $('vrow').querySelector('[data-v2=open]').setAttribute('aria-pressed', !!shown().closed);
   $('vrow').querySelector('[data-v2=open]').classList.toggle('on', !!shown().closed);
   $('add').setAttribute('aria-disabled', !has || !!full); $('repl').setAttribute('aria-disabled', !has);
+  const next=$('keep-next');
+  if(next){const canAdvance=S.cur+1<S.chords.length||S.chords.length<(window.pocketRhythm?.chordLimit()||8);next.textContent=canAdvance?'Keep & next chord':'Keep chord';next.disabled=!has&&(!canAdvance||!target.notes.length);next.title=canAdvance?'Keep this chord in the current slot and choose the next chord here.':'Keep this chord in the final slot. The pattern is full.';}
+}
+function keepNextChord(){
+  const candidate=preview,limit=window.pocketRhythm?.chordLimit()||8,historical=window.pocketRhythm?.snapshot().historical;
+  if(!shown().notes.length){$('pvmsg').textContent='Pick a chord first.';return;}
+  const append=S.cur===S.chords.length-1&&S.chords.length<limit;
+  if(append&&window.pocketRhythm&&!pocketRhythm.beforeStructureChange())return;
+  if(!append)window.pocketStudio?.checkpoint();
+  stopPlay();
+  const kept=S.cur;
+  if(candidate){S.chords[kept]=mk([...candidate.notes],cur().bars,candidate.def,candidate);remember(candidate);}
+  if(append)S.chords.push(mk([],historical?+$('len').value:1));
+  if(S.cur+1<S.chords.length)S.cur++;
+  preview=null;picking=true;$('picker').hidden=false;$('pick').textContent='Close chord picker';$('pick').setAttribute('aria-expanded','true');
+  renderPicker();render();save();
+  $('pvmsg').textContent=S.cur!==kept?`Chord ${kept+1} kept. Choose chord ${S.cur+1}.`:`Chord ${kept+1} kept. Your pattern is full.`;
 }
 function usePreview(replace) {
   if (!preview || !preview.notes.length) { $('pvmsg').textContent = 'Pick a chord first.'; return; }
+  if(play?.testLoop)stopPlay();
   if(!replace&&cur().notes.length&&S.chords.length>=(window.pocketRhythm?.chordLimit()||8)){$('pvmsg').textContent='The loop is full. Use Replace, or remove a chord.';return;}
   if(!replace&&cur().notes.length&&window.pocketRhythm&&!pocketRhythm.beforeStructureChange())return;
   const chord = preview;
@@ -1217,6 +1250,7 @@ function usePreview(replace) {
   $('pvmsg').textContent = `${chordLabel(chord)} is in slot ${S.cur + 1}.`;
 }
 function openPicker(open) {
+  if(play?.testLoop)stopPlay();
   const dropped = !open && preview && preview.notes.length ? chordLabel(preview) : '';
   picking = open; preview = null; $('pvmsg').textContent = '';
   $('loopmsg').textContent = dropped ? `${dropped} was only a preview and was not added.` : '';
@@ -1236,10 +1270,13 @@ function buildPicker() {
   $('pick').addEventListener('click', () => openPicker(!picking));
   document.querySelectorAll('#vrow [data-v2]').forEach(b => b.addEventListener('click', () => reshape(b.dataset.v2)));
   $('fav').addEventListener('click', toggleFav);
-  $('back').addEventListener('click', () => { preview = null; $('pvmsg').textContent = ''; render(); });
+  $('back').addEventListener('click', () => { if(play?.testLoop)stopPlay();preview = null; $('pvmsg').textContent = ''; render(); });
   $('hear').addEventListener('click', () => { if (shown().notes.length) audition(shown()); });
+  const test=document.createElement('button');test.id='test-pattern';test.type='button';test.textContent='Test pattern once';test.title='Play the current pattern once with this chord in the selected slot, without replacing it.';$('hear').after(test);
+  test.addEventListener('click',()=>{if(play?.testLoop){stopPlay();return;}if(!shown().notes.length){$('pvmsg').textContent='Pick a chord first.';return;}const loop=buildPatternTest(shown());stopPlay();if(auditionChord)auditionChord.gain.setTargetAtTime(0,actx.currentTime,.015);startPlay({testLoop:loop});if(play?.testLoop)$('pvmsg').textContent=`Testing ${chordLabel(shown())} in slot ${S.cur+1}. Your pattern has not been changed.`;});
   $('add').addEventListener('click', () => usePreview(false));
   $('repl').addEventListener('click', () => usePreview(true));
+  const next=document.createElement('button');next.id='keep-next';next.type='button';next.textContent='Keep & next chord';next.addEventListener('click',keepNextChord);$('repl').after(next);
 }
 function build() {
   buildKeyboard();
@@ -1320,11 +1357,11 @@ $('half').addEventListener('click',()=>beatmaker.half(S.half));
 <script src="workspace.js"></script>
 <script src="appearance.js"></script>
 <script src="foundation.js?v=chords-undo-1"></script>
-<script src="chords.js?v=chords-undo-1"></script>
-<script src="rhythm-engine.js?v=phase11-1"></script>
+<script src="chords.js?v=test-pattern-1"></script>
+<script src="rhythm-engine.js?v=fourth-slot-1"></script>
 <script src="rhythm.js?v=stacked-1"></script>
 <script src="beat-studio.js?v=phase4-1"></script>
-<script src="studio-tools.js?v=phase12-1"></script>
+<script src="studio-tools.js?v=direct-wav-1"></script>
 <script src="ideas.js?v=ideas-1"></script>
 <link rel="stylesheet" href="tool-screens.css?v=phase12-1">
 <script src="tool-screens.js?v=phase12-1"></script>

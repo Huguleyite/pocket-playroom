@@ -85,6 +85,8 @@
 #studio-portable input[type=text],#studio-idea-name{max-width:100%;width:160px}
 #studio-portable .r{margin-top:12px}
 #studio-listen-open{margin-bottom:12px}
+.studio-feel-row{display:flex;gap:8px;flex-wrap:wrap;width:100%;margin:5px 0}
+.studio-feel-row>button:first-child{flex:1;text-align:left;min-width:135px}
 @media(max-width:480px){.studio-tool iframe{height:850px}#studio-portable label{max-width:100%}}
 #studio-ideas{border-top:1px solid #46516a;margin-top:14px;padding:14px 0}
 #studio-ideas>summary{cursor:pointer;font-weight:600;min-height:36px}

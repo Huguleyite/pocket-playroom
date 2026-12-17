@@ -1,4 +1,6 @@
 #phase2-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.phase2-card>.phase2-move-handle{font-size:10px;min-height:30px;padding:2px;width:100%;color:#aebdce;touch-action:pan-y;cursor:grab}
+.phase2-card.phase2-moving{outline:2px solid #4fd1c5}
 .phase2-card{background:linear-gradient(#343f53,#1c2638);border:1px solid #54637d;border-bottom-color:#111a29;border-radius:8px;padding:4px;box-shadow:inset 0 1px 1px #ffffff40,0 3px 5px #000b;min-width:0}
 .phase2-card.selected{border-color:#ffc778;background:linear-gradient(#6a4821,#32230f);box-shadow:inset 0 1px 1px #ffe2a966,0 0 10px #ffb34728,0 3px 5px #0009}
 .phase2-card>button{display:block;width:100%;min-height:48px;border:0;background:transparent;box-shadow:none;padding:3px 0;color:#ffe0ab;white-space:nowrap}

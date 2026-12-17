@@ -25,7 +25,24 @@
     if(doc.lengthSteps>64||doc.lengthSteps%16||!Array.isArray(doc.bars)||doc.bars.length!==doc.lengthSteps/16)return false;
     return doc.bars.every(list=>Array.isArray(list)&&list.length<=16&&list.every((h,i)=>Number.isInteger(h.start)&&h.start>=0&&Number.isInteger(h.len)&&h.len>=1&&h.start+h.len<=16&&Number.isInteger(h.chordIndex)&&h.chordIndex>=0&&h.chordIndex<chords.length&&typeof h.ghost==='boolean'&&typeof h.holdToNext==='boolean'&&['block','arp','strum'].includes(h.style)&&(i===0||list[i-1].start+list[i-1].len<=h.start)));
   }
+  function fillVacantSlots(doc){
+    if(doc.mode!=='rhythm')return doc;
+    let at=0;
+    const missing=S.chords.map((c,i)=>{const outside=doc.historical&&at>=doc.lengthSteps;if(c.notes.length)at+=Math.round(c.bars*16);return c.notes.length&&(!doc.references?.[i]?.notes.length||outside)&&!doc.bars.some(list=>list.some(h=>h.chordIndex===i))?i:-1;}).filter(i=>i>=0);
+    if(!missing.length)return doc;
+    if(!doc.historical){const next=clone(doc);for(const i of missing)if(!next.bars[i].length)next.bars[i]=[hit(0,16,i)];return next;}
+    const proposed=migrate(true),previous=clone(doc);delete previous.previousRhythm;
+    if(proposed.mode==='rhythm'){
+      const next=clone(doc);next.lengthSteps=Math.max(doc.lengthSteps,proposed.lengthSteps);
+      while(next.bars.length<next.lengthSteps/16)next.bars.push([]);
+      for(let b=0;b<proposed.bars.length;b++)for(const h of proposed.bars[b])if(missing.includes(h.chordIndex))next.bars[b].push(clone(h));
+      next.bars.forEach(list=>list.sort((a,b)=>a.start-b.start));
+      if(valid(next))return next;
+    }
+    proposed.previousRhythm=previous;return proposed;
+  }
   function reconcile(doc){
+    doc=fillVacantSlots(doc);
     if(doc.signature===signature())return doc;
     if(doc.mode==='legacy'){
       const total=S.chords.reduce((n,c)=>n+(c.notes.length?Math.round(c.bars*16):0),0),cycle=total?total*16/gcd(total,16):16,beat=beatmaker?Math.round(beatmaker.length()*4):16;
@@ -88,5 +105,5 @@
     }
     events.sort((a,b)=>a.t-b.t);return {L,events,spans};
   }
-  window.PocketRhythmCore={clone,signature,hit,migrate,fresh,valid,reconcile,build};
+  window.PocketRhythmCore={clone,signature,hit,migrate,fresh,valid,reconcile,build,fillVacantSlots};
 })();
