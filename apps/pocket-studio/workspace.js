@@ -11,7 +11,7 @@
     if(saved){const ids=definitions.map(([id])=>id);prefs={order:[...new Set([...(Array.isArray(saved.order)?saved.order:[]).filter(id=>ids.includes(id)),...ids])],keyboard:saved.keyboard!==false,locked:saved.locked!==false};}
   } catch(e) {}
   function save(){
-    prefs.order=[...root.children].filter(e=>sections.includes(e)).map(e=>e.id);
+    prefs.order=[...root.childNodes].map(e=>sections.includes(e)?e.id:e.workspaceSectionId&&document.getElementById(e.workspaceSectionId)?.parentElement!==root?e.workspaceSectionId:null).filter(id=>definitions.some(([known])=>known===id));
     try{localStorage.setItem(key,JSON.stringify(prefs));}catch(e){status.textContent='Layout cannot be saved in this browser.';}
   }
   function paint(){
@@ -72,12 +72,13 @@
   document.addEventListener('pointercancel',cancelDrag);
   addEventListener('blur',cancelDrag);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelDrag();});
-  lock.onclick=()=>{cancelDrag();prefs.locked=!prefs.locked;paint();save();status.textContent=prefs.locked?'Layout locked.':'Layout unlocked. Use a section handle or Move up / Move down.';};
+  lock.onclick=()=>{dispatchEvent(new Event('chordially:layout-before-change'));cancelDrag();prefs.locked=!prefs.locked;paint();save();status.textContent=prefs.locked?'Layout locked.':'Layout unlocked. Use a section handle or Move up / Move down.';dispatchEvent(new Event('chordially:layout-changed'));};
   document.getElementById('keyboard-toggle').onchange=e=>{prefs.keyboard=e.target.checked;paint();save();};
   document.getElementById('keyboard-section-toggle').onclick=()=>{prefs.keyboard=!prefs.keyboard;paint();save();};
   document.getElementById('restore-default-layout').onclick=()=>{
+    dispatchEvent(new Event('chordially:layout-before-change'));
     cancelDrag();for(const section of sections)root.appendChild(section);
-    prefs.keyboard=true;prefs.locked=true;paint();save();status.textContent='Default order restored. Keyboard shown. Layout locked.';
+    prefs.keyboard=true;prefs.locked=true;paint();save();status.textContent='Default order restored. Keyboard shown. Layout locked.';dispatchEvent(new Event('chordially:layout-changed'));
   };
   for(const id of prefs.order)root.appendChild(document.getElementById(id));
   paint();

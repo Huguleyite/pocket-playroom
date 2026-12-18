@@ -98,7 +98,36 @@
   const song=E('details',{id:'bm-song'});song.innerHTML='<summary>Song builder</summary><p class="note">Chord loop repeats underneath the chain. Up to 64 steps.</p><div class="r"><button type="button" id="bm-play-pattern">Play pattern</button><button type="button" id="bm-play-song">Play song</button></div><div id="bm-song-steps"></div><button type="button" id="bm-song-add">Add step</button>';
   advanced.querySelector('.bm-settings').append(song);
   function songSteps(){const s=state();if(!Array.isArray(s.songSteps))s.songSteps=(project().song.length?project().song:['A']).map(pattern=>({pattern,repeats:1}));s.songSteps=s.songSteps.slice(0,64).filter(n=>IDS.includes(n.pattern)).map(n=>({pattern:n.pattern,repeats:clamp(Math.round(+n.repeats)||1,1,16)}));return s.songSteps;}
-  function drawSong(){const p=project();$('play-pattern').setAttribute('aria-pressed',String(p.mode!=='song'));$('play-song').setAttribute('aria-pressed',String(p.mode==='song'));$('song-add').disabled=songSteps().length>=64;$('song-steps').replaceChildren(...songSteps().map((step,i)=>{const row=E('div',{className:'studio-song-row'}),pick=E('select',{'ariaLabel':'Song step '+(i+1)+' pattern'}),repeat=E('input',{type:'number',min:1,max:16,value:step.repeats,ariaLabel:'Song step '+(i+1)+' repeats',style:'width:70px'});pick.replaceChildren(...IDS.map(id=>E('option',{value:id,textContent:'Pattern '+id})));pick.value=step.pattern;pick.onchange=()=>change(()=>{songSteps()[i].pattern=pick.value;});repeat.onchange=()=>change(()=>{songSteps()[i].repeats=clamp(+repeat.value||1,1,16);});row.append(E('span',{textContent:String(i+1)}),pick,E('span',{textContent:'×'}),repeat,B('Remove',()=>change(()=>{songSteps().splice(i,1);})));return row;}));}
+  function drawSong(){
+    const p=project(),steps=songSteps(),list=$('song-steps');
+    $('play-pattern').setAttribute('aria-pressed',String(p.mode!=='song'));$('play-song').setAttribute('aria-pressed',String(p.mode==='song'));$('song-add').disabled=steps.length>=64;
+    while(list.children.length>steps.length)list.lastElementChild.remove();
+    steps.forEach((step,i)=>{
+      let row=list.children[i];
+      if(!row){
+        row=E('div',{className:'studio-song-row'});
+        const pick=E('select',{ariaLabel:'Song step '+(i+1)+' pattern'}),repeat=E('input',{type:'text',inputMode:'numeric',pattern:'[0-9]+',ariaLabel:'Song step '+(i+1)+' repeats',style:'width:70px'});
+        repeat.setAttribute('role','spinbutton');repeat.setAttribute('aria-valuemin','1');repeat.setAttribute('aria-valuemax','16');
+        pick.append(...IDS.map(id=>E('option',{value:id,textContent:'Pattern '+id})));
+        pick.onchange=()=>change(()=>{songSteps()[i].pattern=pick.value;});
+        repeat.oninput=()=>{repeat.dataset.draft=repeat.value;if(/^\d+$/.test(repeat.value))repeat.setAttribute('aria-valuenow',String(+repeat.value));else repeat.removeAttribute('aria-valuenow');};
+        const commitRepeat=()=>{if(!('draft' in repeat.dataset)&&repeat.value===repeat.dataset.modelValue)return;const value=clamp(+repeat.value||1,1,16);delete repeat.dataset.draft;change(()=>{songSteps()[i].repeats=value;});};
+        repeat.onchange=commitRepeat;repeat.onblur=commitRepeat;
+        repeat.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();repeat.value=clamp((+repeat.value||1)+(e.key==='ArrowUp'?1:-1),1,16);repeat.dataset.draft=repeat.value;commitRepeat();}};
+        row.append(E('span',{textContent:String(i+1)}),pick,E('span',{textContent:'×'}),repeat,B('Remove',()=>change(()=>{songSteps().splice(i,1);})));list.append(row);
+      }
+      const pick=row.querySelector('select'),repeat=row.querySelector('input');
+      if(pick.value!==step.pattern)pick.value=step.pattern;
+      // Retain the actual focused input, its draft and native caret on redraw.
+      const sameModel=repeat.dataset.modelValue===String(step.repeats);
+      if(!sameModel||(document.activeElement!==repeat&&!('draft' in repeat.dataset))){
+        if(repeat.value!==String(step.repeats))repeat.value=step.repeats;
+      }
+      if(!sameModel)delete repeat.dataset.draft;
+      repeat.dataset.modelValue=String(step.repeats);
+      if(/^\d+$/.test(repeat.value))repeat.setAttribute('aria-valuenow',String(+repeat.value));else repeat.removeAttribute('aria-valuenow');
+    });
+  }
   const drawBase=draw;draw=function(){drawBase();drawSong();};
   addEventListener('chordially:beat-render',drawSong);
   $('song-add').onclick=()=>change(()=>{if(songSteps().length<64)songSteps().push({pattern:view().pattern,repeats:1});});

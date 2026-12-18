@@ -1,0 +1,132 @@
+/* A: editor column + right rail. B: paired editors + full-width song and mix. */
+#studio-ideas-open{display:none}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]){padding:18px clamp(16px,2vw,36px) 32px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) main{max-width:1760px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #studio-ideas-open{display:block}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #studio-screen-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded])[data-studio-screen=studio] #workspace{display:grid;align-items:start;gap:18px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded])[data-studio-screen=studio] #workspace .c{margin:0;min-width:0;box-sizing:border-box}
+#studio-wide-rail[hidden]{display:none!important}
+#studio-wide-rail{min-width:0}
+#studio-song-panel>details{border:0;margin:0;padding:0}
+#studio-song-panel>details>summary{font-size:20px;font-weight:700;cursor:pointer;padding:2px 0 8px;min-height:30px}
+#studio-song-panel .studio-song-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:12px 0;padding:10px;background:#10172288;border:1px solid #46516a;border-radius:9px;box-shadow:inset 0 1px #fff1,0 2px 4px #0006}
+#studio-song-panel .studio-song-row>select{flex:1;min-width:100px}
+#studio-song-panel .studio-song-row>button{font-size:12px;padding:6px}
+#studio-song-panel #bm-song-add{margin-top:6px}
+#studio-song-panel #bm-song>p{line-height:1.5}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #phase2-cards{gap:12px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) .phase2-card{padding:8px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) .phase2-card strong{font-size:clamp(20px,2.2vw,34px)}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #rhythm-lanes .rhythm-track{min-height:43px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #rhythm-lanes .rhythm-hit{height:37px;font-size:12px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) .rhythm-cell{height:37px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #rhythm-preview .rhythm-count{font-size:11px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #studio-mix input[type=range]{accent-color:#4fd1c5}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #export-section>h2{margin-bottom:12px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #export-section #go{background:linear-gradient(#ffda8e,#ffb347 55%,#d88723);color:#211606;border-color:#ffdc9a;font-weight:700}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #export-section>details{margin-top:14px;padding-top:12px;border-top:1px solid #46516a}
+body[data-studio-layout=desktop][data-studio-screen=studio] #workspace{grid-template-columns:minmax(0,1fr) minmax(310px,350px)}
+body[data-studio-layout=desktop] #studio-wide-rail{grid-column:2;grid-row:1/span 3;display:flex;flex-direction:column;gap:18px}
+body[data-studio-layout=desktop][data-studio-screen=studio] #workspace>:not(#studio-wide-rail){grid-column:1}
+body[data-studio-layout=desktop] #chord-section{grid-row:1}
+body[data-studio-layout=desktop] #rhythm-preview{grid-row:2}
+body[data-studio-layout=desktop] #beatmaker{grid-row:3}
+body[data-studio-layout=desktop] #transport-section{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px}
+body[data-studio-layout=desktop] #transport-section>h1{flex:0 0 auto;font-size:25px;order:0;margin-right:10px}
+body[data-studio-layout=desktop] #transport-section>.r,body[data-studio-layout=desktop] .phase1-foundation,body[data-studio-layout=desktop] #transport-end{display:contents}
+body[data-studio-layout=desktop] #studio-screen-nav{display:flex;flex:1 0 auto;gap:7px;width:auto;order:1}
+body[data-studio-layout=desktop] #studio-screen-nav button{min-width:70px;padding:7px 12px}
+body[data-studio-layout=desktop] #transport-section #play{flex:0 0 140px;order:2}
+body[data-studio-layout=desktop] #transport-section>.r>.phase1-key{order:3}
+body[data-studio-layout=desktop] #transport-section>.r>label{order:4}
+body[data-studio-layout=desktop] #transport-section:after{content:'';flex-basis:100%;order:5}
+body[data-studio-layout=desktop] .phase1-foundation>*,body[data-studio-layout=desktop] #transport-section #half,body[data-studio-layout=desktop] #transport-end>*,body[data-studio-layout=desktop] #studio-header-actions{order:6}
+body[data-studio-layout=desktop] #transport-section .phase1-save{margin-left:auto}
+body[data-studio-layout=desktop] #studio-header-actions{margin-left:0}
+body[data-studio-layout=desktop] #studio-mix .studio-mix-row{grid-template-columns:52px minmax(0,1fr) 36px;gap:8px}
+body[data-studio-layout=desktop] #export-section>.r{align-items:end;gap:10px}
+body[data-studio-layout=desktop] #studio-wav-part{width:100%;margin-top:6px}
+body[data-studio-layout=desktop] #export-section>.r>label:first-child{width:100%}
+body[data-studio-layout=desktop] #go{flex:1}
+body[data-studio-layout=unfolded][data-studio-screen=studio] #workspace{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+body[data-studio-layout=unfolded] #studio-wide-rail{display:contents}
+body[data-studio-layout=unfolded] #chord-section{grid-column:1/-1;grid-row:1}
+body[data-studio-layout=unfolded] #rhythm-preview{grid-column:1;grid-row:2}
+body[data-studio-layout=unfolded] #beatmaker{grid-column:2;grid-row:2}
+body[data-studio-layout=unfolded] #beatmaker{display:contents}
+body[data-studio-layout=unfolded] #beatmaker:before{display:none}
+body[data-studio-layout=unfolded] #studio-beat-primary{grid-column:2;grid-row:2;padding:12px 8px}
+body[data-studio-layout=unfolded] #studio-beat-secondary{grid-column:1/-1;grid-row:5;padding:16px}
+body[data-studio-layout=unfolded] #studio-beat-secondary>details{border-top:1px solid #46516a;margin-top:12px;padding-top:10px}
+body[data-studio-layout=unfolded] #studio-beat-secondary summary{cursor:pointer;min-height:38px;font-size:13px;font-weight:600}
+body[data-studio-layout=unfolded] #studio-beat-secondary .studio-bass{border:0}
+body[data-studio-layout=unfolded] #studio-song-panel{grid-column:1/-1;grid-row:3}
+body[data-studio-layout=unfolded] #studio-mix{grid-column:1/-1;grid-row:4}
+body[data-studio-layout=unfolded] #export-section{grid-column:1/-1;grid-row:6}
+body[data-studio-layout=unfolded] #studio-mix-sliders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+body[data-studio-layout=unfolded] #studio-mix .studio-mix-row{grid-template-columns:1fr auto;gap:8px;margin:10px 0}
+body[data-studio-layout=unfolded] #studio-mix .studio-mix-row>input{grid-column:1/-1;grid-row:2}
+body[data-studio-layout=unfolded] #studio-song-panel #bm-song-steps{display:flex;flex-wrap:wrap;gap:10px}
+body[data-studio-layout=unfolded] #studio-song-panel .studio-song-row{flex:1 1 200px;margin:8px 0}
+body[data-studio-layout=unfolded] #beatmaker{padding:14px 10px}
+body[data-studio-layout=unfolded] #beatmaker .bm-controls{gap:7px}
+body[data-studio-layout=unfolded] #beatmaker .bm-pattern-group>.bm-controls{flex-wrap:wrap}
+body[data-studio-layout=unfolded] #beatmaker .bm-pattern-group{flex-wrap:wrap;gap:8px}
+body[data-studio-layout=unfolded] #beatmaker .bm-step-row{grid-template-columns:64px repeat(var(--bm-cols,8),minmax(0,1fr));gap:3px}
+body[data-studio-layout=unfolded] #beatmaker .bm-count-row{grid-template-columns:64px repeat(var(--bm-cols,8),minmax(0,1fr));gap:3px}
+body[data-studio-layout=unfolded] #beatmaker .bm-track-label{font-size:11px;flex-wrap:nowrap}
+body[data-studio-layout=unfolded] #beatmaker .bm-row-label{font-size:11px;white-space:nowrap;overflow-wrap:normal;padding:4px 1px}
+body[data-studio-layout=unfolded] #beatmaker .bm-row-label small{display:none}
+body[data-studio-layout=unfolded] #beatmaker .bm-mute{width:16px;min-width:16px}
+body[data-studio-layout=unfolded] #beatmaker .bm-pads{gap:5px}
+body[data-studio-layout=unfolded] #beatmaker .bm-pads button{font-size:11px;padding:5px;min-height:52px}
+body[data-studio-layout=unfolded] #beatmaker #bm-step-view{display:block}
+body[data-studio-layout=unfolded] #beatmaker #bm-steps{padding:8px 5px}
+body[data-studio-layout=unfolded] #beatmaker .studio-bass .bm-controls{flex-wrap:wrap}
+body[data-studio-layout=unfolded] #transport-section{position:relative}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]):not([data-studio-screen=studio]) #workspace{display:block}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]):not([data-studio-screen=studio]) #studio-wide-rail{display:none!important}
+body[data-studio-layout=desktop]:not([data-studio-screen=studio]) #transport-section>.r{display:none}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #chord-section>h2{display:inline-block;margin:0 14px 0 0}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #studio-listen-open{font-size:12px;min-height:32px;padding:4px 12px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #phase2-cards{margin:14px 0 10px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) .phase2-card>button[data-chord-select]{min-height:48px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #phase2-selection{margin:8px 0 0;font-size:11px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) .studio-tool{display:none}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded])[data-studio-screen=listen] #studio-listen,body:is([data-studio-layout=desktop],[data-studio-layout=unfolded])[data-studio-screen=record] #studio-record{display:block}
+.studio-editor-details{border-top:1px solid #46516a;margin-top:12px;padding-top:10px}
+.studio-editor-details>summary{cursor:pointer;min-height:32px;font-weight:600;font-size:12px;color:#d5deec}
+#studio-hit-details #rhythm-editor{margin-top:4px;border:0;padding-top:6px}
+#studio-beat-sound-details .studio-beat-bottom{border:0}
+body[data-studio-layout=unfolded] #beatmaker .studio-beat-bottom{display:block}
+body[data-studio-layout=unfolded] #beatmaker .studio-beat-bottom>.bm-actions{flex-wrap:wrap;margin-top:10px}
+body[data-studio-layout=unfolded] #beatmaker .studio-beat-bottom .bm-controls{flex-wrap:wrap}
+body[data-studio-layout=unfolded] #beatmaker .studio-beat-bottom .bm-controls>button{font-size:12px;padding:5px 8px}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #beatmaker .bm-step-row>button[aria-pressed=true]{background:linear-gradient(140deg,#9bf8e9,#36c4bc 55%,#167f84)!important;border-color:#a2f5e9!important;box-shadow:inset 0 1px 3px #e8fffac9,inset 0 -3px 3px #07505999,0 0 7px #32d4c66b,0 2px 3px #0009}
+body:is([data-studio-layout=desktop],[data-studio-layout=unfolded]) #beatmaker .bm-step-row>button[data-bm-strength=roll][aria-pressed=true]{background:linear-gradient(#ffa0c1,#b24470)!important;border-color:#ffc4d8!important}
+#studio-arranging[hidden]{display:none!important}
+#studio-arranging{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%;padding:10px;border:1px solid #ffb347;border-radius:8px;color:#ffe0ab;font-size:13px}
+#studio-finish-arranging{min-height:44px;background:linear-gradient(#ffda8e,#e9a13c);color:#211606;border-color:#ffda8e;font-weight:700}
+#studio-808-lane{margin-top:12px;padding-top:10px;border-top:1px solid #46516a}
+#studio-808-lane[hidden]{display:none!important}
+.studio-808-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#beatmaker .studio-808-heading h3{margin:0;font-size:15px;color:#4fd1c5}
+body[data-studio-layout=unfolded] #beatmaker .bm-pattern-group>h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body[data-studio-layout=unfolded] #beatmaker .bm-pattern-group>.bm-controls{flex-basis:100%;gap:7px}
+body[data-studio-layout=unfolded] #beatmaker #bm-patterns{gap:4px}
+body[data-studio-layout=unfolded] #beatmaker #bm-patterns button{min-width:30px;padding:5px 7px}
+body[data-studio-layout=unfolded] #beatmaker #bm-length{width:70px}
+body[data-studio-layout=unfolded] #studio-beat-primary button,body[data-studio-layout=unfolded] #studio-beat-primary select{font-size:12px}
+body[data-studio-layout=unfolded] #beatmaker .bm-create,body[data-studio-layout=unfolded] #beatmaker .bm-mode-record{gap:8px}
+body[data-studio-layout=unfolded] #studio-beat-primary .bm-mode-record button{padding:6px 8px}
+body[data-studio-layout=unfolded] #studio-beat-primary #bm-quant{width:64px;padding-left:7px;padding-right:20px}
+body[data-studio-layout=unfolded] #studio-beat-primary #bm-step-view>.bm-controls{gap:7px}
+body[data-studio-layout=unfolded] #studio-beat-primary .bm-field{font-size:11px;gap:4px}
+body[data-studio-layout=unfolded] #studio-beat-primary #bm-bar{width:90px;font-size:11px;padding-left:6px;padding-right:22px}
+body[data-studio-layout=unfolded] #studio-beat-primary #bm-grid{width:70px;font-size:11px;padding-left:6px;padding-right:22px}
+body[data-studio-layout=unfolded] #studio-beat-primary label:has(#bm-triplet){font-size:11px}
+body[data-studio-layout=unfolded] #studio-beat-primary #bm-step-view>h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+body[data-studio-layout=unfolded] #studio-beat-primary .studio-808-heading .bm-field{flex-direction:row;align-items:center;gap:5px}
+body[data-studio-layout=unfolded] #studio-beat-primary #bm-808-bar{width:70px}
+#studio-beat-grid-settings>.bm-controls,#studio-beat-grid-settings>.bm-field{margin:12px 0}

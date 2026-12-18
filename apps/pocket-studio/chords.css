@@ -7,6 +7,12 @@
 .phase2-card strong{font-size:15px;display:block}.phase2-card small{display:block;color:#bcc6d7;font-size:10px;margin-top:3px}
 .phase2-inversion{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff20;padding-top:5px;gap:1px}
 .phase2-inversion span{font-size:10px;color:#8ee8db}.phase2-inversion button{min-width:16px;width:16px;min-height:29px;padding:2px 0;color:#8ee8db}
+@media(pointer:coarse){
+ #phase2-cards .phase2-inversion{display:grid;grid-template-columns:repeat(2,minmax(44px,1fr));gap:3px}
+ #phase2-cards .phase2-inversion span{grid-column:1/-1;grid-row:1;text-align:center;min-height:16px}
+ #phase2-cards .phase2-inversion button{width:100%;min-width:44px;min-height:44px;height:44px;grid-row:2;padding:5px}
+ #phase2-cards{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+}
 #phase2-tools{display:flex;gap:6px;flex-wrap:wrap}#phase2-tools button{font-size:12px;padding:5px 8px}
 #phase2-selection{font-size:12px;color:#aeb9cb;margin:8px 0 0}
 #phase2-sheet{color:#e8eaf0;background:linear-gradient(125deg,#232d3e,#111a28);border:1px solid #5b6c83;border-radius:16px 16px 0 0;padding:14px 10px;margin:auto auto 0;width:min(100%,520px);max-width:100%;height:84vh;max-height:84vh;box-shadow:0 -10px 50px #000b;overflow:auto}

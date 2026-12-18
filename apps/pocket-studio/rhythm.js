@@ -112,5 +112,5 @@
     [...$('overview').children].forEach((button,i)=>button.classList.toggle('rhythm-playing',i===playing&&relative>=0));
   }};
   beatmaker.ready.then(draw);
-  draw();if(!original&&!storageFailed)writeState();else flush();pocketStudio.resetHistory();
+  draw();render();if(!original&&!storageFailed)writeState();else flush();pocketStudio.resetHistory();
 })();
