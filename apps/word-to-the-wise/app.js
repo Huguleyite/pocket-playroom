@@ -158,6 +158,7 @@ async function runSearch(query){
   }catch(error){if(request===state.request)status(error.message,true);}
 }
 async function init(){
+  window.Investigation?.configure?.(workId=>{if(workId==='work:jude'){const version=window.BibleReader?.getCurrent()?.version||'web';return openReader({version,book:'JUD',chapter:1});}if(workId==='work:1-enoch')return openPassage('1 Enoch 1','native','enoch-charles-spck-pg77935');return false;});
   try{state.meta=await api('/api/meta');for(const [id,[title]]of Object.entries(state.meta.sources))$('source').append(node('option',title,{value:id}));
     let total=0;Object.values(state.meta.counts).forEach(c=>total+=c.verse||0);$('corpus-count').textContent=`4 source editions · ${total.toLocaleString()} verse records · ${state.meta.studies.length} studies · WEB reading`;
     state.meta.studies.slice(0,5).forEach(n=>{const b=button('',()=>openPassage(n.reference,'modern','nestle1904-xhtml'),'pilot');b.dataset.id=n.id;b.append(node('strong',n.reference),node('span',n.title));$('pilots').append(b);});
@@ -167,6 +168,7 @@ async function init(){
     (state.meta.word_studies||[]).forEach(e=>$('word-study').append(node('option',e.reference+' · '+e.title,{value:e.reference})));
     if(!state.meta.word_studies){$('word-study').disabled=true;$('open-word-study').disabled=true;$('word-study-help').textContent='Relaunch Word to the Wise to load the new word studies.';}
     $('open-word-study').addEventListener('click',()=>openPassage($('word-study').value,'modern','nestle1904-xhtml','words'));
+    $('open-investigation-library')?.addEventListener('click',event=>window.Investigation.open('library',event.currentTarget,'Selected investigation library'));
     $('open-enoch').addEventListener('click',()=>openPassage('1 Enoch 1','native','enoch-charles-spck-pg77935'));
     $('open-witnesses').addEventListener('click',()=>openWitnessLibrary());$('close-witnesses').addEventListener('click',()=>{closeWitnessLibrary();$('open-witnesses').focus();});
     $('witness-form').addEventListener('submit',e=>{e.preventDefault();openWitnessLibrary($('witness-query').value,$('witness-order').value);});

@@ -1,0 +1,7 @@
+Lightfoot historical translation, Barnabas 1.1
+Barnabas1:1 · Lightfoot host text
+
+Barnabas 1:1 I Bid you greeting, sons and daughters, in the name of the Lord that loved us, in peace.
+
+Extraction: HTML to text; omit footnote markers/page furniture; collapse whitespace; no translation or reading correction.
+Full source provenance is recorded separately; source pages are linked in the investigation.

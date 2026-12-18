@@ -1,0 +1,7 @@
+Lightfoot historical translation, Hermas Visions 1.1
+Vision1,1:1 · Lightfoot host text
+
+1:1 The master, who reared me, had sold me to one Rhoda in Rome. After many years, I met her again, and began to love her as a sister.
+
+Extraction: HTML to text; omit footnote markers/page furniture; collapse whitespace; no translation or reading correction.
+Full source provenance is recorded separately; source pages are linked in the investigation.

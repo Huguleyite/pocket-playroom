@@ -1,0 +1,7 @@
+Grenfell–Hunt1897 · English translation of P.Oxy.1 · retained OCR
+P.Oxy.1 lines1–4 · Grenfell–Hunt Logion1 · Thomas26 correspondence
+
+. . . and then shalt thou see clearly to cast out the mote that is in thy brother's eye.
+
+Extraction: Collapse whitespace; remove outer OCR quote delimiters (slash/star/apostrophe); no missing words restored. English edition transcription, not new Greek collation. Terminal period restored against printedp.10 scan; OCR misreads closing punctuation as slash.
+Full source provenance is recorded separately; source pages are linked in the investigation.

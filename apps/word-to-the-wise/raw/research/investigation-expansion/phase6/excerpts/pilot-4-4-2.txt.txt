@@ -1,0 +1,7 @@
+Grenfell–Hunt1897 · English translation of P.Oxy.1 · retained OCR
+P.Oxy.1 lines30–35 · Grenfell–Hunt Logion6 · Thomas31 correspondence
+
+A prophet is not acceptable in his own country, neither doth a physician work cures upon them that know him.
+
+Extraction: Collapse whitespace; remove outer OCR quote delimiters (slash/star/apostrophe); no missing words restored. English edition transcription, not new Greek collation.
+Full source provenance is recorded separately; source pages are linked in the investigation.

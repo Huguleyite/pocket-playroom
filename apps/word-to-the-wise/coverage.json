@@ -1,0 +1,35 @@
+{
+  "release_date": "2026-12-18",
+  "scope": "Five selected investigations; historical English excerpts, not whole external works or new manuscript collation.",
+  "investigations": [
+    {
+      "title": "Jude and Enoch: a judgment prophecy",
+      "question": "How does Jude use Enoch’s judgment prophecy?"
+    },
+    {
+      "title": "Genesis and the Watchers",
+      "question": "How do Enoch and Jubilees interpret the sons of God in Genesis 6?"
+    },
+    {
+      "title": "Matthew and the Didache: prayer and baptism",
+      "question": "How does the Didache turn Jesus traditions into community instructions?"
+    },
+    {
+      "title": "Synoptic sayings and Greek Thomas fragments",
+      "question": "What changes when familiar sayings appear in the Oxyrhynchus Thomas fragment?"
+    },
+    {
+      "title": "Sinaiticus, Barnabas and Hermas",
+      "question": "Does inclusion in Codex Sinaiticus establish universal canonical status?"
+    }
+  ],
+  "canon_chronology_scope": "Jude–Enoch only; Westminster Reformed example, Roman Catholic CCC120, cited Ethiopian church list; Eastern Orthodox not assessed.",
+  "review": "Independent agent content and integration review; not specialist scholarly certification.",
+  "limits": [
+    "No universal canon matrix",
+    "No whole-work external reader/search",
+    "No new manuscript facsimile collation",
+    "Physical-device/accessibility acceptance remains unverified"
+  ],
+  "url": "https://pocketplayroom.com/apps/word-to-the-wise/"
+}
