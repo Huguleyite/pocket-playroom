@@ -164,7 +164,7 @@ function applyAppearance() {
   document.documentElement.classList.toggle('classic',!settings.night);document.documentElement.dataset.theme=settings.theme;
   $('edition').hidden=!settings.night;
   $('classic-look').setAttribute('aria-pressed',String(!settings.night));$('night-look').setAttribute('aria-pressed',String(settings.night));
-  $('appearance-description').textContent=settings.night?'Glowing shapes · dark background':'Cream tiles · numbers · light background';
+  $('appearance-description').textContent=settings.night?'Glowing shapes · dark background':'Cream tiles · numbers · cobalt background';
   $('timer-option').checked=settings.timer;$('check-option').checked=settings.check;$('timer-stat').hidden=!settings.timer;
   $('theme').options[1].disabled=stats.solved<5;$('theme').options[2].disabled=stats.solved<15;
   if((settings.theme==='moon'&&stats.solved<5)||(settings.theme==='aurora'&&stats.solved<15))settings.theme='original';
