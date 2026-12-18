@@ -48,3 +48,13 @@ Authoring sources are in `Game-Development/Pocket-Playroom` and the sibling `Hex
 ## Apps
 
 The Apps section at `/apps/` contains Pocket Studio, Word to the Wise, VIN Check, and Unfold. Pocket Studio, Word to the Wise, and Unfold are in development. Actual app screenshots live in `assets/apps/`. The apps use the same origin and storage keys as their former testing locations, preserving browser saves. VIN Check dark mode remains a separate follow-up.
+
+## Binario: Daily, Free Play, and Journey
+
+Binario now has three modes in Classic and Neon Logic. Classic keeps the cobalt interface, cream number tiles, and ice-blue completed-line highlight. Neon retains cyan circles, magenta squares, and the existing completion glow.
+
+Daily follows the existing shared weekday schedule and imports existing daily saves. Free Play provides unlimited 4×4 Easy puzzles and 6×6/8×8 Easy, Standard, and Advanced puzzles. Journey has 15 lessons in five chapters. Save/resume, persistent undo, keyboard controls, staged hints, optional timing and rule checking, collections, and personal bests are included. Hints in the new modes carry no time penalty.
+
+The live entry is `games/binario/index.html`, with `full-game.js`, `full-engine.js`, and `full.css`. Original challenge links are routed to `games/binario/challenge.html`, preserving their player and scoring. Original wired player files and the legacy daily generator are preserved. New progress uses `binario:full:v1:` browser keys; completed Daily rounds also update existing site completion/streak indicators. Existing daily save boards are read without overwriting them. Classic/Night appearance controls synchronize with the collection shell.
+
+Validation: 214 puzzles checked for unique solutions with an independent solution counter, full deduction paths, deterministic generation, and stated difficulty requirements. Browser validation covered all 15 Journey stages, all Free Play options, saved undo, mode resume, hint stages, legacy-save import, theme preferences, readable controls/lessons, mobile widths down to 320 px, collection embed appearance syncing in both directions, Daily-only streak credit, and original challenge links.

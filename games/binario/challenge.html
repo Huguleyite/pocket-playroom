@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070d">
+  <title>Binario / Neon Logic · Pocket Playroom</title>
+  <link rel="icon" href="../../favicon.ico">
+  <link rel="stylesheet" href="../../pocket-share.css?v=challenge1">
+  <link rel="stylesheet" href="../../streak-celebrations.css?v=1">
+  <link rel="stylesheet" href="../../house-promos.css?v=freepages2">
+  <link rel="stylesheet" href="wired-game.css?v=3">
+  <script>
+    if (top === self) {
+      const destination = new URL('../../index.html', location.href);
+      const challenge = new URLSearchParams(location.search).get('challenge');
+      destination.hash = challenge ? 'challenge/' + encodeURIComponent(challenge) : 'games/binario';
+      location.replace(destination);
+    }
+  </script>
+  <script src="../../pocket-challenge.js?v=binario-2"></script>
+  <script src="../../daily-clock.js?v=eastern1"></script>
+  <script src="../../pocket-share.js?v=binario-2" defer></script>
+  <script src="../../games/binario/ads.js" defer></script>
+  <script src="../../house-promos.js?v=freepages2" defer></script>
+  <script src="../../streak-celebrations.js?v=1" defer></script>
+  <script src="wired-game.js?v=1" type="module"></script>
+</head>
+<body>
+  <main>
+    <h1 id="title" class="sr-only">Neon Logic</h1>
+    <section class="board-panel" aria-label="Puzzle board and stats">
+      <p id="legacy-banner" class="notice" hidden>Saved classic puzzle · Moves scoring</p>
+      <div id="levels" class="levels" aria-label="Difficulty by weekday"></div>
+      <dl class="metrics" aria-label="Round statistics">
+        <div><dt id="score-label">Time</dt><dd id="score">0:00</dd></div>
+        <div id="hint-stat"><dt>Hints</dt><dd id="hints">0</dd></div>
+        <div><dt>Lines lit</dt><dd id="lit">0/12</dd></div>
+        <div><dt>Day streak</dt><dd id="streak">0</dd></div>
+      </dl>
+      <div id="board" class="board" role="group" aria-label="Daily logic puzzle"></div>
+      <p id="wire-key" class="wire-key">Solid wire: match. Broken wire: differ.</p>
+    </section>
+    <p id="status" role="status" aria-live="polite">Loading the daily puzzle…</p>
+    <div class="actions">
+      <button id="undo" type="button" disabled>Undo</button>
+      <button id="hint" type="button" disabled>Hint (+30 sec)</button>
+    </div>
+    <button id="extra" type="button" class="wide" hidden>Extra round</button>
+    <div class="secondary">
+      <button id="restart" type="button" disabled>Restart puzzle</button>
+      <button id="results" type="button" hidden>View result</button>
+      <button id="instructions" type="button">Rules</button>
+    </div>
+    <p id="storage-notice" class="notice" role="status" hidden></p>
+    <aside aria-label="Advertisement">
+      <div id="board-ad" data-ad-slot>Advertisement</div>
+    </aside>
+  </main>
+  <dialog id="rules" aria-labelledby="rules-title">
+    <h2 id="rules-title">How to play Neon Logic</h2>
+    <ul>
+      <li id="balance-rule"></li>
+      <li>Never place three identical tiles consecutively in a row or column.</li>
+      <li>Every row must be different. Every column must also be different.</li>
+      <li id="cycle-rule"></li>
+      <li>A solid wire means two tiles match. A broken wire means they differ.</li>
+      <li id="time-rule">Your time starts on the first tap. Each hint adds 30 seconds.</li>
+    </ul>
+    <button id="close-rules" type="button">Got it</button>
+  </dialog>
+  <dialog id="complete" aria-labelledby="complete-title">
+    <h2 id="complete-title">Circuit complete</h2>
+    <pre id="summary"></pre>
+    <button id="share" type="button">Challenge a friend</button>
+    <aside id="postgame-ad" class="ad" data-ad-slot aria-label="Advertisement">
+      <span>Advertisement</span>
+      <a href="https://www.kqzyfj.com/click-101910956-15640650" target="_blank" rel="sponsored noopener">
+        <img data-src="https://www.awltovhc.com/image-101910956-15640650" width="300" height="250" alt="NordVPN — faster than ever. Explore VPN plans.">
+      </a>
+      <p>We may earn a commission if you purchase through this ad.</p>
+    </aside>
+    <button id="close-complete" type="button">Back to puzzle</button>
+  </dialog>
+</body>
+</html>
