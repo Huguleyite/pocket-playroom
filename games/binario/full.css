@@ -18,7 +18,7 @@ h1 span { display:block; color:var(--accent); font-size:.55em; letter-spacing:0;
 .mode-nav strong,.mode-nav span { display:block; }
 .mode-nav strong { font-size:16px; }.mode-nav span { font-size:11px; margin-top:4px; color:var(--muted); }
 .mode-nav [aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 -3px var(--accent); }
-.setup { display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end; padding:16px; background:var(--surface); border:1px solid var(--edge); border-radius:12px; margin-bottom:16px; }
+.setup { display:grid; grid-template-columns:1fr 1fr .65fr auto; gap:12px; align-items:end; padding:16px; background:var(--surface); border:1px solid var(--edge); border-radius:12px; margin-bottom:16px; }
 label { color:var(--muted); font-size:13px; }
 select { display:block; margin-top:5px; width:100%; min-height:44px; background:var(--control-bg); color:var(--control-ink); border:1px solid var(--edge); border-radius:8px; padding:8px; font:inherit; }
 option { background:var(--control-bg); color:var(--control-ink); }
@@ -71,3 +71,5 @@ html[data-theme="aurora"] { --accent:#8fe9bf; --edge:#3f7e70; }
 @media(prefers-reduced-motion:no-preference){.mode-nav button{transition:border-color .15s,box-shadow .15s;}.cell .mark{animation:appear .12s ease-out;}@keyframes appear{from{transform:scale(.9)}to{transform:scale(1)}}}
 
 .balance-guide { margin:0 0 12px; color:var(--ink); font-size:13px; line-height:1.5; }
+
+@media(min-width:481px) and (max-width:600px){.setup{grid-template-columns:1fr 1fr;}}

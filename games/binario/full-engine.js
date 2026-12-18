@@ -243,22 +243,27 @@ export const DIFFICULTIES = {
 
 // Clue removal is certified by a sound deduction solver. A full deduction path
 // forces every blank, establishing uniqueness without depending on guesswork.
-export function generatePractice(seed, size = 6, difficulty = 'easy') {
+export function generatePractice(seed, size = 6, difficulty = 'easy', withWires = false) {
   if (![4, 6, 8].includes(size) || !DIFFICULTIES[difficulty]) throw new RangeError('Invalid puzzle options');
   if (size === 4 && difficulty !== 'easy') throw new RangeError('4×4 introduces the basic deductions; choose 6×6 or 8×8 for harder play.');
   const level = DIFFICULTIES[difficulty];
   for (let attempt = 0; attempt < 120; attempt++) {
     const rng = mulberry32(dateSeed(String(seed)) ^ Math.imul(attempt + 1, 0x85ebca6b));
     const solution = solutionFor(size, rng);
-    const puzzle = { ...prepare(size, []), level, variant: 'practice-v1', solution, seed: String(seed), difficulty };
+    const wires = withWires ? shuffled(model(size).edges, rng).slice(0, size === 4 ? 2 : size === 6 ? 4 : 6)
+      .map(([a,b]) => ({a,b,same:solution[a] === solution[b]})) : [];
+    const puzzle = { ...prepare(size, wires), level, variant: 'practice-v1', solution, seed: String(seed), difficulty };
     const clues = [...solution];
     for (const index of shuffled(indexList(solution.length), rng)) {
       clues[index] = null;
       if (!solveByDeduction(puzzle, clues, level.logic, false).solved) clues[index] = solution[index];
     }
     if (level.logic > 1 && solveByDeduction(puzzle, clues, level.logic - 1, false).solved) continue;
-    const path = solveByDeduction(puzzle, clues);
-    return { ...puzzle, clues, techniques: [...new Set(path.steps.map(step => step.rule))] };
+    const activeWires = wires.filter(({a,b}) => clues[a] === null || clues[b] === null);
+    if (withWires && !activeWires.length) continue;
+    const finalPuzzle = { ...puzzle, ...prepare(size, activeWires), clues };
+    const path = solveByDeduction(finalPuzzle);
+    return { ...finalPuzzle, techniques: [...new Set(path.steps.map(step => step.rule))] };
   }
   throw new Error('Could not create that difficulty. Please try a new puzzle.');
 }

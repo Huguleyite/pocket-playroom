@@ -37,7 +37,7 @@ const clock=ms=>`${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padSta
 const status=message=>{$('status').textContent=message;};
 const name=v=>settings.night?(v===0?'cyan circle':'magenta square'):String(v);
 const locationName=i=>`row ${Math.floor(i/puzzle.size)+1}, column ${i%puzzle.size+1}`;
-const bestKey=()=>`${descriptor.mode}:${puzzle.size}:${descriptor.difficulty||puzzle.level.name}`;
+const bestKey=()=>`${descriptor.mode}:${puzzle.size}:${descriptor.difficulty||puzzle.level.name}${descriptor.wires?':wires':''}`;
 const saveKey=()=>NS+'board:'+descriptor.id;
 const isLegacy=()=>['balanced-v1','balanced-v2'].includes(puzzle.variant);
 
@@ -59,7 +59,7 @@ function streak() {
 function validDescriptor(d) {
   if(!d||typeof d!=='object')return false;
   if(d.mode==='daily')return validDay(d.day)&&d.id==='daily:'+d.day&&['wired-v3','balanced-v1','balanced-v2'].includes(d.variant);
-  if(d.mode==='free')return typeof d.seed==='string'&&d.seed.length<100&&d.id==='free:'+d.seed&&[4,6,8].includes(d.size)&&Boolean(DIFFICULTIES[d.difficulty])&&!(d.size===4&&d.difficulty!=='easy');
+  if(d.mode==='free')return typeof d.seed==='string'&&d.seed.length<100&&d.id==='free:'+d.seed&&[4,6,8].includes(d.size)&&Boolean(DIFFICULTIES[d.difficulty])&&!(d.size===4&&d.difficulty!=='easy')&&(d.wires===undefined||typeof d.wires==='boolean');
   return d.mode==='journey'&&Number.isInteger(d.stage)&&d.stage>=0&&d.stage<15&&d.id==='journey:'+d.stage;
 }
 function restore(saved) {
@@ -115,18 +115,18 @@ function setControls() {
   $('free-options').hidden=mode!=='free';$('journey-options').hidden=mode!=='journey';
   document.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
   $('puzzle-title').textContent=boardTitle();
-  $('puzzle-meta').textContent=mode==='daily'?`${descriptor.day} · ${puzzle.level.name} · ${puzzle.size} × ${puzzle.size}`:mode==='free'?`Free Play · ${puzzle.size} × ${puzzle.size} · ${DIFFICULTIES[descriptor.difficulty].name}`:`Journey · Puzzle ${descriptor.stage%3+1} of 3 · ${puzzle.size} × ${puzzle.size}`;
+  $('puzzle-meta').textContent=mode==='daily'?`${descriptor.day} · ${puzzle.level.name} · ${puzzle.size} × ${puzzle.size}`:mode==='free'?`Free Play · ${puzzle.size} × ${puzzle.size} · ${DIFFICULTIES[descriptor.difficulty].name} · ${descriptor.wires?'Wires on':'Wires off'}`:`Journey · Puzzle ${descriptor.stage%3+1} of 3 · ${puzzle.size} × ${puzzle.size}`;
   $('lesson').hidden=mode!=='journey';
   $('lesson').textContent=mode==='journey'?chapters[Math.floor(descriptor.stage/3)].text:'';
   $('wire-key').hidden=!puzzle.wires.length;
-  if(mode==='free'){$('size').value=descriptor.size;$('difficulty').value=descriptor.difficulty;updateOptions();}
+  if(mode==='free'){$('size').value=descriptor.size;$('difficulty').value=descriptor.difficulty;$('wires').value=descriptor.wires?'on':'off';updateOptions();}
   renderChapters();
 }
 async function load(d) {
   if(loading||!validDescriptor(d))return;
   persist();loading=true;lastTick=performance.now();status('Preparing your puzzle…');
   try {
-    const next=d.mode==='daily'?generatePuzzle(d.day,'daily',d.variant):d.mode==='free'?generatePractice(d.seed,d.size,d.difficulty):journeyPuzzle(d.stage);
+    const next=d.mode==='daily'?generatePuzzle(d.day,'daily',d.variant):d.mode==='free'?generatePractice(d.seed,d.size,d.difficulty,d.wires===true):journeyPuzzle(d.stage);
     descriptor=d;mode=d.mode;puzzle=next;
     let saved=read(saveKey());
     if(!saved&&mode==='daily')saved=importDaily(read(LEGACY+d.day));
@@ -254,7 +254,7 @@ function finish() {
     const credited=stats.recent.includes(descriptor.id)||(mode==='daily'&&stats.days.includes(descriptor.day))||(mode==='journey'&&descriptor.stage<stats.journey);
     if(!credited){
       stats.solved++;if(!state.hinted.size)stats.clean++;
-      const collection=mode==='daily'?'Daily':mode==='journey'?'Journey':`${puzzle.size}×${puzzle.size} ${DIFFICULTIES[descriptor.difficulty].name}`;
+      const collection=mode==='daily'?'Daily':mode==='journey'?'Journey':`${puzzle.size}×${puzzle.size} ${DIFFICULTIES[descriptor.difficulty].name}${descriptor.wires?' · wires':''}`;
       stats.collections[collection]=(stats.collections[collection]||0)+1;
       if(!state.hinted.size&&(stats.best[bestKey()]===undefined||state.elapsed<stats.best[bestKey()])){stats.best[bestKey()]=Math.round(state.elapsed);record=true;}
       if(mode==='daily'&&!stats.days.includes(descriptor.day))stats.days.push(descriptor.day);
@@ -277,7 +277,7 @@ function updateOptions() {
 }
 function newFree() {
   const seed=crypto.getRandomValues(new Uint32Array(3)).join('-');
-  return load({mode:'free',id:'free:'+seed,seed,size:Number($('size').value),difficulty:$('difficulty').value});
+  return load({mode:'free',id:'free:'+seed,seed,size:Number($('size').value),difficulty:$('difficulty').value,wires:$('wires').value==='on'});
 }
 function switchMode(next) {
   if(loading)return;

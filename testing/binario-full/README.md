@@ -9,7 +9,7 @@ For the source version, serve the repository root and open `/testing/binario-ful
 
 ## Included
 - Daily: existing deterministic weekday puzzle schedule, saved legacy daily boards, and daily streaks.
-- Free Play: unlimited seeded puzzles; 4×4 Easy, plus 6×6 and 8×8 in Easy, Standard, and Advanced.
+- Free Play: unlimited seeded puzzles; 4×4 Easy, plus 6×6 and 8×8 in Easy, Standard, and Advanced. Wires can be on or off for new puzzles in either appearance; existing unwired saves remain unchanged.
 - Difficulty is certified by deduction. Standard must require pattern reasoning beyond local triples/counts; Advanced must require uniqueness reasoning beyond Standard.
 - Journey: 15 persistent lessons in five chapters: pairs, gaps, balance, patterns, and uniqueness. Chapters unlock sequentially. The first three chapters guarantee an opening move that demonstrates their technique.
 - Staged hints: highlight a useful line, explain a rule without naming the answer, optionally reveal a move. Wrong entries are cleared only on request. Hinted tiles remain counted after undo/restart; no time penalties.
@@ -25,7 +25,7 @@ Timer visibility does not affect active-time measurement. Time pauses when the p
 ## Validation
 Run `npm test` in this directory (Node 22+). No package install required.
 
-214 generated puzzles were independently counted to verify one solution, checked for deterministic regeneration and complete logical solve paths, and checked for the claimed difficulty. Browser checks covered all 15 Journey completions/unlocks, persistent undo and mode resume, all size/difficulty choices, staged hints, Classic/Night switching, settings, standalone-file play, malformed-save recovery, legacy daily import without modifying the original save, and mobile horizontal overflow.
+284 generated puzzles, including 70 wired puzzles, were independently counted to verify one solution, checked for deterministic regeneration and complete logical solve paths, and checked for the claimed difficulty. Browser checks covered all 15 Journey completions/unlocks, persistent undo and mode resume, all size/difficulty choices, staged hints, Classic/Night switching, settings, standalone-file play, malformed-save recovery, legacy daily import without modifying the original save, and mobile horizontal overflow.
 
 ## Scope
 This preview is ready for review, not published. It does not alter existing challenge/share links or the collection's live Binario route. Journey currently contains 15 lessons. Larger Journey collections and additional board themes can be added without changing the existing rules.
