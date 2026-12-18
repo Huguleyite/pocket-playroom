@@ -69,3 +69,5 @@ html[data-theme="aurora"] { --accent:#8fe9bf; --edge:#3f7e70; }
 @media(max-width:560px){.masthead{flex-wrap:wrap;}.appearance-switch{width:100%;text-align:left;}.appearance-buttons{display:inline-flex;}#appearance-description{display:inline-block;margin:0 0 0 10px;max-width:135px;vertical-align:middle;}}
 @media(max-width:480px){body{padding:16px 10px;}main{padding:0;}.masthead{gap:8px;margin-bottom:20px;}.masthead button{font-size:12px;padding:6px 10px;}.board-panel{padding:12px 10px;}.mode-nav{gap:6px;}.mode-nav span{font-size:10px;}.setup{padding:12px;gap:8px;grid-template-columns:1fr 1fr;}.setup button{grid-column:1/-1;}.chapters{grid-template-columns:repeat(3,1fr);}.metrics div{font-size:10px;}.metrics dd{font-size:14px;}.section-heading{gap:8px;}.section-heading h2{font-size:14px;}.notebook-grid strong{font-size:21px;}}
 @media(prefers-reduced-motion:no-preference){.mode-nav button{transition:border-color .15s,box-shadow .15s;}.cell .mark{animation:appear .12s ease-out;}@keyframes appear{from{transform:scale(.9)}to{transform:scale(1)}}}
+
+.balance-guide { margin:0 0 12px; color:var(--ink); font-size:13px; line-height:1.5; }

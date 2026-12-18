@@ -39,13 +39,14 @@
     <section class="board-panel" aria-labelledby="puzzle-title">
       <div class="puzzle-heading"><div><p id="puzzle-meta" class="eyebrow"></p><h2 id="puzzle-title">Today’s puzzle</h2></div><button id="rules-open" class="quiet">Rules</button></div>
       <p id="lesson" class="lesson" hidden></p>
+      <p id="balance-guide" class="balance-guide" aria-live="polite"></p>
       <dl class="metrics">
         <div id="timer-stat"><dt>Time</dt><dd id="time">0:00</dd></div>
         <div><dt>Lines lit</dt><dd id="lines">0/12</dd></div>
         <div><dt>Hints</dt><dd id="hints">0</dd></div>
         <div><dt>Daily streak</dt><dd id="streak">0</dd></div>
       </dl>
-      <div id="board" class="board" role="group" aria-label="Puzzle board"></div>
+      <div id="board" class="board" role="group" aria-describedby="balance-guide" aria-label="Puzzle board"></div>
       <p id="wire-key" class="wire-key" hidden>Solid wire: match. Broken wire: differ.</p>
     </section>
     <p id="status" role="status" aria-live="polite">Preparing your puzzle…</p>
@@ -58,7 +59,7 @@
     <p id="storage-notice" class="notice" role="status" hidden></p>
     <footer><p>Progress stays in this browser. This preview has its own saves and can import your current daily board.</p><a href="../../index.html#games/binario">Back to Pocket Playroom</a></footer>
   </main>
-  <dialog id="rules" aria-labelledby="rules-title"><h2 id="rules-title">Small rules. Satisfying deductions.</h2><ul><li>Each row and column has equal numbers of 0 and 1, or cyan circles and magenta squares.</li><li>Never place three identical values consecutively.</li><li>Every row must be different from every other row. Columns must also be different.</li><li>Tap a tile to cycle blank → 0 → 1 → blank. Starting tiles stay fixed.</li><li>On daily puzzles with wires: solid means match, broken means differ.</li></ul><p>Daily puzzles follow the existing weekday schedule. Free Play and Journey teach the core rules without wires. Every generated puzzle is certified solvable by deduction.</p><button id="rules-close">Got it</button></dialog>
+  <dialog id="rules" aria-labelledby="rules-title"><h2 id="rules-title">Small rules. Satisfying deductions.</h2><ul><li id="balance-rule">Each row and column has equal numbers of 0 and 1.</li><li>Never place three identical values consecutively.</li><li>Every row must be different from every other row. Columns must also be different.</li><li>Tap a tile to cycle blank → 0 → 1 → blank. Starting tiles stay fixed.</li><li>On daily puzzles with wires: solid means match, broken means differ.</li></ul><p>Daily puzzles follow the existing weekday schedule. Free Play and Journey teach the core rules without wires. Every generated puzzle is certified solvable by deduction.</p><button id="rules-close">Got it</button></dialog>
   <dialog id="complete" aria-labelledby="complete-title"><p class="eyebrow">One more page in your puzzle book</p><h2 id="complete-title">Beautifully balanced.</h2><p id="complete-summary"></p><p id="complete-best"></p><div class="dialog-actions"><button id="continue">Play another</button><button id="complete-close" class="quiet">Enjoy the board</button></div></dialog>
   <dialog id="replace" aria-labelledby="replace-title"><h2 id="replace-title">Start a new puzzle?</h2><p>Your current unfinished Free Play board will be replaced. Daily and Journey progress stay saved.</p><button id="replace-confirm">Start new puzzle</button><button id="replace-cancel" class="quiet">Keep playing</button></dialog>
   <dialog id="restart-dialog" aria-labelledby="restart-title"><h2 id="restart-title">Try this board again?</h2><p>Clear your entries and undo history. Your time and hint count stay with this attempt.</p><button id="restart-confirm">Restart</button><button id="restart-cancel" class="quiet">Keep playing</button></dialog>

@@ -162,6 +162,12 @@ function createBoard() {
 }
 function applyAppearance() {
   document.documentElement.classList.toggle('classic',!settings.night);document.documentElement.dataset.theme=settings.theme;
+  const half=puzzle.size/2;
+  const balance=settings.night
+    ? `Each row and column needs exactly ${half} cyan circles and ${half} magenta squares.`
+    : `Each row and column needs exactly ${half} zeros and ${half} ones.`;
+  $('balance-guide').textContent=balance;
+  $('balance-rule').textContent=`On this ${puzzle.size} × ${puzzle.size} board: ${balance.charAt(0).toLowerCase()+balance.slice(1)}`;
   $('edition').hidden=!settings.night;
   $('classic-look').setAttribute('aria-pressed',String(!settings.night));$('night-look').setAttribute('aria-pressed',String(settings.night));
   $('appearance-description').textContent=settings.night?'Glowing shapes · dark background':'Cream tiles · numbers · cobalt background';
