@@ -1,0 +1,5 @@
+#transport-section .studio-tempo{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-width:0;max-width:100%}
+#transport-section .studio-tempo label{white-space:nowrap}
+#metronome{white-space:nowrap;font-size:12px;padding:6px 9px;min-height:38px}
+body[data-studio-layout=desktop] #transport-section .studio-tempo{order:4}
+@media(pointer:coarse){#metronome{min-height:44px}}

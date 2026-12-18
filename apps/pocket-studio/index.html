@@ -662,10 +662,11 @@ function ensureAudio() {
 const beatNow = () => play.anchorBeat + (actx.currentTime - play.anchorTime) * play.bpm / 60;
 function tick() {
   if (!actx) return;
+  window.pocketMetronome?.schedule();
   if(play?.testLoop && beatNow()>=play.testLoop.L){stopPlay();return;}
   if (beatmaker) beatmaker.repeatTick(actx.currentTime, actx.currentTime + .06);
   if (!play) {
-    if (!beatmaker || !beatmaker.holding()) { clearInterval(schedulerTimer); schedulerTimer = null; }
+    if ((!beatmaker || !beatmaker.holding())&&!window.pocketMetronome?.active()) { clearInterval(schedulerTimer); schedulerTimer = null; }
     return;
   }
   const spb = 60 / play.bpm;
@@ -703,6 +704,7 @@ function startPlay(options={}) {
   ensureAudio();
   const graph = createGraph(actx, limiter, 0.65);
   play = {graph, bpm:S.bpm, anchorBeat:0, anchorTime:actx.currentTime + 0.1, loopStart:0, sched:0,testLoop:options.testLoop||null};
+  window.pocketMetronome?.reset();
   tick(); wakeScheduler(); paint();
   $('play').innerHTML = '&#9632;&#xFE0E; Stop'; $('play').classList.add('on');
   if(play.testLoop)$('test-pattern').textContent='Stop test';
@@ -715,6 +717,7 @@ function stopPlay() {
   g.master.gain.setValueAtTime(g.master.gain.value, now); g.master.gain.setTargetAtTime(0, now, 0.015);
   setTimeout(() => { g.master.disconnect(); PARTS.forEach(([id]) => { try { g.buses[id].lfo.stop(); } catch (e) {} }); }, 200);
   play = null;
+  window.pocketMetronome?.reset();
   $('test-pattern').textContent='Test pattern once';
   [...$('lane').children].forEach(el => el.classList.remove('play'));
   if(window.pocketChords)pocketChords.paint(-1);
@@ -725,6 +728,7 @@ document.addEventListener('visibilitychange', () => { if (play) tick(); });
 function setTempo(bpm) {
   if (play) { const now = actx.currentTime, b = beatNow(); play.anchorBeat = b; play.anchorTime = now; play.bpm = bpm; }
   S.bpm = bpm; refreshParams(); renderFile(); save();
+  window.pocketMetronome?.reset();
 }
 function refreshParams() { if (!actx) return; applyParams(auditionGraph); if (play) applyParams(play.graph); if (beatmaker) beatmaker.sync(); }
 function auditionSounds() { const s = partSounds('chords'); return s.length ? s : ['Grand piano']; }
@@ -1367,5 +1371,7 @@ $('half').addEventListener('click',()=>beatmaker.half(S.half));
 <script src="tool-screens.js?v=phase12-1"></script>
 <link rel="stylesheet" href="wide-workspace.css?v=review-fixes-1">
 <script src="wide-workspace.js?v=review-fixes-1"></script>
+<link rel="stylesheet" href="metronome.css?v=metro-1">
+<script src="metronome.js?v=metro-1"></script>
 </body>
 </html>
