@@ -162,7 +162,9 @@ function createBoard() {
 }
 function applyAppearance() {
   document.documentElement.classList.toggle('classic',!settings.night);document.documentElement.dataset.theme=settings.theme;
-  $('edition').hidden=!settings.night;$('appearance').textContent=settings.night?'☾ Night Play':'☀ Classic';$('appearance').setAttribute('aria-pressed',String(settings.night));
+  $('edition').hidden=!settings.night;
+  $('classic-look').setAttribute('aria-pressed',String(!settings.night));$('night-look').setAttribute('aria-pressed',String(settings.night));
+  $('appearance-description').textContent=settings.night?'Glowing shapes · dark background':'Cream tiles · numbers · light background';
   $('timer-option').checked=settings.timer;$('check-option').checked=settings.check;$('timer-stat').hidden=!settings.timer;
   $('theme').options[1].disabled=stats.solved<5;$('theme').options[2].disabled=stats.solved<15;
   if((settings.theme==='moon'&&stats.solved<5)||(settings.theme==='aurora'&&stats.solved<15))settings.theme='original';
@@ -300,7 +302,8 @@ $('hint-close').onclick=()=>{clearHint();render();};
 $('restart').onclick=()=>{elapsedTick();$('restart-dialog').showModal();};
 $('restart-confirm').onclick=()=>{$('restart-dialog').close();lastTick=performance.now();state.board=[...puzzle.clues];history=[];clearHint();status('Puzzle restarted. Time and hint count are kept.');persist();render();};
 $('restart-cancel').onclick=()=>{$('restart-dialog').close();lastTick=performance.now();};
-$('appearance').onclick=()=>{settings.night=!settings.night;saveSettings();};
+$('classic-look').onclick=()=>{settings.night=false;saveSettings();};
+$('night-look').onclick=()=>{settings.night=true;saveSettings();};
 $('timer-option').onchange=()=>{settings.timer=$('timer-option').checked;saveSettings();};
 $('check-option').onchange=()=>{settings.check=$('check-option').checked;saveSettings();};
 $('theme').onchange=()=>{settings.theme=$('theme').value;saveSettings();};

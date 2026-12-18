@@ -15,7 +15,11 @@
   <main>
     <header class="masthead">
       <div><p class="eyebrow">Pocket Playroom · Full game preview</p><h1>Binario<span id="edition"> / Neon Logic</span></h1><p class="tagline">A little logic, whenever.</p></div>
-      <button id="appearance" aria-pressed="false">Night Play</button>
+      <div class="appearance-switch" role="group" aria-label="Board appearance">
+        <span class="appearance-label">Choose your look</span>
+        <div class="appearance-buttons"><button id="classic-look" aria-pressed="false">☀ Classic</button><button id="night-look" aria-pressed="true">☾ Night Play</button></div>
+        <span id="appearance-description">Glowing shapes · dark background</span>
+      </div>
     </header>
     <nav class="mode-nav" aria-label="Ways to play">
       <button data-mode="daily" aria-pressed="true"><strong>Daily</strong><span>One shared puzzle</span></button>
