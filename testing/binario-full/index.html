@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070d">
+  <title>Binario · A little logic, whenever</title>
+  <link rel="icon" href="../../favicon.ico">
+  <link rel="stylesheet" href="../../games/binario/wired-game.css?v=3">
+  <link rel="stylesheet" href="full.css?v=1">
+  <script src="../../daily-clock.js?v=eastern1"></script>
+  <script type="module" src="game.js?v=1"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div><p class="eyebrow">Pocket Playroom · Full game preview</p><h1>Binario<span id="edition"> / Neon Logic</span></h1><p class="tagline">A little logic, whenever.</p></div>
+      <button id="appearance" aria-pressed="false">Night Play</button>
+    </header>
+    <nav class="mode-nav" aria-label="Ways to play">
+      <button data-mode="daily" aria-pressed="true"><strong>Daily</strong><span>One shared puzzle</span></button>
+      <button data-mode="free" aria-pressed="false"><strong>Free Play</strong><span>Another? Always.</span></button>
+      <button data-mode="journey" aria-pressed="false"><strong>Journey</strong><span>Learn as you go</span></button>
+    </nav>
+    <section id="free-options" class="setup" hidden aria-label="Free Play options">
+      <label>Grid size<select id="size"><option value="4">4 × 4</option><option value="6" selected>6 × 6</option><option value="8">8 × 8</option></select></label>
+      <label>Difficulty<select id="difficulty"><option value="easy">Easy</option><option value="standard">Standard</option><option value="advanced">Advanced</option></select></label>
+      <button id="new-puzzle">New puzzle</button>
+      <p id="difficulty-description" class="setup-note"></p>
+    </section>
+    <section id="journey-options" class="journey-panel" hidden aria-label="Journey chapters">
+      <div class="section-heading"><h2>Your Journey</h2><span id="journey-progress"></span></div>
+      <div id="chapters" class="chapters"></div>
+    </section>
+    <section class="board-panel" aria-labelledby="puzzle-title">
+      <div class="puzzle-heading"><div><p id="puzzle-meta" class="eyebrow"></p><h2 id="puzzle-title">Today’s puzzle</h2></div><button id="rules-open" class="quiet">Rules</button></div>
+      <p id="lesson" class="lesson" hidden></p>
+      <dl class="metrics">
+        <div id="timer-stat"><dt>Time</dt><dd id="time">0:00</dd></div>
+        <div><dt>Lines lit</dt><dd id="lines">0/12</dd></div>
+        <div><dt>Hints</dt><dd id="hints">0</dd></div>
+        <div><dt>Daily streak</dt><dd id="streak">0</dd></div>
+      </dl>
+      <div id="board" class="board" role="group" aria-label="Puzzle board"></div>
+      <p id="wire-key" class="wire-key" hidden>Solid wire: match. Broken wire: differ.</p>
+    </section>
+    <p id="status" role="status" aria-live="polite">Preparing your puzzle…</p>
+    <div class="play-actions"><button id="undo">Undo</button><button id="hint">Hint</button><button id="restart">Restart</button></div>
+    <section id="hint-panel" class="hint-panel" hidden aria-label="Step-by-step hint">
+      <p id="hint-message" aria-live="polite"></p><div><button id="hint-explain">Explain why</button><button id="hint-reveal" hidden>Reveal this move</button><button id="hint-close" class="quiet">Close hint</button></div>
+    </section>
+    <details class="preferences"><summary>Play your way</summary><div class="preference-options"><label><input id="timer-option" type="checkbox"> Show timer</label><label><input id="check-option" type="checkbox"> Highlight rule mistakes</label><label>Board accent<select id="theme"><option value="original">Original</option><option value="moon">Moonlight · 5 puzzles</option><option value="aurora">Aurora · 15 puzzles</option></select></label></div><p>Arrow keys move between tiles. Type 0 or 1 to place a value, Delete to clear, and Ctrl/⌘ Z to undo. Hints carry no time penalties.</p></details>
+    <section class="notebook" aria-label="Your puzzle notebook"><div class="section-heading"><h2>Your puzzle notebook</h2><span id="saved-state" role="status">Saved on this device</span></div><div class="notebook-grid"><div><strong id="total-solved">0</strong><span>puzzles solved</span></div><div><strong id="clean-solved">0</strong><span>without hints</span></div><div><strong id="personal-best">—</strong><span id="best-label">best for this format</span></div></div><p id="collection"></p></section>
+    <p id="storage-notice" class="notice" role="status" hidden></p>
+    <footer><p>Progress stays in this browser. This preview has its own saves and can import your current daily board.</p><a href="../../index.html#games/binario">Back to Pocket Playroom</a></footer>
+  </main>
+  <dialog id="rules" aria-labelledby="rules-title"><h2 id="rules-title">Small rules. Satisfying deductions.</h2><ul><li>Each row and column has equal numbers of 0 and 1, or cyan circles and magenta squares.</li><li>Never place three identical values consecutively.</li><li>Every row must be different from every other row. Columns must also be different.</li><li>Tap a tile to cycle blank → 0 → 1 → blank. Starting tiles stay fixed.</li><li>On daily puzzles with wires: solid means match, broken means differ.</li></ul><p>Daily puzzles follow the existing weekday schedule. Free Play and Journey teach the core rules without wires. Every generated puzzle is certified solvable by deduction.</p><button id="rules-close">Got it</button></dialog>
+  <dialog id="complete" aria-labelledby="complete-title"><p class="eyebrow">One more page in your puzzle book</p><h2 id="complete-title">Beautifully balanced.</h2><p id="complete-summary"></p><p id="complete-best"></p><div class="dialog-actions"><button id="continue">Play another</button><button id="complete-close" class="quiet">Enjoy the board</button></div></dialog>
+  <dialog id="replace" aria-labelledby="replace-title"><h2 id="replace-title">Start a new puzzle?</h2><p>Your current unfinished Free Play board will be replaced. Daily and Journey progress stay saved.</p><button id="replace-confirm">Start new puzzle</button><button id="replace-cancel" class="quiet">Keep playing</button></dialog>
+  <dialog id="restart-dialog" aria-labelledby="restart-title"><h2 id="restart-title">Try this board again?</h2><p>Clear your entries and undo history. Your time and hint count stay with this attempt.</p><button id="restart-confirm">Restart</button><button id="restart-cancel" class="quiet">Keep playing</button></dialog>
+</body>
+</html>
