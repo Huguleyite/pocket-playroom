@@ -5,6 +5,7 @@
  const games={
   'hue-goes-there':['Hue Goes There?','games/hue-goes-there/'],
   'block-telephone':['Block Telephone','games/block-telephone/'],
+  'spider-blueprint':['Spider // Blueprint','games/spider-blueprint/'],
   'section-war':['Section War','games/section-war/'],
   'origami-angler':['Origami Angler','games/origami-angler/'],
   skyborn:['Skyborn','games/skyborn/'],
