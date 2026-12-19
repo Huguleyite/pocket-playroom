@@ -58,7 +58,8 @@
   ];
   const quizCatalog=[
     {name:'Do You Know Your Sign?',line:'A playful personality quiz about your sign and tendencies.',image:'assets/home/quiz-zodiac.jpg',href:'discover/your-sign/'},
-    {name:'What Internet Trend Era Are You Stuck In?',line:'Find the internet era living rent-free in your head.',image:'assets/home/quiz-internet-era.jpg',href:'discover/internet-era/'}
+    {name:'What Internet Trend Era Are You Stuck In?',line:'Find the internet era living rent-free in your head.',image:'assets/home/quiz-internet-era.jpg',href:'discover/internet-era/'},
+    {name:'What Color of the Rainbow Are You?',line:'Discover your lead shade, your edge blend, and your full spectrum.',image:'assets/home/quiz-rainbow.svg',href:'discover/rainbow-color/'}
   ];
   const pocketGenres={'tilt-and-tumble':'Arcade',windows:'Logic',weave:'Word',tide:'Word',lock:'Word',shift:'Logic',binario:'Logic',futoshiki:'Logic',signal:'Logic',station:'Logic',draw:'Cards',deli:'Arcade'};
   const pocketCategoryKey='pocket-playroom:default-category';

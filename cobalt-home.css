@@ -72,7 +72,7 @@ body.home-page .home-big-copy{padding:10px 11px 12px;min-height:74px}
 body.home-page .home-big-copy h3{font-size:clamp(12px,1vw,16px);line-height:1.13;margin:0 0 5px;color:#fff;letter-spacing:-.25px}
 body.home-page .home-big-copy p{font-size:10.5px;line-height:1.35;color:#d4e5ff;margin:0}
 body.home-page .home-lower{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1.12fr);gap:16px;margin:22px 0 32px}
-body.home-page .home-discover{min-width:0;display:grid;grid-template-columns:minmax(125px,.62fr) repeat(2,minmax(0,1fr));align-items:stretch;gap:13px;padding:15px;border:1px solid #3195d2;border-radius:24px;background:linear-gradient(130deg,#0a448e,#0b3779);box-shadow:0 9px 25px #00132d66}
+body.home-page .home-discover{min-width:0;display:grid;grid-template-columns:minmax(125px,.62fr) repeat(3,minmax(0,1fr));align-items:stretch;gap:13px;padding:15px;border:1px solid #3195d2;border-radius:24px;background:linear-gradient(130deg,#0a448e,#0b3779);box-shadow:0 9px 25px #00132d66}
 body.home-page .home-discover-label{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:0 11px 0 8px;border-right:1px solid #9ecdfb77}
 body.home-page .home-discover-label h2{font-size:clamp(25px,2.6vw,42px);line-height:1;margin:0 0 12px;color:#fff;letter-spacing:-1.6px}
 body.home-page .home-discover-label p{font-size:13px;line-height:1.5;color:#e0ecff;margin:0}
@@ -162,3 +162,5 @@ body.home-page .home-feature-spider p{font-size:clamp(14px,1.25vw,20px);max-widt
 @media(max-width:900px) and (min-width:601px){body.home-page .home-feature-spider .home-feature-copy{left:64px;max-width:49%}body.home-page .home-feature-spider .home-feature-play{font-size:13px;padding:0 15px}body.home-page .home-feature-spider .home-feature-kicker{font-size:10px;letter-spacing:1px}}
 @media(max-width:600px){body.home-page .home-feature-spider{height:520px}body.home-page .home-feature-spider .home-feature-image{background-size:auto 270px;background-position:right top}body.home-page .home-feature-spider::after{background:linear-gradient(0deg,#020d20 0%,#020d20 42%,#020d2080 54%,transparent 70%)}body.home-page .home-feature-spider .home-feature-copy{left:23px;right:23px;bottom:51px;max-width:none}body.home-page .home-feature-spider h1{font-size:clamp(34px,9vw,49px)}body.home-page .home-feature-spider p{font-size:14px;line-height:1.4;margin-bottom:16px}body.home-page .home-feature-spider .home-feature-play{font-size:13px;padding:0 15px;min-height:45px}body.home-page .home-feature-spider .home-feature-arrow{top:24%;width:36px;height:36px;min-height:36px}body.home-page .home-pocket-card.spider-card .card-art{aspect-ratio:1.24/1}}
 @media(max-width:600px){body.home-page .home-feature-spider .home-feature-copy{top:auto}}
+
+@media(max-width:600px){body.home-page .home-discover>.home-quiz-card:last-child:nth-child(even){grid-column:1/-1}}

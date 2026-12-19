@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>What Color of the Rainbow Are You?</title>
+  <meta name="description" content="Take 10 playful personality questions to discover your rainbow archetype, custom color blend, and full spectrum. Free on Pocket Playroom." />
+  <meta name="theme-color" content="#0f1018" />
+  <meta property="og:title" content="What Color of the Rainbow Are You?" />
+  <meta property="og:description" content="Find your rainbow archetype and your unique color blend in 10 instinctive questions." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://pocketplayroom.com/discover/rainbow-color/" />
+  <link rel="canonical" href="https://pocketplayroom.com/discover/rainbow-color/" />
+  <style>
+    :root {
+      --bg: #0f1018;
+      --card: rgba(255, 255, 255, 0.08);
+      --card-hover: rgba(255, 255, 255, 0.14);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: rgba(248, 250, 252, 0.72);
+      --subtle: rgba(248, 250, 252, 0.5);
+      --glow-a: #ff3b5c;
+      --glow-b: #9333ea;
+      --radius: 22px;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      position: relative;
+    }
+
+    /* Ambient shifting aurora background */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 15%, color-mix(in srgb, var(--glow-a) 28%, transparent), transparent 52%),
+        radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--glow-b) 28%, transparent), transparent 55%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03), transparent 70%);
+      transition: background 600ms ease;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      transition: background 550ms ease, transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .orb-1 {
+      top: -110px;
+      left: -90px;
+      background: var(--glow-a);
+    }
+
+    .orb-2 {
+      bottom: -120px;
+      right: -90px;
+      background: var(--glow-b);
+    }
+
+    .pulse-ring {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 60%, var(--pulse-color, #ffffff) 0%, transparent 65%);
+      transition: opacity 280ms ease;
+    }
+
+    .pulse-ring.active {
+      opacity: 0.24;
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Main mobile-first app shell */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    }
+
+    /* Desktop subtle framing */
+    @media (min-width: 600px) {
+      body {
+        align-items: center;
+        padding: 24px 16px;
+      }
+      .app-shell {
+        min-height: min(820px, calc(100dvh - 48px));
+        border-radius: 34px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(15, 16, 24, 0.72);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        box-shadow: var(--shadow);
+        padding: 20px 22px 24px;
+      }
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+      margin-bottom: 10px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 150ms ease, background 150ms ease, opacity 150ms ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .icon-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .rainbow-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .rainbow-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-wrap.hidden {
+      display: none;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .tiebreak-chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fde68a;
+      letter-spacing: 0.02em;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff3b5c, #ff7a1a, #ffc700, #1db954, #2563eb, #4f46e5, #9333ea);
+      background-size: 360px 100%;
+      transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Screen container */
+    .screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      animation: fadeSlideIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Welcome Screen */
+    .welcome-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 12px 4px 20px;
+    }
+
+    .prism-badge {
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      background: conic-gradient(from 180deg, #ff3b5c, #ff7a1a, #ffc700, #1db954, #2563eb, #4f46e5, #9333ea, #ff3b5c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 40px rgba(147, 51, 234, 0.35);
+      margin-bottom: 24px;
+      position: relative;
+      animation: floaty 4.5s ease-in-out infinite;
+    }
+
+    .prism-badge::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 24px;
+      background: rgba(15, 16, 24, 0.86);
+    }
+
+    .prism-badge span {
+      position: relative;
+      z-index: 1;
+      font-size: 40px;
+      line-height: 1;
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+
+    h1.hero-title {
+      font-size: clamp(30px, 7.5vw, 38px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0 0 14px;
+      font-weight: 800;
+    }
+
+    .gradient-text {
+      background: linear-gradient(95deg, #ff5d7a, #ffb347, #ffe066, #4ade80, #60a5fa, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 340px;
+      margin: 0 0 26px;
+    }
+
+    .feature-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 30px;
+    }
+
+    .mini-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: rgba(248, 250, 252, 0.88);
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 56px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(95deg, #ff3b5c, #ff7a1a, #ffc700, #1db954, #2563eb, #9333ea);
+      background-size: 220% 100%;
+      color: #0b0d14;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(255, 122, 26, 0.25);
+      transition: transform 160ms ease, background-position 400ms ease, box-shadow 200ms ease;
+    }
+
+    .primary-btn:hover {
+      background-position: 100% 0;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.975);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, transform 150ms ease;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Quiz Screen (Thumb-zone layout) */
+    .quiz-top {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px 2px 18px;
+    }
+
+    .q-category {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .q-text {
+      font-size: clamp(23px, 6vw, 28px);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0 0 8px;
+    }
+
+    .q-hint {
+      font-size: 14px;
+      color: var(--subtle);
+      margin: 0;
+    }
+
+    /* 2x2 Thumb-friendly option grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding-bottom: 6px;
+    }
+
+    .option-card {
+      position: relative;
+      min-height: 146px;
+      border-radius: var(--radius);
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      transition:
+        transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+        background 180ms ease,
+        border-color 180ms ease,
+        box-shadow 200ms ease;
+    }
+
+    .option-card:hover {
+      background: var(--card-hover);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .option-card:active {
+      transform: scale(0.95);
+    }
+
+    .option-card.selected {
+      transform: scale(0.97);
+      border-color: var(--opt-accent, #ffffff);
+      background: color-mix(in srgb, var(--opt-accent, #ffffff) 22%, rgba(20, 22, 34, 0.9));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--opt-accent, #ffffff) 55%, transparent),
+                  0 12px 26px color-mix(in srgb, var(--opt-accent, #ffffff) 32%, transparent);
+    }
+
+    .option-emoji {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 12px;
+      transition: transform 200ms ease;
+    }
+
+    .option-card.selected .option-emoji {
+      transform: scale(1.12) rotate(-4deg);
+    }
+
+    .option-label {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+    }
+
+    .option-sub {
+      font-size: 12px;
+      color: var(--subtle);
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    /* Calculating interstitial */
+    .calc-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 20px;
+    }
+
+    .spinner-ring {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: conic-gradient(#ff3b5c, #ff7a1a, #ffc700, #1db954, #2563eb, #4f46e5, #9333ea, #ff3b5c);
+      animation: spin 1.1s linear infinite;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spinner-ring::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      background: #10121c;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .calc-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .calc-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Result Screen (9:16 Shareable Card) */
+    .result-card {
+      border-radius: 26px;
+      padding: 22px 20px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      margin-bottom: 14px;
+    }
+
+    .result-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, var(--result-shade-top, 0.08)) 0%, rgba(10, 11, 18, 0.62) 100%);
+      pointer-events: none;
+    }
+
+    .result-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .result-pill {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .result-emoji {
+      font-size: 46px;
+      line-height: 1;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+    }
+
+    .result-color-name {
+      font-size: clamp(32px, 8vw, 42px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin: 0;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .result-archetype {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 6px 0 4px;
+      color: rgba(255, 255, 255, 0.96);
+    }
+
+    .result-blend {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(0, 0, 0, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .blend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .result-hook {
+      font-size: 15px;
+      font-style: italic;
+      font-weight: 600;
+      margin: 16px 0 12px;
+      color: #ffffff;
+      line-height: 1.4;
+    }
+
+    .result-desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.9);
+      margin: 0 0 14px;
+    }
+
+    .traits-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .trait-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+    }
+
+    .tiebreak-note {
+      margin-top: 12px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 12px;
+      line-height: 1.35;
+      color: #fef08a;
+      display: none;
+    }
+
+    .tiebreak-note.visible {
+      display: block;
+    }
+
+    /* Spectrum Panel */
+    .spectrum-panel {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+    }
+
+    .spectrum-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .spectrum-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 40px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-label {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-pct {
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Action buttons */
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .action-btn {
+      min-height: 48px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 140ms ease, background 150ms ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .action-btn.primary {
+      background: #ffffff;
+      color: #0f1018;
+      border-color: #ffffff;
+    }
+
+    .action-btn.primary:hover {
+      background: #e2e8f0;
+    }
+
+    /* Modal / Drawer for All 7 Colors */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(6, 7, 12, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 180ms ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: #141622;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px;
+      padding: 18px 18px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .guide-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 9px;
+    }
+
+    .guide-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+    }
+
+    .guide-item h4 {
+      margin: 0 0 2px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .guide-item p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #f8fafc;
+      color: #0f1018;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 220ms ease, transform 220ms ease;
+      white-space: normal;
+      width: max-content;
+      max-width: calc(100% - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right)));
+      text-align: center;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    /* Preserve the resting design while improving reflow and touch targets. */
+    [hidden] { display: none !important; }
+    .app-shell, .screen, .quiz-top, .guide-item > div { min-width: 0; }
+    .brand-pill { white-space: nowrap; text-decoration: none; }
+    .icon-btn { position: relative; flex-shrink: 0; }
+    .icon-btn::before { content: ""; position: absolute; inset: -2px; }
+    .text-link-btn { position: relative; }
+    .text-link-btn::before { content: ""; position: absolute; inset: -14px -4px; }
+    .option-label, .option-sub, .q-text, .result-blend { overflow-wrap: anywhere; }
+    .modal-backdrop {
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    .modal-sheet { overscroll-behavior: contain; }
+    .option-sub, .q-hint { color: var(--muted); }
+    #manual-copy-text {
+      display: block;
+      width: 100%;
+      min-height: 140px;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+      font-size: 16px;
+    }
+    #manual-copy-text:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+    @media (max-width: 359px) {
+      .brand-pill { font-size: 11px; gap: 6px; padding: 6px 8px; letter-spacing: 0.02em; }
+      .rainbow-dots { gap: 2px; }
+      .rainbow-dots span { width: 5px; height: 5px; }
+      .bar-row { grid-template-columns: 68px minmax(0, 1fr) 38px; gap: 8px; }
+    }
+    @media (forced-colors: active) {
+      .gradient-text { background: none; color: CanvasText; }
+      button:focus-visible, #manual-copy-text:focus-visible { outline-color: Highlight; }
+      .option-card.selected { outline: 2px solid Highlight; outline-offset: -3px; }
+      .progress-fill, .bar-fill { background: Highlight !important; }
+    }
+
+    /* Keyboard focus adds no changes to the resting visual design. */
+    button:focus-visible {
+      outline: 3px solid #f8fafc;
+      outline-offset: 4px;
+    }
+    .icon-btn.hidden { visibility: hidden; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    /* Keep the same static design while respecting device motion preferences. */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+      .icon-btn:active,
+      .primary-btn:active,
+      .secondary-btn:active,
+      .option-card:active,
+      .option-card.selected,
+      .option-card.selected .option-emoji,
+      .action-btn:active {
+        transform: none;
+      }
+      .toast, .toast.show {
+        transform: translateX(-50%);
+      }
+      .pulse-ring, #confetti-canvas {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+  <div class="pulse-ring" id="pulse-ring" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <button class="icon-btn hidden" id="back-btn" aria-label="Previous question" title="Go back">
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+
+      <a class="brand-pill" href="../../index.html#quizzes" aria-label="Return to Pocket Playroom quizzes">
+        <span class="rainbow-dots" aria-hidden="true">
+          <span style="background:#ff3b5c"></span>
+          <span style="background:#ff7a1a"></span>
+          <span style="background:#ffc700"></span>
+          <span style="background:#1db954"></span>
+          <span style="background:#2563eb"></span>
+          <span style="background:#4f46e5"></span>
+          <span style="background:#9333ea"></span>
+        </span>
+        <span>Rainbow Quiz</span>
+      </a>
+
+      <button class="icon-btn" id="sound-btn" aria-label="Sound" aria-pressed="true" title="Toggle sound">
+        <svg aria-hidden="true" focusable="false" id="sound-on-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg aria-hidden="true" focusable="false" id="sound-off-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="progress-wrap hidden" id="progress-wrap">
+      <div class="progress-meta">
+        <span id="progress-label">Question 1 of 10</span>
+        <span id="progress-right"></span>
+      </div>
+      <div class="progress-track" id="quiz-progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Screen 1: Welcome -->
+    <section class="screen active" id="welcome-screen">
+      <div class="welcome-body">
+        <div class="prism-badge" aria-hidden="true"><span>🌈</span></div>
+        <h1 class="hero-title">What Color of the <span class="gradient-text">Rainbow</span> Are You?</h1>
+        <p class="hero-sub">10 rapid-fire vibe checks. One thumb. Find your primary color, your custom edge blend, and your full spectrum breakdown.</p>
+        <div class="feature-row">
+          <span class="mini-chip">⚡ Under 60 sec</span>
+          <span class="mini-chip">🎯 Weighted 4-grid</span>
+          <span class="mini-chip">🎨 Custom blend result</span>
+        </div>
+        <button class="primary-btn" id="continue-btn" hidden>Continue Your Quiz</button>
+        <button class="primary-btn" id="start-btn">Find My Color</button>
+        <button class="secondary-btn" id="open-guide-welcome" aria-haspopup="dialog" aria-controls="guide-modal" aria-expanded="false">Preview All 7 Archetypes</button>
+      </div>
+    </section>
+
+    <!-- Screen 2: Quiz -->
+    <section class="screen" id="quiz-screen">
+      <div class="quiz-top">
+        <div class="q-category" id="q-category">Vibe Check</div>
+        <h2 class="q-text" id="q-text" tabindex="-1" aria-describedby="progress-label q-category q-hint">Loading question...</h2>
+        <p class="q-hint" id="q-hint">Tap your first instinct</p>
+      </div>
+      <div class="options-grid" id="options-grid" role="group" aria-labelledby="q-text" aria-describedby="q-hint"></div>
+    </section>
+
+    <!-- Screen 3: Calculating -->
+    <section class="screen" id="calc-screen">
+      <div class="calc-body">
+        <div class="spinner-ring" aria-hidden="true"></div>
+        <div>
+          <h2 class="calc-title" tabindex="-1">Refracting your vibe...</h2>
+          <p class="calc-sub" id="calc-sub" role="status" aria-live="polite" aria-atomic="true">Mixing your primary shade & edge blend</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 4: Result -->
+    <section class="screen" id="result-screen">
+      <article class="result-card" id="result-card">
+        <div class="result-inner">
+          <div class="result-eyebrow">
+            <span class="result-pill">Your Spectrum Result</span>
+            <span class="result-pill" id="result-pct-badge">0% Match</span>
+          </div>
+          <div class="result-emoji" id="result-emoji">🌈</div>
+          <h2 class="result-color-name" id="result-color-name" tabindex="-1" aria-describedby="result-archetype blend-text">COLOR</h2>
+          <div class="result-archetype" id="result-archetype">The Archetype</div>
+          <div class="result-blend" id="result-blend">
+            <span class="blend-dot" id="blend-dot"></span>
+            <span id="blend-text">with a custom edge</span>
+          </div>
+          <p class="result-hook" id="result-hook">"Quote"</p>
+          <p class="result-desc" id="result-desc">Description</p>
+          <div class="traits-row" id="traits-row"></div>
+          <div class="tiebreak-note" id="tiebreak-note"></div>
+        </div>
+      </article>
+
+      <div class="spectrum-panel">
+        <div class="spectrum-header">
+          <span class="spectrum-title">Your Spectrum</span>
+          <button class="text-link-btn" id="toggle-all-bars" aria-expanded="false" aria-controls="spectrum-bars">See all 7 colors</button>
+        </div>
+        <p class="sr-only" id="spectrum-explanation">Percentages show each color's share of your points. Bar lengths are scaled to your strongest color.</p>
+        <div id="spectrum-bars" role="list" aria-label="Color spectrum" aria-describedby="spectrum-explanation"></div>
+      </div>
+
+      <div class="result-actions">
+        <button class="action-btn primary" id="share-btn">Share Result</button>
+        <button class="action-btn" id="retake-btn">Retake Quiz</button>
+      </div>
+      <div class="spectrum-panel" id="manual-copy-panel" hidden>
+        <label class="spectrum-title" for="manual-copy-text">Copy your result</label>
+        <p class="q-hint" style="margin-top:10px" id="manual-copy-hint">Automatic copying is unavailable. Select the text and use your device’s Copy command.</p>
+        <textarea id="manual-copy-text" readonly aria-describedby="manual-copy-hint"></textarea>
+        <button class="secondary-btn" id="close-copy-btn">Done</button>
+      </div>
+      <button class="action-btn" id="save-image-btn" style="width:100%; margin-bottom:2px">Save Result Image</button>
+      <button class="secondary-btn" id="open-guide-result" aria-haspopup="dialog" aria-controls="guide-modal" aria-expanded="false">Explore All 7 Archetypes</button>
+    </section>
+  </main>
+
+  <!-- Modal: All 7 Archetypes -->
+  <div class="modal-backdrop" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="guide-title">The 7 Rainbow Archetypes</h3>
+        <button class="icon-btn" id="close-guide-btn" aria-label="Close">
+          <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="guide-list"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p style="position:relative;padding:18px;color:#f8fafc">Enable JavaScript to play the Rainbow Quiz.</p></noscript>
+  <script>
+    const QUIZ_URL = 'https://pocketplayroom.com/discover/rainbow-color/';
+    const COLORS = {
+      red: {
+        id: 'red',
+        name: 'Red',
+        archetype: 'The Spark',
+        emoji: '🔥',
+        hex: '#ff3b5c',
+        hex2: '#ff6b4a',
+        hook: '"Turns ideas into reality before lunch."',
+        desc: 'You lead with momentum, instinct, and courage. While others are still debating the plan, you have already kicked the door open and sparked the room to life.',
+        traits: ['Bold', 'Decisive', 'High-Voltage']
+      },
+      orange: {
+        id: 'orange',
+        name: 'Orange',
+        archetype: 'The Catalyst',
+        emoji: '⚡',
+        hex: '#ff7a1a',
+        hex2: '#ffb347',
+        hook: '"Brings the energy to every room."',
+        desc: 'Warm, magnetic, and endlessly down for an adventure. You turn ordinary plans into core memories and naturally pull people into the best version of the moment.',
+        traits: ['Spontaneous', 'Warm', 'Social']
+      },
+      yellow: {
+        id: 'yellow',
+        name: 'Yellow',
+        archetype: 'The Sunbeam',
+        emoji: '☀️',
+        hex: '#ffc700',
+        hex2: '#ffe566',
+        hook: '"Finds the fun (and the silver lining)."',
+        desc: 'Quick-witted, curious, and quietly brilliant at lifting the mood. Your brain jumps between clever angles fast enough to keep everyone laughing and guessing.',
+        traits: ['Optimistic', 'Curious', 'Witty']
+      },
+      green: {
+        id: 'green',
+        name: 'Green',
+        archetype: 'The Anchor',
+        emoji: '🌿',
+        hex: '#1db954',
+        hex2: '#52e08a',
+        hook: '"The friend everyone exhales around."',
+        desc: 'Steady, genuine, and deeply tuned in to what matters. You bring calm to chaos, keep people grounded, and make the space around you feel instantly safe.',
+        traits: ['Grounded', 'Empathetic', 'Steady']
+      },
+      blue: {
+        id: 'blue',
+        name: 'Blue',
+        archetype: 'The Navigator',
+        emoji: '🧭',
+        hex: '#2563eb',
+        hex2: '#60a5fa',
+        hook: '"Sees the whole board before moving."',
+        desc: 'Clear-headed, loyal, and quietly sharp. You stay composed when the pressure rises and somehow always spot the cleanest path through a messy situation.',
+        traits: ['Clear-Headed', 'Loyal', 'Composed']
+      },
+      indigo: {
+        id: 'indigo',
+        name: 'Indigo',
+        archetype: 'The Mystic',
+        emoji: '🌌',
+        hex: '#4f46e5',
+        hex2: '#818cf8',
+        hook: '"Reads between lines nobody else sees."',
+        desc: 'Perceptive, reflective, and tuned to subtle frequencies. You catch the mood shift before anyone speaks and thrive on real depth over small talk.',
+        traits: ['Intuitive', 'Observant', 'Deep']
+      },
+      violet: {
+        id: 'violet',
+        name: 'Violet',
+        archetype: 'The Visionary',
+        emoji: '✨',
+        hex: '#9333ea',
+        hex2: '#c084fc',
+        hook: '"Lives two steps ahead of the trend."',
+        desc: 'Original, expressive, and wired to imagine what does not exist yet. You blend taste with bold curiosity, turning weird ideas into things people wish they thought of first.',
+        traits: ['Imaginative', 'Original', 'Expressive']
+      }
+    };
+
+    const COLOR_ORDER = ['red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet'];
+
+    // 10 weighted 4-option grid questions.
+    // Every option gives +2 to a primary color and +1 to a secondary/neighbor color.
+    // Question 10 doubles as the Final Gut-Instinct tie-breaker.
+    const BASE_QUESTIONS = [
+      {
+        category: 'Scenario',
+        text: 'Saturday plans just got canceled. Honest reaction?',
+        hint: 'Go with your very first impulse',
+        options: [
+          { emoji: '🚀', label: 'Book something wilder', sub: 'Turn free time into a story', scores: { red: 2, orange: 1 } },
+          { emoji: '📱', label: 'Text the group chat', sub: 'Round up whoever is free', scores: { orange: 2, indigo: 1 } },
+          { emoji: '🌀', label: 'Start a rabbit hole', sub: 'Follow a weird curiosity', scores: { yellow: 2, violet: 1 } },
+          { emoji: '🛋️', label: 'Instant relief. Couch.', sub: 'Zero obligations, peak peace', scores: { green: 2, blue: 1 } }
+        ]
+      },
+      {
+        category: 'Texture Check',
+        text: 'Pick the texture that hits best right now:',
+        hint: 'Don’t overthink it—just tap the vibe',
+        options: [
+          { emoji: '🔥', label: 'Campfire sparks', sub: 'Heat, crackle, motion', scores: { red: 2, orange: 1 } },
+          { emoji: '🌊', label: 'Midnight ocean', sub: 'Still, endless, magnetic', scores: { indigo: 2, blue: 1 } },
+          { emoji: '🌿', label: 'Rain on warm leaves', sub: 'Fresh, soft, unhurried', scores: { green: 2, indigo: 1 } },
+          { emoji: '🔮', label: 'Prism light on a wall', sub: 'Unreal, dreamy, shifting', scores: { violet: 2, yellow: 1 } }
+        ]
+      },
+      {
+        category: 'Social Superpower',
+        text: 'Friends usually hit you up when they need...',
+        hint: 'Think of your signature role',
+        options: [
+          { emoji: '⚡', label: 'A hype-up & a push', sub: 'Go-time energy', scores: { red: 2, orange: 1 } },
+          { emoji: '🧠', label: 'The brutally honest read', sub: 'What’s really going on', scores: { indigo: 2, blue: 1 } },
+          { emoji: '🎨', label: 'A fresh, weird angle', sub: 'Something nobody tried', scores: { violet: 2, yellow: 1 } },
+          { emoji: '🫶', label: 'To feel calm again', sub: 'A steady reset button', scores: { green: 2, blue: 1 } }
+        ]
+      },
+      {
+        category: 'Soundtrack',
+        text: 'What’s playing on your main-character walk?',
+        hint: 'Headphones on, volume up',
+        options: [
+          { emoji: '🥁', label: 'Heavy bass & tempo', sub: 'Like you’re late to greatness', scores: { red: 2, violet: 1 } },
+          { emoji: '☀️', label: 'Bright windows-down pop', sub: 'Unapologetically upbeat', scores: { yellow: 2, orange: 1 } },
+          { emoji: '🎹', label: 'Smooth late-night synth', sub: 'Neon reflections & thoughts', scores: { indigo: 2, violet: 1 } },
+          { emoji: '🎸', label: 'Crisp acoustic groove', sub: 'Easy rhythm, open air', scores: { blue: 2, green: 1 } }
+        ]
+      },
+      {
+        category: 'Weekend Trip',
+        text: 'You land in a new city. First move?',
+        hint: 'Bags dropped. Clock starts now.',
+        options: [
+          { emoji: '🗺️', label: 'Hit my pinned map', sub: 'Curated route, zero waste', scores: { blue: 2, green: 1 } },
+          { emoji: '🎲', label: 'Pick a random alley', sub: 'Let the city surprise me', scores: { orange: 2, yellow: 1 } },
+          { emoji: '👀', label: 'Find a quiet overlook', sub: 'Soak in the vibe first', scores: { green: 2, red: 1 } },
+          { emoji: '🏛️', label: 'Hunt the hidden gem', sub: 'Indie gallery or secret café', scores: { violet: 2, indigo: 1 } }
+        ]
+      },
+      {
+        category: 'Movie Night',
+        text: 'During a twisty thriller, you’re usually...',
+        hint: 'Be honest with yourself',
+        options: [
+          { emoji: '🕵️', label: 'Calling the twist early', sub: 'Already caught the clue', scores: { blue: 2, indigo: 1 } },
+          { emoji: '🎬', label: 'Rewriting the ending', sub: 'I know a cooler version', scores: { violet: 2, yellow: 1 } },
+          { emoji: '🍿', label: 'Reacting at full volume', sub: 'Living every single scene', scores: { orange: 2, red: 1 } },
+          { emoji: '🧩', label: 'Tracking the plot logic', sub: 'Does the timeline add up?', scores: { blue: 2, green: 1 } }
+        ]
+      },
+      {
+        category: 'Brain Fuel',
+        text: 'Pick the drink that matches your brain:',
+        hint: 'Flavor = personality right now',
+        options: [
+          { emoji: '☕', label: 'Double espresso', sub: 'Fast, focused, zero fluff', scores: { red: 2, orange: 1 } },
+          { emoji: '🍋', label: 'Sparkling citrus', sub: 'Zesty, bright, bubbly', scores: { yellow: 2, green: 1 } },
+          { emoji: '🍵', label: 'Iced matcha', sub: 'Balanced, calm, steady', scores: { green: 2, blue: 1 } },
+          { emoji: '🫐', label: 'Lavender cold brew', sub: 'Creative, unexpected, smooth', scores: { violet: 2, indigo: 1 } }
+        ]
+      },
+      {
+        category: 'Group Chat',
+        text: 'In the group chat, you’re the one who...',
+        hint: 'Check your last 10 messages',
+        options: [
+          { emoji: '😂', label: 'Drops the perfect meme', sub: 'Timing is literally an art', scores: { yellow: 2, orange: 1 } },
+          { emoji: '📅', label: 'Locks in the actual plan', sub: 'Time, place, link—done', scores: { blue: 2, red: 1 } },
+          { emoji: '🔥', label: 'Starts the best debates', sub: 'Hot takes & big energy', scores: { orange: 2, violet: 1 } },
+          { emoji: '🌙', label: 'Sends 2am deep thoughts', sub: 'Quiet until it hits hard', scores: { indigo: 2, green: 1 } }
+        ]
+      },
+      {
+        category: 'Sky Check',
+        text: 'Which sky makes you feel most alive?',
+        hint: 'Look up in your mind',
+        options: [
+          { emoji: '🌅', label: 'Tangerine sunset', sub: 'Glowing & electric', scores: { orange: 2, yellow: 1 } },
+          { emoji: '⛈️', label: 'Electric storm clouds', sub: 'Charged & dramatic', scores: { indigo: 2, red: 1 } },
+          { emoji: '🌤️', label: 'Crisp blue morning', sub: 'Wide open & clear', scores: { blue: 2, green: 1 } },
+          { emoji: '🌌', label: 'Northern lights', sub: 'Rare, vivid, otherworldly', scores: { violet: 2, green: 1 } }
+        ]
+      },
+      {
+        category: 'Final Instinct • Tie-Breaker',
+        text: 'Close your eyes for a beat. What pulls you in?',
+        hint: 'Also breaks any close tie at the finish',
+        tieBreaker: true,
+        options: [
+          { emoji: '💥', label: 'Pure momentum', sub: 'Heat, spark, action', scores: { red: 2, orange: 1 } },
+          { emoji: '✨', label: 'Bright possibility', sub: 'Wonder, laughter, light', scores: { yellow: 2, violet: 1 } },
+          { emoji: '🌿', label: 'Steady clarity', sub: 'Calm, truth, balance', scores: { green: 2, blue: 1 } },
+          { emoji: '🌙', label: 'Deep imagination', sub: 'Mystery, intuition, vision', scores: { indigo: 2, violet: 1 } }
+        ]
+      }
+    ];
+
+    // Wording variants share the original score maps and option positions.
+    // Different wording preserves the same scoring opportunities in every set.
+    const QUESTION_VARIANTS = [
+  [
+    [
+      "A free afternoon suddenly opens up. You…",
+      [
+        "Turn it into an adventure",
+        "See who wants to hang out",
+        "Dive into a new curiosity",
+        "Enjoy the peaceful downtime"
+      ]
+    ],
+    [
+      "Which atmosphere would you step into?",
+      [
+        "A crackling fire pit",
+        "A moonlit coastline",
+        "A garden after rainfall",
+        "A room full of dancing light"
+      ]
+    ],
+    [
+      "Your friend feels stuck. Your first gift is…",
+      [
+        "The courage to get moving",
+        "An honest read of the situation",
+        "An idea from left field",
+        "A calm place to land"
+      ]
+    ],
+    [
+      "Choose the mood for your walk home:",
+      [
+        "A driving beat that pushes me on",
+        "A bright chorus I can sing along to",
+        "Dreamy synths for wandering thoughts",
+        "An easy acoustic rhythm"
+      ]
+    ],
+    [
+      "You have one hour to explore a new neighborhood:",
+      [
+        "Follow my saved route",
+        "Wander wherever looks fun",
+        "Pause somewhere quiet and take it in",
+        "Look for an unusual little spot"
+      ]
+    ],
+    [
+      "A mystery series ends on a cliffhanger. You…",
+      [
+        "Point out the clue I noticed",
+        "Imagine a more original finale",
+        "React out loud with everyone",
+        "Check whether the story makes sense"
+      ]
+    ],
+    [
+      "Your energy today belongs in which cup?",
+      [
+        "A sharp espresso shot",
+        "A fizzy citrus cooler",
+        "A smooth matcha latte",
+        "An unexpected lavender blend"
+      ]
+    ],
+    [
+      "A friend scrolls through your messages. They find…",
+      [
+        "Perfectly timed jokes",
+        "A plan with all the details",
+        "Lively takes that start a conversation",
+        "Late-night reflections"
+      ]
+    ],
+    [
+      "Pick the view you would stop to photograph:",
+      [
+        "An orange sunset over the rooftops",
+        "A dramatic storm rolling in",
+        "A clear blue dawn",
+        "Color dancing across the night sky"
+      ]
+    ],
+    [
+      "Without thinking, choose your guiding force:",
+      [
+        "Action and forward motion",
+        "Lightness and new possibilities",
+        "Balance and a clear direction",
+        "Intuition and imagination"
+      ]
+    ]
+  ],
+  [
+    [
+      "Your weekend suddenly has no schedule. What feels right?",
+      [
+        "Make a bold new plan",
+        "Gather a few good people",
+        "Follow an interesting obsession",
+        "Settle into some quiet comfort"
+      ]
+    ],
+    [
+      "Which scene feels most like your inner world?",
+      [
+        "Sparks rising into warm air",
+        "Deep water under the stars",
+        "Raindrops on green leaves",
+        "Sunlight splitting into colors"
+      ]
+    ],
+    [
+      "What do people count on you to bring?",
+      [
+        "A brave push toward the next step",
+        "Insight that gets to the truth",
+        "An inventive new perspective",
+        "Reassurance and steadiness"
+      ]
+    ],
+    [
+      "Pick the sound for your opening movie scene:",
+      [
+        "A powerful, fast-paced rhythm",
+        "Something sunny and infectious",
+        "A reflective electronic soundscape",
+        "A relaxed guitar melody"
+      ]
+    ],
+    [
+      "The train arrives somewhere unfamiliar. You…",
+      [
+        "Open my carefully saved map",
+        "Take a spontaneous detour",
+        "Find a peaceful spot to observe",
+        "Seek out a creative hidden corner"
+      ]
+    ],
+    [
+      "Watching a detective film with friends, you enjoy…",
+      [
+        "Spotting what others missed",
+        "Inventing an unexpected ending",
+        "Sharing every gasp and reaction",
+        "Following how the pieces fit"
+      ]
+    ],
+    [
+      "Choose a flavor for your current state of mind:",
+      [
+        "Intense and focused coffee",
+        "Bright and playful citrus",
+        "Calm and balanced green tea",
+        "An imaginative floral coffee"
+      ]
+    ],
+    [
+      "What is your usual contribution to a shared chat?",
+      [
+        "A joke that lands just right",
+        "The practical details everyone needs",
+        "A bold topic that gets people talking",
+        "A thoughtful message after midnight"
+      ]
+    ],
+    [
+      "Which horizon would you happily get lost in?",
+      [
+        "A warm, glowing evening sky",
+        "Thunderheads full of energy",
+        "The clean blue of a fresh morning",
+        "A vivid aurora after dark"
+      ]
+    ],
+    [
+      "Your first instinct says to follow…",
+      [
+        "The spark that starts things",
+        "The joy of what could happen",
+        "The path that feels grounded and clear",
+        "The pull of a deeper possibility"
+      ]
+    ]
+  ]
+];
+    let QUESTIONS = BASE_QUESTIONS;
+    let previousQuestionSet = null;
+    try {
+      const storedSet = localStorage.getItem('rainbow-quiz-last-question-set');
+      if (storedSet !== null && /^[0-2]$/.test(storedSet)) previousQuestionSet = Number(storedSet);
+    } catch { /* The in-memory choice still rotates when storage is unavailable. */ }
+
+    function chooseQuestionSet() {
+      const available = [0, 1, 2].filter(id => id !== previousQuestionSet);
+      const setId = available[Math.floor(Math.random() * available.length)];
+      previousQuestionSet = setId;
+      try { localStorage.setItem('rainbow-quiz-last-question-set', String(setId)); } catch {}
+      applyQuestionSet(setId);
+    }
+
+    function applyQuestionSet(setId) {
+      QUESTIONS = BASE_QUESTIONS.map((question, index) => {
+        if (setId === 0) return question;
+        const [text, labels] = QUESTION_VARIANTS[setId - 1][index];
+        return {
+          ...question,
+          text,
+          options: question.options.map((option, optionIndex) => ({
+            ...option,
+            label: labels[optionIndex]
+          }))
+        };
+      });
+    }
+
+    // Complete final-instinct preference orders resolve even a zero-point tie.
+    // These only rank equal totals; the original +2/+1 scoring stays unchanged.
+    const FINAL_PREFERENCES = [
+      ['red', 'orange', 'yellow', 'violet', 'indigo', 'blue', 'green'],
+      ['yellow', 'violet', 'orange', 'red', 'green', 'blue', 'indigo'],
+      ['green', 'blue', 'indigo', 'yellow', 'violet', 'orange', 'red'],
+      ['indigo', 'violet', 'blue', 'green', 'red', 'yellow', 'orange']
+    ];
+
+    const reducedMotionQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+
+    function prefersReducedMotion() {
+      return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+    }
+
+    // State
+    let currentIndex = 0;
+    let answers = [];
+    // Store answers as original option indices; shuffle only presentation order.
+    let answerOrders = [];
+
+    function shuffleAnswerOrders() {
+      answerOrders = QUESTIONS.map((question, questionIndex) => {
+        const previous = answerOrders[questionIndex];
+        let order;
+        do {
+          order = question.options.map((_, index) => index);
+          for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+          }
+        } while (previous && order.length > 1 && order.every((value, index) => value === previous[index]));
+        return order;
+      });
+    }
+    let isTransitioning = false;
+    let showAllBars = false;
+    let soundEnabled = true;
+    try {
+      const storedSound = localStorage.getItem('rainbow-quiz-sound');
+      if (storedSound === 'false') soundEnabled = false;
+    } catch {}
+    let lastResult = null;
+    let audioCtx = null;
+    let audioOutput = null;
+    let selectTimer = null;
+    let revealTimer = null;
+    let revealTextTimer = null;
+
+    // Elements
+    const screens = {
+      welcome: document.getElementById('welcome-screen'),
+      quiz: document.getElementById('quiz-screen'),
+      calc: document.getElementById('calc-screen'),
+      result: document.getElementById('result-screen')
+    };
+    const backBtn = document.getElementById('back-btn');
+    const soundBtn = document.getElementById('sound-btn');
+    const soundOnIcon = document.getElementById('sound-on-icon');
+    const soundOffIcon = document.getElementById('sound-off-icon');
+    const progressWrap = document.getElementById('progress-wrap');
+    const progressLabel = document.getElementById('progress-label');
+    const progressRight = document.getElementById('progress-right');
+    const progressFill = document.getElementById('progress-fill');
+    const qCategory = document.getElementById('q-category');
+    const qText = document.getElementById('q-text');
+    const qHint = document.getElementById('q-hint');
+    const optionsGrid = document.getElementById('options-grid');
+    const pulseRing = document.getElementById('pulse-ring');
+    const toast = document.getElementById('toast');
+    const guideModal = document.getElementById('guide-modal');
+
+    const PROGRESS_KEY = 'rainbow-quiz-progress-v1';
+    const PROGRESS_SIGNATURE = JSON.stringify([BASE_QUESTIONS, QUESTION_VARIANTS, FINAL_PREFERENCES]);
+    let resumableProgress = null;
+
+    function clearSavedProgress() {
+      resumableProgress = null;
+      document.getElementById('continue-btn').hidden = true;
+      document.getElementById('start-btn').className = 'primary-btn';
+      document.getElementById('start-btn').textContent = 'Find My Color';
+      try { localStorage.removeItem(PROGRESS_KEY); } catch {}
+    }
+
+    function readSavedProgress() {
+      try {
+        const raw = localStorage.getItem(PROGRESS_KEY);
+        if (!raw) return null;
+        const saved = JSON.parse(raw);
+        const validIndex = value => Number.isInteger(value) && value >= 0 && value < 4;
+        if (!saved || saved.version !== 1 || saved.signature !== PROGRESS_SIGNATURE ||
+            !Number.isInteger(saved.setId) || saved.setId < 0 || saved.setId > 2 ||
+            !Number.isInteger(saved.currentIndex) || saved.currentIndex < 0 || saved.currentIndex >= 10 ||
+            !Array.isArray(saved.answers) || saved.answers.length > 10 ||
+            !saved.answers.every(validIndex) || saved.currentIndex > saved.answers.length ||
+            !Array.isArray(saved.answerOrders) || saved.answerOrders.length !== 10 ||
+            !saved.answerOrders.every(order => Array.isArray(order) && order.length === 4 &&
+              order.every(validIndex) && new Set(order).size === 4)) {
+          clearSavedProgress();
+          return null;
+        }
+        return saved;
+      } catch {
+        clearSavedProgress();
+        return null;
+      }
+    }
+
+    function saveProgress(resumeIndex = currentIndex) {
+      const saved = {
+        version: 1,
+        signature: PROGRESS_SIGNATURE,
+        setId: previousQuestionSet,
+        currentIndex: resumeIndex,
+        answers: [...answers],
+        answerOrders: answerOrders.map(order => [...order])
+      };
+      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(saved)); } catch {}
+    }
+
+    function resumeQuiz() {
+      const saved = readSavedProgress();
+      if (!saved) {
+        clearSavedProgress();
+        showToast('Saved quiz is no longer available.');
+        return;
+      }
+      previousQuestionSet = saved.setId;
+      applyQuestionSet(saved.setId);
+      answers = [...saved.answers];
+      answerOrders = saved.answerOrders.map(order => [...order]);
+      currentIndex = saved.currentIndex;
+      isTransitioning = false;
+      lastResult = null;
+      showAllBars = false;
+      document.getElementById('continue-btn').hidden = true;
+      ensureAudio();
+      if (answers.length === QUESTIONS.length) {
+        runReveal();
+      } else {
+        const lastAnswerIndex = Math.min(currentIndex, answers.length - 1);
+        if (lastAnswerIndex >= 0) {
+          const shades = Object.entries(QUESTIONS[lastAnswerIndex].options[answers[lastAnswerIndex]].scores)
+            .sort((a, b) => b[1] - a[1]);
+          setAmbient(COLORS[shades[0][0]].hex, COLORS[shades[1][0]].hex);
+        }
+        renderQuestion();
+        showScreen('quiz');
+      }
+    }
+
+    // Web Audio API micro-sounds (zero external files)
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (audioCtx && audioCtx.state === 'closed') { audioCtx = null; audioOutput = null; }
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          try {
+            audioCtx = new AC();
+            audioOutput = audioCtx.createGain();
+            audioOutput.gain.value = soundEnabled ? 1 : 0;
+            audioOutput.connect(audioCtx.destination);
+          } catch {
+            audioCtx = null;
+            audioOutput = null;
+          }
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        try { Promise.resolve(audioCtx.resume()).catch(() => {}); } catch { return null; }
+      }
+      return audioCtx;
+    }
+
+    function playTapSound(stepIndex) {
+      try {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
+      const freq = pentatonic[stepIndex % pentatonic.length];
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.15, now + 0.09);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+      osc.connect(gain);
+      gain.connect(audioOutput);
+      osc.start(now);
+      osc.stop(now + 0.21);
+      } catch { /* Audio is optional; keep answer navigation responsive. */ }
+    }
+
+    function playRevealChord() {
+      try {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [392.0, 493.88, 587.33, 783.99];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.06);
+        gain.gain.setValueAtTime(0.001, now + i * 0.06);
+        gain.gain.linearRampToValueAtTime(0.08, now + i * 0.06 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.7);
+        osc.connect(gain);
+        gain.connect(audioOutput);
+        osc.start(now + i * 0.06);
+        osc.stop(now + i * 0.06 + 0.75);
+      });
+      } catch { /* Results remain available if the audio device changes. */ }
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function setAmbient(colorA, colorB) {
+      document.documentElement.style.setProperty('--glow-a', colorA);
+      document.documentElement.style.setProperty('--glow-b', colorB);
+    }
+
+    function triggerPulse(hex) {
+      if (prefersReducedMotion()) return;
+      pulseRing.style.setProperty('--pulse-color', hex);
+      pulseRing.classList.add('active');
+      clearTimeout(triggerPulse._t);
+      triggerPulse._t = setTimeout(() => pulseRing.classList.remove('active'), 240);
+    }
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([key, el]) => {
+        if (key === name) {
+          el.classList.remove('active');
+          if (!prefersReducedMotion()) void el.offsetWidth;
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+      });
+
+      const inQuiz = name === 'quiz';
+      progressWrap.classList.toggle('hidden', !inQuiz);
+      backBtn.classList.toggle('hidden', !inQuiz || currentIndex === 0);
+      // A retake or next question must not inherit the result page's scroll offset.
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      const heading = screens[name].querySelector('h1, h2');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const total = QUESTIONS.length;
+
+      progressLabel.textContent = `Question ${currentIndex + 1} of ${total}`;
+      progressRight.innerHTML = q.tieBreaker
+        ? `<span class="tiebreak-chip">Tie-Breaker</span>`
+        : `${Math.round(((currentIndex + 1) / total) * 100)}%`;
+      progressFill.style.width = `${((currentIndex + 1) / total) * 100}%`;
+      const progress = document.getElementById('quiz-progress');
+      progress.setAttribute('aria-valuemax', total);
+      progress.setAttribute('aria-valuenow', currentIndex + 1);
+      progress.setAttribute('aria-valuetext', `Question ${currentIndex + 1} of ${total}`);
+      backBtn.classList.toggle('hidden', currentIndex === 0);
+
+      qCategory.textContent = q.category;
+      qText.textContent = q.text;
+      qHint.textContent = q.hint;
+
+      optionsGrid.innerHTML = '';
+      answerOrders[currentIndex].forEach(idx => {
+        const opt = q.options[idx];
+        const primaryKey = Object.entries(opt.scores).sort((a, b) => b[1] - a[1])[0][0];
+        const accentHex = COLORS[primaryKey].hex;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-card';
+        btn.setAttribute('aria-pressed', String(answers[currentIndex] === idx));
+        btn.style.setProperty('--opt-accent', accentHex);
+        if (answers[currentIndex] === idx) {
+          btn.classList.add('selected');
+        }
+        btn.innerHTML = `
+          <div class="option-emoji" aria-hidden="true">${opt.emoji}</div>
+          <div>
+            <div class="option-label">${opt.label}</div>
+            <div class="option-sub">${opt.sub}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => handleSelect(idx, btn, opt));
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleSelect(optionIdx, btnEl, opt) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+
+      answers[currentIndex] = optionIdx;
+      // Save the next screen immediately, including during the tap animation.
+      saveProgress(Math.min(currentIndex + 1, QUESTIONS.length - 1));
+      Array.from(optionsGrid.children).forEach(el => {
+        el.classList.remove('selected');
+        el.setAttribute('aria-pressed', 'false');
+        el.setAttribute('aria-disabled', 'true');
+      });
+      btnEl.setAttribute('aria-pressed', 'true');
+      btnEl.classList.add('selected');
+
+      const entries = Object.entries(opt.scores).sort((a, b) => b[1] - a[1]);
+      const cA = COLORS[entries[0][0]].hex;
+      const cB = entries[1] ? COLORS[entries[1][0]].hex : COLORS[entries[0][0]].hex2;
+
+      setAmbient(cA, cB);
+      triggerPulse(cA);
+      playTapSound(currentIndex);
+
+      selectTimer = setTimeout(() => {
+        selectTimer = null;
+        isTransitioning = false;
+        if (currentIndex < QUESTIONS.length - 1) {
+          currentIndex++;
+          renderQuestion();
+          showScreen('quiz');
+        } else {
+          runReveal();
+        }
+      }, 270);
+    }
+
+    function computeResult() {
+      const scores = {};
+      COLOR_ORDER.forEach(id => scores[id] = 0);
+
+      answers.forEach((optIdx, qIdx) => {
+        const opt = QUESTIONS[qIdx].options[optIdx];
+        if (!opt) return;
+        Object.entries(opt.scores).forEach(([colorId, pts]) => {
+          scores[colorId] += pts;
+        });
+      });
+
+      const finalOpt = QUESTIONS[QUESTIONS.length - 1].options[answers[QUESTIONS.length - 1]];
+      const finalScores = finalOpt ? finalOpt.scores : {};
+      const finalPreference = FINAL_PREFERENCES[answers[QUESTIONS.length - 1]] || COLOR_ORDER;
+
+      const maxScore = Math.max(...Object.values(scores));
+      const tiedAtTop = COLOR_ORDER.filter(id => scores[id] === maxScore);
+      const wasTied = tiedAtTop.length > 1;
+
+      const ranked = [...COLOR_ORDER].sort((a, b) => {
+        if (scores[b] !== scores[a]) return scores[b] - scores[a];
+        const tbA = finalScores[a] || 0;
+        const tbB = finalScores[b] || 0;
+        if (tbB !== tbA) return tbB - tbA;
+        return finalPreference.indexOf(a) - finalPreference.indexOf(b);
+      });
+
+      const totalPoints = Object.values(scores).reduce((sum, v) => sum + v, 0) || 1;
+      const pct = {};
+      COLOR_ORDER.forEach(id => {
+        pct[id] = Math.round((scores[id] / totalPoints) * 100);
+      });
+
+      return {
+        primary: ranked[0],
+        secondary: ranked[1],
+        ranked,
+        scores,
+        pct,
+        wasTied,
+        tiedWith: tiedAtTop.filter(id => id !== ranked[0]),
+        tieBrokenByFinal: wasTied
+      };
+    }
+
+    function runReveal() {
+      showScreen('calc');
+      const subEl = document.getElementById('calc-sub');
+      subEl.textContent = 'Mixing your primary shade & edge blend';
+      revealTextTimer = setTimeout(() => {
+        revealTextTimer = null;
+        subEl.textContent = 'Checking your spectrum balance...';
+      }, 450);
+
+      revealTimer = setTimeout(() => {
+        revealTimer = null;
+        lastResult = computeResult();
+        clearSavedProgress();
+        showAllBars = false;
+        renderResult(lastResult);
+        showScreen('result');
+        playRevealChord();
+        launchConfetti(COLORS[lastResult.primary].hex, COLORS[lastResult.secondary].hex);
+      }, 950);
+    }
+
+    // Preserve the blend hues while keeping translucent white copy readable.
+    function getResultShade(primary, secondary) {
+      const colors = [primary.hex, primary.hex2, secondary.hex].map(hex =>
+        [1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16)));
+      const luminance = rgb => rgb.reduce((sum, channel, index) => {
+        const value = channel / 255;
+        const linear = value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        return sum + linear * [0.2126, 0.7152, 0.0722][index];
+      }, 0);
+      for (let shade = 0.08; shade <= 0.7; shade += 0.01) {
+        const readable = colors.every(rgb => {
+          const background = rgb.map(value => value * (1 - shade));
+          const foreground = background.map(value => 255 * 0.9 + value * 0.1);
+          return (luminance(foreground) + 0.05) / (luminance(background) + 0.05) >= 4.5;
+        });
+        if (readable) return Number(shade.toFixed(2));
+      }
+      return 0.7;
+    }
+
+    function renderResult(res) {
+      const p = COLORS[res.primary];
+      const s = COLORS[res.secondary];
+
+      setAmbient(p.hex, s.hex);
+
+      const card = document.getElementById('result-card');
+      card.style.setProperty('--result-shade-top', getResultShade(p, s));
+      card.style.background = `linear-gradient(145deg, ${p.hex} 0%, ${p.hex2} 48%, ${s.hex} 100%)`;
+
+      document.getElementById('result-pct-badge').textContent = `${res.pct[res.primary]}% ${p.name}`;
+      document.getElementById('result-emoji').textContent = p.emoji;
+      document.getElementById('result-color-name').textContent = p.name.toUpperCase();
+      document.getElementById('result-archetype').textContent = p.archetype;
+      document.getElementById('blend-dot').style.background = s.hex;
+      document.getElementById('blend-text').textContent = `with a ${s.name} edge`;
+      document.getElementById('result-hook').textContent = p.hook;
+      document.getElementById('result-desc').textContent = p.desc;
+
+      const traitsRow = document.getElementById('traits-row');
+      traitsRow.innerHTML = p.traits.map(t => `<span class="trait-tag">${t}</span>`).join('');
+
+      const tiebreakNote = document.getElementById('tiebreak-note');
+      if (res.wasTied) {
+        const otherNames = res.tiedWith.map(id => COLORS[id].name).join(' & ');
+        tiebreakNote.textContent = res.tieBrokenByFinal
+          ? `✨ Blend alert: You tied with ${otherNames}—your final gut-instinct pick crowned ${p.name} your lead shade!`
+          : `✨ Dead heat: You matched ${otherNames} evenly, so your result blends ${p.name} + ${s.name}.`;
+        tiebreakNote.classList.add('visible');
+      } else {
+        tiebreakNote.classList.remove('visible');
+      }
+
+      renderSpectrumBars(res);
+    }
+
+    function renderSpectrumBars(res) {
+      const container = document.getElementById('spectrum-bars');
+      const toggleBtn = document.getElementById('toggle-all-bars');
+      const items = showAllBars ? res.ranked : res.ranked.slice(0, 3);
+      toggleBtn.textContent = showAllBars ? 'Show top 3' : 'See all 7 colors';
+      toggleBtn.setAttribute('aria-expanded', String(showAllBars));
+
+      const maxPct = Math.max(...res.ranked.map(id => res.pct[id]), 1);
+
+      container.innerHTML = items.map(id => {
+        const c = COLORS[id];
+        const value = res.pct[id];
+        const widthPct = value === 0 ? 0 : Math.max(4, Math.round((value / maxPct) * 100));
+        return `
+          <div class="bar-row" role="listitem">
+            <div class="bar-label">
+              <span class="bar-swatch" style="background:${c.hex}"></span>
+              <span>${c.name}</span>
+            </div>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill" data-w="${widthPct}" style="background:linear-gradient(90deg, ${c.hex}, ${c.hex2})"></div>
+            </div>
+            <div class="bar-pct">${value}%</div>
+          </div>
+        `;
+      }).join('');
+
+      const fillBars = () => {
+        container.querySelectorAll('.bar-fill').forEach(el => {
+          el.style.width = `${el.dataset.w}%`;
+        });
+      };
+      if (prefersReducedMotion()) fillBars();
+      else requestAnimationFrame(fillBars);
+    }
+
+    function showManualCopy(text) {
+      const panel = document.getElementById('manual-copy-panel');
+      const field = document.getElementById('manual-copy-text');
+      field.value = text;
+      panel.hidden = false;
+      field.focus();
+      field.select();
+      field.setSelectionRange(0, text.length);
+      panel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      showToast('Select the result text to copy it.');
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      const previousFocus = document.activeElement;
+      let copied = false;
+      ta.value = text;
+      ta.readOnly = true;
+      // Readonly and 16px avoid a mobile keyboard or automatic zoom.
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;pointer-events:none';
+      ta.setAttribute('aria-label', 'Result text to copy');
+      document.body.appendChild(ta);
+      try {
+        ta.focus({ preventScroll: true });
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        copied = Boolean(document.execCommand('copy'));
+      } catch {} finally {
+        ta.remove();
+      }
+      if (copied) {
+        if (previousFocus && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
+        showToast('Result copied to clipboard!');
+      } else {
+        showManualCopy(text);
+      }
+    }
+
+    let sharingResult = false;
+    async function shareResult() {
+      if (!lastResult || sharingResult) return;
+      sharingResult = true;
+      const result = lastResult;
+      const button = document.getElementById('share-btn');
+      button.setAttribute('aria-busy', 'true');
+      button.setAttribute('aria-disabled', 'true');
+      const p = COLORS[result.primary];
+      const s = COLORS[result.secondary];
+      const text = `I got ${p.emoji} ${p.name.toUpperCase()} — ${p.archetype} (with a ${s.name} edge) on the Rainbow Quiz! ${p.hook}\n${QUIZ_URL}`;
+      try {
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'What Color of the Rainbow Are You?', text, url: QUIZ_URL });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        if (lastResult !== result) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            if (lastResult === result) showToast('Result copied to clipboard!');
+            return;
+          } catch {}
+        }
+        if (lastResult === result) copyTextFallback(text);
+      } finally {
+        sharingResult = false;
+        button.removeAttribute('aria-busy');
+        button.removeAttribute('aria-disabled');
+      }
+    }
+
+    // Native canvas export: self-contained, with no remote fonts or images.
+    function createResultImage(result) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas is unavailable');
+      const primary = COLORS[result.primary];
+      const secondary = COLORS[result.secondary];
+      const font = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+      ctx.fillStyle = '#0f1018';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      function rounded(x, y, width, height, radius, fill, stroke) {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + width, y, x + width, y + height, radius);
+        ctx.arcTo(x + width, y + height, x, y + height, radius);
+        ctx.arcTo(x, y + height, x, y, radius);
+        ctx.arcTo(x, y, x + width, y, radius);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+      }
+      function text(value, x, y, size, weight = 600, color = '#ffffff') {
+        ctx.font = `${weight} ${size}px ${font}`;
+        ctx.fillStyle = color;
+        ctx.fillText(value, x, y);
+      }
+      function wrapped(value, x, y, maxWidth, size, lineHeight, weight = 500, color = '#ffffff') {
+        ctx.font = `${weight} ${size}px ${font}`;
+        let line = '';
+        for (const word of value.split(/\s+/)) {
+          const candidate = line ? `${line} ${word}` : word;
+          if (line && ctx.measureText(candidate).width > maxWidth) {
+            text(line, x, y, size, weight, color);
+            y += lineHeight;
+            line = word;
+          } else { line = candidate; }
+        }
+        if (line) text(line, x, y, size, weight, color);
+        return y + lineHeight;
+      }
+
+      const blend = ctx.createLinearGradient(60, 150, 1020, 1730);
+      blend.addColorStop(0, primary.hex);
+      blend.addColorStop(0.48, primary.hex2);
+      blend.addColorStop(1, secondary.hex);
+      rounded(60, 150, 960, 1580, 64, blend);
+      const shade = ctx.createLinearGradient(0, 150, 0, 1730);
+      shade.addColorStop(0, `rgba(0,0,0,${getResultShade(primary, secondary)})`);
+      shade.addColorStop(1, 'rgba(10,11,18,0.78)');
+      rounded(60, 150, 960, 1580, 64, shade, 'rgba(255,255,255,0.25)');
+
+      const rainbow = COLOR_ORDER.map(id => COLORS[id].hex);
+      rainbow.forEach((color, i) => {
+        ctx.beginPath(); ctx.arc(106 + i * 24, 86, 7, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill();
+      });
+      text('RAINBOW QUIZ', 310, 98, 30, 700, '#f8fafc');
+      rounded(112, 210, 450, 64, 32, 'rgba(0,0,0,0.28)', 'rgba(255,255,255,0.25)');
+      text('YOUR SPECTRUM RESULT', 138, 252, 27, 800);
+      text(primary.emoji, 112, 425, 110);
+      text(primary.name.toUpperCase(), 112, 570, 108, 900);
+      text(primary.archetype, 116, 640, 50, 700);
+      ctx.font = `600 34px ${font}`;
+      const edge = `with a ${secondary.name} edge`;
+      const edgeWidth = ctx.measureText(edge).width + 90;
+      rounded(112, 684, edgeWidth, 68, 34, 'rgba(0,0,0,0.28)');
+      ctx.beginPath(); ctx.arc(143, 718, 10, 0, Math.PI * 2);
+      ctx.fillStyle = secondary.hex; ctx.fill();
+      text(edge, 166, 730, 34);
+      let y = wrapped(primary.hook, 112, 850, 856, 44, 58, 700);
+      y = wrapped(primary.desc, 112, y + 42, 856, 36, 52, 500, 'rgba(255,255,255,0.92)');
+      let x = 112;
+      y += 30;
+      for (const trait of primary.traits) {
+        ctx.font = `700 30px ${font}`;
+        const width = ctx.measureText(trait).width + 44;
+        if (x + width > 968) { x = 112; y += 78; }
+        rounded(x, y, width, 60, 20, 'rgba(255,255,255,0.18)');
+        text(trait, x + 22, y + 40, 30, 700);
+        x += width + 16;
+      }
+      if (result.wasTied) {
+        wrapped('Your final gut-instinct pick crowned your lead shade.', 112, y + 118, 856, 28, 40, 600, '#fef08a');
+      }
+      text(`${result.pct[result.primary]}% ${primary.name} in your spectrum`, 112, 1660, 30, 700, 'rgba(255,255,255,0.9)');
+      text('What Color of the Rainbow Are You?', 112, 1810, 35, 800, '#f8fafc');
+      text('10 instinctive answers. Your unique blend.', 112, 1860, 28, 500, 'rgba(248,250,252,0.72)');
+      return canvas;
+    }
+
+    let savingResultImage = false;
+    async function saveResultImage() {
+      if (!lastResult || savingResultImage) return;
+      savingResultImage = true;
+      const result = lastResult;
+      const button = document.getElementById('save-image-btn');
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      let url = null;
+      let link = null;
+      try {
+        const canvas = createResultImage(result);
+        const blob = await new Promise((resolve, reject) => {
+          canvas.toBlob(value => value ? resolve(value) : reject(new Error('PNG export failed')), 'image/png');
+        });
+        url = URL.createObjectURL(blob);
+        link = document.createElement('a');
+        link.href = url;
+        link.download = `rainbow-quiz-${result.primary}-with-${result.secondary}-edge.png`;
+        document.body.appendChild(link);
+        link.click();
+        showToast('Result image download started!');
+      } catch {
+        showToast('Could not save image. Please try again.');
+      } finally {
+        if (link) link.remove();
+        // Allow the browser time to consume the blob before releasing it.
+        if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
+        savingResultImage = false;
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+      }
+    }
+
+    function resetQuiz() {
+      clearSavedProgress();
+      document.getElementById('manual-copy-panel').hidden = true;
+      chooseQuestionSet();
+      shuffleAnswerOrders();
+      clearTimeout(selectTimer);
+      clearTimeout(revealTimer);
+      clearTimeout(revealTextTimer);
+      selectTimer = revealTimer = revealTextTimer = null;
+      if (confettiAnimId !== null) cancelAnimationFrame(confettiAnimId);
+      confettiAnimId = null;
+      const canvas = document.getElementById('confetti-canvas');
+      const context = canvas.getContext('2d');
+      if (context) context.clearRect(0, 0, canvas.width, canvas.height);
+      lastResult = null;
+      showAllBars = false;
+      currentIndex = 0;
+      answers = [];
+      isTransitioning = false;
+      saveProgress();
+      setAmbient('#ff3b5c', '#9333ea');
+      renderQuestion();
+      showScreen('quiz');
+    }
+
+    // Build Archetype Guide Modal
+    function populateGuide() {
+      const list = document.getElementById('guide-list');
+      list.innerHTML = COLOR_ORDER.map(id => {
+        const c = COLORS[id];
+        return `
+          <div class="guide-item">
+            <div class="guide-badge" style="background:linear-gradient(135deg, ${c.hex}, ${c.hex2})">${c.emoji}</div>
+            <div>
+              <h4 style="color:${c.hex2}">${c.name} — ${c.archetype}</h4>
+              <p>${c.hook} ${c.traits.join(' · ')}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Lightweight Canvas Confetti
+    let confettiAnimId = null;
+    function stopConfetti() {
+      if (confettiAnimId !== null) cancelAnimationFrame(confettiAnimId);
+      confettiAnimId = null;
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function handleMotionPreferenceChange() {
+      if (!prefersReducedMotion()) return;
+      clearTimeout(triggerPulse._t);
+      pulseRing.classList.remove('active');
+      stopConfetti();
+    }
+
+    function launchConfetti(colorA, colorB) {
+      if (prefersReducedMotion()) {
+        stopConfetti();
+        return;
+      }
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+      const palette = [colorA, colorB, '#ffffff', '#ffc700', '#52e08a', '#60a5fa'];
+      const pieces = Array.from({ length: 70 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 120,
+        y: canvas.height * 0.34,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 10 - 4,
+        size: 5 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        alpha: 1
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vrot;
+          p.alpha -= 0.012;
+          if (p.alpha <= 0) continue;
+          alive = true;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+        if (alive) {
+          confettiAnimId = requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiAnimId = null;
+        }
+      }
+      confettiAnimId = requestAnimationFrame(frame);
+    }
+
+    // Event Listeners
+    document.getElementById('start-btn').addEventListener('click', () => {
+      ensureAudio();
+      playTapSound(2);
+      resetQuiz();
+    });
+
+    backBtn.addEventListener('click', () => {
+      if (isTransitioning || currentIndex === 0) return;
+      currentIndex--;
+      saveProgress();
+      renderQuestion();
+      showScreen('quiz');
+    });
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      try { localStorage.setItem('rainbow-quiz-sound', String(soundEnabled)); } catch {}
+      soundBtn.setAttribute('aria-pressed', String(soundEnabled));
+      if (audioOutput && audioCtx) {
+        try { audioOutput.gain.setValueAtTime(soundEnabled ? 1 : 0, audioCtx.currentTime); } catch {}
+      }
+      if (soundEnabled) ensureAudio();
+      soundOnIcon.style.display = soundEnabled ? 'block' : 'none';
+      soundOffIcon.style.display = soundEnabled ? 'none' : 'block';
+      showToast(soundEnabled ? 'Sound on' : 'Sound muted');
+    });
+
+    document.getElementById('toggle-all-bars').addEventListener('click', () => {
+      if (!lastResult) return;
+      showAllBars = !showAllBars;
+      renderSpectrumBars(lastResult);
+    });
+
+    document.getElementById('share-btn').addEventListener('click', shareResult);
+    document.getElementById('save-image-btn').addEventListener('click', saveResultImage);
+    document.getElementById('close-copy-btn').addEventListener('click', () => {
+      document.getElementById('manual-copy-panel').hidden = true;
+      document.getElementById('share-btn').focus({ preventScroll: true });
+    });
+    document.getElementById('retake-btn').addEventListener('click', resetQuiz);
+
+    let guideOpener = null;
+    let savedOverflow = '';
+    function openGuide() {
+      if (guideModal.classList.contains('open')) return;
+      guideOpener = document.activeElement;
+      savedOverflow = document.body.style.overflow;
+      guideModal.classList.add('open');
+      document.getElementById('open-guide-welcome').setAttribute('aria-expanded', 'true');
+      document.getElementById('open-guide-result').setAttribute('aria-expanded', 'true');
+      document.querySelector('.app-shell').inert = true;
+      document.body.style.overflow = 'hidden';
+      document.getElementById('close-guide-btn').focus({ preventScroll: true });
+    }
+    function closeGuide() {
+      if (!guideModal.classList.contains('open')) return;
+      guideModal.classList.remove('open');
+      document.getElementById('open-guide-welcome').setAttribute('aria-expanded', 'false');
+      document.getElementById('open-guide-result').setAttribute('aria-expanded', 'false');
+      document.querySelector('.app-shell').inert = false;
+      document.body.style.overflow = savedOverflow;
+      if (guideOpener && guideOpener.isConnected) guideOpener.focus({ preventScroll: true });
+    }
+    document.addEventListener('keydown', event => {
+      if (!guideModal.classList.contains('open')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeGuide();
+      } else if (event.key === 'Tab') {
+        const focusable = [...guideModal.querySelectorAll('button, [href], input, select, textarea, [tabindex]')]
+          .filter(el => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length);
+        if (!focusable.length) { event.preventDefault(); return; }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !guideModal.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !guideModal.contains(document.activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    document.getElementById('open-guide-welcome').addEventListener('click', openGuide);
+    document.getElementById('open-guide-result').addEventListener('click', openGuide);
+    document.getElementById('close-guide-btn').addEventListener('click', closeGuide);
+    guideModal.addEventListener('click', (e) => {
+      if (e.target === guideModal) closeGuide();
+    });
+
+    document.getElementById('continue-btn').addEventListener('click', resumeQuiz);
+    soundBtn.setAttribute('aria-pressed', String(soundEnabled));
+    soundOnIcon.style.display = soundEnabled ? 'block' : 'none';
+    soundOffIcon.style.display = soundEnabled ? 'none' : 'block';
+    resumableProgress = readSavedProgress();
+    if (resumableProgress) {
+      // Keep the saved order available so starting fresh also reshuffles it.
+      previousQuestionSet = resumableProgress.setId;
+      answerOrders = resumableProgress.answerOrders.map(order => [...order]);
+      const continueButton = document.getElementById('continue-btn');
+      continueButton.hidden = false;
+      continueButton.textContent = `Continue Your Quiz · Question ${resumableProgress.currentIndex + 1} of 10`;
+      document.getElementById('start-btn').textContent = 'Start New Quiz';
+      document.getElementById('start-btn').className = 'secondary-btn';
+    }
+    // Respond immediately if the device preference changes while playing.
+    if (reducedMotionQuery) {
+      if (typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', handleMotionPreferenceChange);
+      } else if (typeof reducedMotionQuery.addListener === 'function') {
+        reducedMotionQuery.addListener(handleMotionPreferenceChange);
+      }
+    }
+    handleMotionPreferenceChange();
+    populateGuide();
+  </script>
+</body>
+</html>
