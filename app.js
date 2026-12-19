@@ -204,10 +204,30 @@
     const badge=f.isQuiz?'NEW QUIZ':f.isVersion?'NEW VERSION':'NEW GAME';
     return `<section class="home-feature${f.isNew?' home-feature-new-game':''}${f.id==='spider-blueprint'?' home-feature-spider':''}${f.isQuiz?' home-feature-rainbow':''}" aria-label="${featureLabel}"><div class="home-feature-image${f.tileImage?' release-feature-backdrop':''}" style="${f.tileImage?`--release-image:url('${f.tileImage}')`:`background-image:url('${f.image}')`}"></div>${f.tileImage?`<img class="home-feature-art" src="${f.tileImage}" alt="" decoding="async">`:''}<button class="home-feature-arrow previous" type="button" data-feature-step="-1" aria-label="Previous featured experience">‹</button><div class="home-feature-copy"><span class="home-feature-kicker">${category}${f.isNew?`<b class="home-feature-new-badge">${badge}</b>`:''}</span><h1>${f.name}</h1><p>${f.copy}</p><a class="home-feature-play" href="${f.route}"><span aria-hidden="true">${f.isQuiz?'✦':'▶'}</span> ${f.isQuiz?'Find My Color':'Play '+f.name}</a></div><button class="home-feature-arrow next" type="button" data-feature-step="1" aria-label="Next featured experience">›</button><div class="home-feature-dots" role="group" aria-label="Choose a featured experience">${homeFeatures.map((item,index)=>`<button type="button" data-feature-index="${index}" aria-label="Show ${item.name}" aria-pressed="${index===homeFeatureIndex}"></button>`).join('')}</div></section>`;
   }
+  // Advance only the visible home carousel, without interrupting interaction.
+  let homeFeatureTimer=null;
+  function scheduleHomeFeature(){
+    clearTimeout(homeFeatureTimer);
+    homeFeatureTimer=setTimeout(()=>{
+      const feature=main.querySelector('.home-feature');
+      if(feature&&!document.hidden&&!feature.matches(':hover')&&!feature.contains(document.activeElement)&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&homeFeatures.length>1){
+        homeFeatureIndex=(homeFeatureIndex+1)%homeFeatures.length;
+        feature.outerHTML=featureMarkup();
+      }
+      scheduleHomeFeature();
+    },6000);
+  }
+  main.addEventListener('pointerover',event=>{if(event.target.closest('.home-feature'))scheduleHomeFeature();});
+  main.addEventListener('pointerout',event=>{if(event.target.closest('.home-feature'))scheduleHomeFeature();});
+  main.addEventListener('focusin',scheduleHomeFeature);
+  main.addEventListener('focusout',scheduleHomeFeature);
+  main.addEventListener('click',event=>{if(event.target.closest('[data-feature-step], [data-feature-index]'))scheduleHomeFeature();});
+  document.addEventListener('visibilitychange',scheduleHomeFeature);
   function home(){
     current=null;frame=null;document.getElementById('mobile-ad-anchor').hidden=true;document.body.className='home-page';document.documentElement.removeAttribute('style');document.title='Pocket Playroom · Big fun. Pocket edition.';
     const pocketPicks=['spider-blueprint','binario','spot-the-dot','daily-stars'].map(id=>games.find(g=>g.id===id)).filter(Boolean),bigPicks=bigScreenCatalog.slice(0,4);
     main.innerHTML=`${featureMarkup()}<div class="home-shelves"><section class="home-shelf pocket-shelf" aria-labelledby="pocket-shelf-title"><header class="home-shelf-head"><div><h2 id="pocket-shelf-title">Pocket Games</h2><p>Quick play. Pick up anytime.</p></div><a class="browse-link" href="#pocket">Browse all <span aria-hidden="true">›</span></a></header><div class="home-pocket-grid">${pocketPicks.map(g=>card(g).replace('class="game-card','class="game-card home-pocket-card')).join('')}</div></section><section class="home-shelf big-shelf" aria-labelledby="big-shelf-title"><header class="home-shelf-head"><div><h2 id="big-shelf-title">Big Screen Games</h2><p>Strategy, stories, deeper play.</p></div><a class="browse-link" href="#big-screen/all">Browse all <span aria-hidden="true">›</span></a></header><div class="home-big-grid">${bigPicks.map(g=>`<a class="home-big-card" href="${g.href}"><img src="${g.image}" alt="" loading="lazy" decoding="async"><div class="home-big-copy"><h3>${g.name}</h3><p>${g.line}</p></div></a>`).join('')}</div></section></div><div class="home-lower"><section class="home-discover" aria-labelledby="home-discover-title"><div class="home-discover-label"><h2 id="home-discover-title">Quizzes</h2><p>Playful questions to find your next conversation.</p></div>${quizCatalog.map(g=>`<a class="home-quiz-card" href="${g.href}"><img src="${g.image}" alt="" loading="lazy" decoding="async"><span class="home-quiz-copy"><h3>${g.name}</h3><span class="quiz-cta">Take the Quiz <b aria-hidden="true">›</b></span></span></a>`).join('')}</section><a class="home-families" href="families-and-games.html"><div class="home-family-copy"><h2>Families &amp; Games</h2><p>Play together with Block Telephone and GRIDSHIFT.<br>Plus helpful family guides.</p><span class="family-cta">Explore <b aria-hidden="true">›</b></span></div><img src="assets/home/family-items.jpg" alt="Decorative colorful blocks, books, letters, and a magnifying glass" loading="lazy" decoding="async"></a></div>`;
+    scheduleHomeFeature();
     window.siriusStylePlayer&&window.siriusStylePlayer('pocketplayroom','.home-shelves',true);
   }
   function pocketCatalogPage(){
