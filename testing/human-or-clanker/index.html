@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Human or Clanker? — Hard Mode</title>
+<title>Human or Clanker?</title>
 <style>
   :root {
     --bg: #07090f;
@@ -512,7 +512,6 @@
         </div>
         <div>
           <div class="brand-name">Human or Clanker</div>
-          <div class="brand-mode">Hard Mode · Single Image</div>
         </div>
       </div>
       <button class="icon-btn" id="btn-sound" type="button">
@@ -522,7 +521,6 @@
     <!-- START -->
     <section class="view active" id="view-start">
       <div class="hero">
-        <span class="hard-pill">⚠ Hard Mode · 18-Scene Vault</span>
         <div class="preview-single" style="display:grid;place-items:center;background:radial-gradient(circle at 50% 45%, rgba(35,230,200,0.14), rgba(255,77,109,0.08) 55%, #0c101d 100%);">
           <svg width="74" height="74" viewBox="0 0 64 64" fill="none" aria-hidden="true">
             <path d="M12 22V14a2 2 0 0 1 2-2h8M42 12h8a2 2 0 0 1 2 2v8M52 42v8a2 2 0 0 1-2 2h-8M22 52h-8a2 2 0 0 1-2-2v-8" stroke="#23e6c8" stroke-width="2.5" stroke-linecap="round"/>
@@ -530,10 +528,9 @@
             <circle cx="32" cy="32" r="3" fill="#23e6c8"/>
             <line x1="16" y1="32" x2="48" y2="32" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
           </svg>
-          <span class="preview-badge">10 UNIQUE SCENES PER RUN · NO REPEATS</span>
         </div>
         <h1 class="title"><span class="t-human">Human</span><span class="t-or">OR</span><span class="t-clanker">Clanker?</span></h1>
-        <p class="lead">Random 10-scene draw from 18 scenes—never repeated. Unknown mix. Tap to zoom.</p>
+        <p class="lead">Tap to zoom. Choose HUMAN or CLANKER before time runs out.</p>
         <div>
           <button class="speed-toggle" id="btn-speed" type="button">⏱ Timer: 8s (Hard)</button>
         </div>
@@ -545,7 +542,7 @@
       <div class="hud">
         <div class="hud-row">
           <div class="pills">
-            <span class="pill" id="hud-round">1/10</span>
+            <span class="pill" id="hud-round">1/6</span>
             <span class="pill topic" id="hud-topic">COFFEE</span>
             <span class="pill" id="hud-streak">🔥 0</span>
           </div>
@@ -587,7 +584,7 @@
         <h2 class="res-title" id="res-title">Human Certified</h2>
         <p class="res-sub" id="res-sub">Not a single glitch slipped past you.</p>
         <div class="stats-row">
-          <div class="stat"><div class="stat-v" id="res-acc">8/10</div><div class="stat-k">Caught</div></div>
+          <div class="stat"><div class="stat-v" id="res-acc">0/6</div><div class="stat-k">Caught</div></div>
           <div class="stat"><div class="stat-v" id="res-score">1,850</div><div class="stat-k">Score</div></div>
           <div class="stat"><div class="stat-v" id="res-streak">6</div><div class="stat-k">Streak</div></div>
         </div>
@@ -598,13 +595,12 @@
         </div>
       </div>
     </section>
-    <div class="foot-note">18-scene vault · 10 unique scenes per run · Uniform grain · Zero repeats</div>
   </main>
   <div class="toast" id="toast">Copied!</div>
 <script>
 (() => {
   'use strict';
-  const RUN_LENGTH = 10;
+  const RUN_LENGTH = 6;
   const DECK = [
     // 1. COFFEE
     { topic: 'COFFEE', isBot: false, src: './images/01_coffee_human.jpg', tell: 'Clean straw alignment and intact spiral loops.' },
@@ -902,9 +898,9 @@
     else { idx++; renderRound(); }
   }
   function verdict(caught) {
-    if (caught >= 9) return { e: '🛡️', t: 'Human Certified', s: 'Eagle eyes. Almost zero glitches slipped past you.' };
-    if (caught >= 7) return { e: '🎯', t: 'Slop Detector', s: 'Seriously sharp radar.' };
-    if (caught >= 5) return { e: '⚠️', t: 'Mid Radar', s: 'The subtle edits tripped you up.' };
+    if (caught / RUN_LENGTH >= 0.9) return { e: '🛡️', t: 'Human Certified', s: 'Eagle eyes. Almost zero glitches slipped past you.' };
+    if (caught / RUN_LENGTH >= 0.7) return { e: '🎯', t: 'Slop Detector', s: 'Seriously sharp radar.' };
+    if (caught / RUN_LENGTH >= 0.5) return { e: '⚠️', t: 'Mid Radar', s: 'The subtle edits tripped you up.' };
     return { e: '🤖', t: 'Clanker Food', s: 'Respectable effort—those glitches are brutal.' };
   }
   function finish() {
@@ -920,8 +916,8 @@
     $('res-streak').textContent = maxStreak;
     $('res-grid').textContent = marks.join('');
     showView('result');
-    AudioFX.done(caught >= 7);
-    if (caught >= 8) Confetti.burst();
+    AudioFX.done(caught / RUN_LENGTH >= 0.7);
+    if (caught / RUN_LENGTH >= 0.8) Confetti.burst();
   }
   function copyScore() {
     const caught = marks.filter(m => m === '🟩').length;
