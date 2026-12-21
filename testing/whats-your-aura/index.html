@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>What's Your Aura? — 2026 Vibe Quiz</title>
+<style>
+  :root {
+    --bg: #090a12;
+    --card: rgba(18, 20, 36, 0.84);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f6f7fc;
+    --muted: #98a2bd;
+    --c1: #23e6c8;
+    --c2: #a78bfa;
+    --c3: #ff6b9d;
+    --c4: #ffb703;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-sans); overflow-x: hidden; }
+  body { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; }
+  .orb { position: fixed; border-radius: 50%; filter: blur(110px); opacity: 0.3; pointer-events: none; z-index: 0; transition: background 0.8s ease; }
+  .orb-a { width: 420px; height: 420px; background: radial-gradient(circle, #a78bfa, transparent 70%); top: -150px; left: -120px; }
+  .orb-b { width: 420px; height: 420px; background: radial-gradient(circle, #23e6c8, transparent 70%); bottom: -150px; right: -120px; }
+  #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+  .app { position: relative; z-index: 2; width: 100%; max-width: 640px; min-height: 100dvh; padding: 14px 16px 26px; display: flex; flex-direction: column; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, rgba(167,139,250,0.3), rgba(35,230,200,0.22)); border: 1px solid rgba(255,255,255,0.2); }
+  .brand-name { font-size: 13px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }
+  .brand-sub { font-family: var(--font-mono); font-size: 10px; color: var(--c1); letter-spacing: 0.1em; font-weight: 800; text-transform: uppercase; }
+  .icon-btn { appearance: none; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text); border-radius: 10px; height: 34px; padding: 0 12px; font-size: 11px; font-family: var(--font-mono); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .icon-btn:hover { background: rgba(255,255,255,0.12); }
+  .icon-btn.muted { color: var(--muted); opacity: 0.7; }
+  .view { display: none; flex-direction: column; flex: 1; }
+  .view.active { display: flex; }
+  /* Start */
+  .hero { margin: auto 0; background: var(--card); border: 1px solid var(--border); backdrop-filter: blur(20px); border-radius: 28px; padding: 34px 22px 28px; text-align: center; box-shadow: 0 28px 68px rgba(0,0,0,0.52); }
+  .no-score-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(35,230,200,0.1); border: 1px solid rgba(35,230,200,0.35); color: var(--c1); font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 16px; }
+  h1.title { margin: 0 0 10px; font-size: clamp(34px, 8vw, 52px); line-height: 0.98; font-weight: 900; letter-spacing: -0.03em; background: linear-gradient(125deg, #fff 10%, var(--c2) 55%, var(--c1) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { margin: 0 auto 24px; max-width: 360px; font-size: 15px; color: var(--muted); font-weight: 600; line-height: 1.48; }
+  .vibe-dots { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .vdot { padding: 5px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 10px; font-weight: 800; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--muted); }
+  .cta-btn { appearance: none; width: 100%; max-width: 340px; border: none; border-radius: 16px; padding: 16px 24px; font-size: 15px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: #070a12; background: linear-gradient(135deg, var(--c2), var(--c1)); box-shadow: 0 12px 32px rgba(167,139,250,0.28); cursor: pointer; transition: transform 0.12s ease, filter 0.15s ease; }
+  .cta-btn:hover { filter: brightness(1.07); }
+  .cta-btn:active { transform: scale(0.97); }
+  .cta-btn.secondary { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid rgba(255,255,255,0.2); box-shadow: none; }
+  /* Progress */
+  .prog-wrap { margin-bottom: 16px; }
+  .prog-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--muted); font-weight: 800; margin-bottom: 7px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .prog-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .prog-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--c2), var(--c1)); transition: width 0.3s ease; }
+  /* Question Card */
+  .q-card { margin: auto 0; background: var(--card); border: 1px solid var(--border); border-radius: 26px; padding: 26px 20px 22px; backdrop-filter: blur(20px); box-shadow: 0 24px 60px rgba(0,0,0,0.48); animation: fadeIn 0.24s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .q-emoji { font-size: 38px; line-height: 1; margin-bottom: 10px; }
+  .q-text { margin: 0 0 18px; font-size: clamp(21px, 5vw, 26px); font-weight: 800; line-height: 1.22; letter-spacing: -0.02em; }
+  .ans-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .ans-grid { grid-template-columns: 1fr; } }
+  .ans-btn { appearance: none; text-align: left; min-height: 76px; padding: 14px 15px; border-radius: 16px; background: rgba(255,255,255,0.045); border: 1.5px solid var(--border); color: var(--text); font-family: var(--font-sans); font-size: 14px; font-weight: 700; line-height: 1.32; cursor: pointer; transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease; }
+  .ans-btn:disabled { cursor:default; opacity:0.65; pointer-events:none; }
+  .ans-btn:hover { background: rgba(167,139,250,0.12); border-color: rgba(167,139,250,0.65); transform: translateY(-2px); }
+  .ans-btn:active { transform: scale(0.97); }
+  /* Result Vibe Card */
+  .vibe-card { margin: auto 0; background: linear-gradient(155deg, rgba(22, 24, 44, 0.96), rgba(10, 12, 22, 0.96)); border: 1.5px solid rgba(255,255,255,0.18); border-radius: 28px; padding: 28px 22px 24px; text-align: center; box-shadow: 0 30px 76px rgba(0,0,0,0.58); position: relative; overflow: hidden; }
+  .vibe-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--card-accent, linear-gradient(90deg, var(--c2), var(--c1))); }
+  .vibe-eyebrow { font-family: var(--font-mono); font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+  .vibe-emblem { font-size: 54px; line-height: 1; margin-bottom: 8px; }
+  .vibe-title { margin: 0 0 8px; font-size: clamp(28px, 7vw, 40px); font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; }
+  .vibe-desc { margin: 0 auto 20px; max-width: 390px; font-size: 14px; line-height: 1.5; color: #d3d9ea; }
+  .trait-box { text-align: left; display: flex; flex-direction: column; gap: 11px; padding: 16px; border-radius: 18px; background: rgba(0,0,0,0.28); border: 1px solid var(--border); margin-bottom: 18px; }
+  .trait-row { display: flex; flex-direction: column; gap: 5px; }
+  .trait-head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; color: var(--muted); }
+  .trait-head strong { color: var(--text); }
+  .trait-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.09); overflow: hidden; }
+  .trait-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+  .res-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; max-width: 440px; margin: 0 auto 8px; }
+  .res-actions .cta-btn { flex: 1 1 160px; max-width: none; }
+  .all-btn { appearance: none; background: none; border: none; color: var(--muted); font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 8px; cursor: pointer; }
+  .all-btn:hover { color: var(--text); }
+  /* Modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(4,6,12,0.78); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90; }
+  .modal-bg.open { display: flex; }
+  .modal { width: 100%; max-width: 460px; max-height: 82dvh; overflow-y: auto; background: #121526; border: 1px solid rgba(255,255,255,0.18); border-radius: 22px; padding: 20px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-head h3 { margin: 0; font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; }
+  .modal-item { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .modal-item:last-child { border-bottom: none; }
+  .modal-ico { font-size: 26px; flex: 0 0 34px; text-align: center; }
+  .modal-item strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .modal-item span { font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 16px); background: #14192b; color: var(--text); border: 1px solid rgba(35,230,200,0.5); padding: 9px 16px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 100; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .foot { margin-top: auto; padding-top: 12px; text-align: center; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: rgba(152,162,189,0.55); text-transform: uppercase; }
+button.brand { color:inherit; background:none; border:0; text-align:left; font:inherit; padding:0; }
+button:focus-visible { outline:3px solid #63f5b8; outline-offset:5px; }
+@media(max-width:600px){.ans-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+  <div class="orb orb-a" id="orb-a"></div>
+  <div class="orb orb-b" id="orb-b"></div>
+  <canvas id="confetti-canvas"></canvas>
+  <main class="app">
+    <header class="topbar">
+      <button type="button" class="brand" id="brand-home" aria-label="Reset quiz to home">
+        <span class="brand-mark" aria-hidden="true">✨</span>
+        <span><span class="brand-name">What's Your Aura?</span><br>
+        <span class="brand-sub">Pocket Playroom · Instinct Quiz</span></span>
+      </button>
+      <button class="icon-btn" id="btn-sound" type="button" aria-label="Mute sound effects" aria-pressed="false"><span id="sound-icon">🔊</span><span id="sound-label">SFX</span></button>
+    </header>
+    <!-- START -->
+    <section class="view active" id="view-start">
+      <div class="hero">
+        <span class="no-score-pill">Zero Right Answers · No Score</span>
+        <h1 class="title">What's Your Aura?</h1>
+        <p class="lead">8 quick instincts. No points to game. Just pick what you'd honestly do and get your 2026 Vibe Card.</p>
+        <button class="cta-btn" id="btn-start" type="button">Take the Quiz</button>
+      </div>
+    </section>
+    <!-- QUIZ -->
+    <section class="view" id="view-quiz">
+      <div class="prog-wrap">
+        <div class="prog-meta">
+          <span id="prog-label">Question 1 of 8</span>
+          <span>No wrong answers</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      </div>
+      <div class="q-card" id="q-card">
+        <div class="q-emoji" id="q-emoji">📱</div>
+        <h2 tabindex="-1" class="q-text" id="q-text"></h2>
+        <div class="ans-grid" id="ans-grid"></div>
+      </div>
+    </section>
+    <!-- RESULT -->
+    <section class="view" id="view-result">
+      <div class="vibe-card" id="vibe-card">
+        <div class="vibe-eyebrow">2026 Aura Card · Pocket Playroom</div>
+        <div class="vibe-emblem" id="res-emblem">🧊</div>
+        <h2 tabindex="-1" class="vibe-title" id="res-title">Unbothered Drifter</h2>
+        <p class="vibe-desc" id="res-desc"></p>
+        <div class="trait-box" id="trait-box"></div>
+        <div class="res-actions">
+          <button class="cta-btn" id="btn-copy" type="button">Copy Vibe Card</button>
+          <button class="cta-btn secondary" id="btn-retake" type="button">Retake</button>
+        </div>
+        <button class="all-btn" id="btn-all" type="button">View All 6 Vibes</button>
+      </div>
+    </section>
+    <div class="foot">No points · No leaderboard · Just vibes</div>
+  </main>
+  <div class="modal-bg" id="modal-bg">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="All six aura archetypes">
+      <div class="modal-head">
+        <h3>All 6 Aura Archetypes</h3>
+        <button class="icon-btn" id="btn-close-modal" type="button">Close</button>
+      </div>
+      <div id="modal-list"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied!</div>
+<script>
+(() => {
+  'use strict';
+  // Trait axes: comp (composure), chaos (chaotic energy), off (offline/analog), soc (social pull)
+  const QUESTIONS = [
+    {
+      emoji: '📱', text: 'Your phone hits 4% in the middle of the day.',
+      ans: [
+        { txt: 'Turn on low power and chill', t: { comp: 0.8, off: 2.2 } },
+        { txt: 'Borrow a cord from a stranger', t: { soc: 1.5, chaos: 0.7 } },
+        { txt: 'Accept death and go analog', t: { off: 3.3, comp: 0.4 } },
+        { txt: 'Speedrun 12 texts before it dies', t: { chaos: 1.4, soc: 0.75 } }
+      ]
+    },
+    {
+      emoji: '💬', text: 'Group chat plans fall apart at 7:55 PM.',
+      ans: [
+        { txt: 'Instant relief, back to bed', t: { off: 2.2, comp: 0.8 } },
+        { txt: 'Say "we going anyway" with 1 friend', t: { soc: 1.5, chaos: 1.4 } },
+        { txt: 'Ghost the chat for 24 hours', t: { off: 2.2, comp: 0.4 } },
+        { txt: 'Analyze what went wrong in DMs', t: { soc: 0.75, chaos: 0.7 } }
+      ]
+    },
+    {
+      emoji: '🎧', text: 'You enter a crowded hallway solo.',
+      ans: [
+        { txt: 'No music, locked in, straight ahead', t: { comp: 4.8 } },
+        { txt: 'AirPods on, invisible mode', t: { off: 2.2, comp: 0.4 } },
+        { txt: 'Dap up 4 different people', t: { soc: 2.25 } },
+        { txt: 'Pretend to read an urgent text', t: { chaos: 0.7, soc: 0.75 } }
+      ]
+    },
+    {
+      emoji: '☕', text: 'You walk into a spot with a massive line.',
+      ans: [
+        { txt: 'Leave instantly without blinking', t: { comp: 0.8, off: 1.1 } },
+        { txt: 'Wait and people-watch the whole time', t: { off: 1.1, comp: 0.8 } },
+        { txt: 'Convince a friend to pick somewhere chaotic', t: { chaos: 2.1, soc: 0.75 } },
+        { txt: 'Order something totally random', t: { chaos: 1.4, soc: 0.75 } }
+      ]
+    },
+    {
+      emoji: '📸', text: 'Someone posts a candid photo of you.',
+      ans: [
+        { txt: 'Never even check the tags', t: { comp: 0.8, off: 2.2 } },
+        { txt: 'Zoom in for 4 minutes straight', t: { chaos: 0.7 } },
+        { txt: 'Repost it yourself with zero caption', t: { soc: 1.5, comp: 0.8 } },
+        { txt: 'Drop a funny comment first', t: { soc: 1.5, chaos: 1.4 } }
+      ]
+    },
+    {
+      emoji: '🛌', text: 'Sunday night at 11:30 PM.',
+      ans: [
+        { txt: 'Phone in another room, asleep', t: { off: 3.3, comp: 0.8 } },
+        { txt: 'Rehearsing conversations from 2023', t: { chaos: 0.7 } },
+        { txt: 'Randomly rearranging your whole room', t: { chaos: 2.1 } },
+        { txt: 'Making a playlist nobody asked for', t: { soc: 0.75, off: 1.1 } }
+      ]
+    },
+    {
+      emoji: '🚪', text: 'Someone holds the door from way too far away.',
+      ans: [
+        { txt: 'Light jog with a polite thanks', t: { soc: 1.5 } },
+        { txt: 'Refuse to run. Maintain pace.', t: { comp: 4.8, chaos: 0.7 } },
+        { txt: 'Wave them off like a coach', t: { soc: 1.5, comp: 0.4 } },
+        { txt: 'Duck left and take another door', t: { chaos: 1.4, off: 2.2 } }
+      ]
+    },
+    {
+      emoji: '🎤', text: 'Friend whispers "tell them the story."',
+      ans: [
+        { txt: 'Take the floor immediately', t: { soc: 2.25, chaos: 0.7 } },
+        { txt: 'Give a 3-word dry summary', t: { comp: 4.8 } },
+        { txt: 'Deflect back onto your friend', t: { off: 1.1, comp: 0.4 } },
+        { txt: 'Accidentally add 4 unnecessary plot twists', t: { chaos: 2.1, soc: 0.75 } }
+      ]
+    }
+  ];
+  // Each family has identical answer weights across three everyday scenarios.
+  const ALTERNATES = [[["🎟️", "Your ticket is on your phone. Battery: 2%.", ["Dim the screen and trust it", "Ask someone nearby for a power bank", "Write down the booking code", "Screenshot everything and text the whole crew"]], ["🗺️", "Your phone hits 3% while you are out for the afternoon.", ["Switch on battery saver and carry on", "Ask someone nearby for a charger", "Let it die and enjoy being unreachable", "Rush through your replies before it dies"]]], [["🍕", "Everyone bails on pizza night just as you put your shoes on.", ["Shoes off. Unexpected cozy night", "Find one person who is still hungry", "Mute the chat and make toast", "Message people to figure out what happened"]], ["🎬", "Movie night gets canceled ten minutes before you leave.", ["Blanket acquired. Crisis resolved", "Recruit a friend for a different adventure", "Disappear into your own evening", "Start a side chat about why it collapsed"]]], [["🏫", "You arrive early to an event where you barely know anyone.", ["Stand comfortably and take it in", "Find a quiet corner with headphones", "Go say hi to a few faces", "Look busy checking your phone"]], ["🚌", "You step onto a packed bus by yourself.", ["Find a spot and settle in", "Headphones on, world off", "Spot someone familiar and wave", "Open a chat so you look occupied"]]], [["🥐", "The bakery queue wraps around the block.", ["Keep walking without a debate", "Stay and watch the neighborhood", "Pitch a completely different food mission", "Pick the weirdest special when you reach the front"]], ["🎡", "The ride you came for has a ninety-minute wait.", ["Walk on to the next thing", "Settle in and watch the crowd", "Rally everyone for an improvised adventure", "Join the mystery ride next door instead"]]], [["📹", "A friend puts a very unplanned clip of you in their recap.", ["Forget to look at it", "Replay your two seconds repeatedly", "Share it with no explanation", "Leave the first joke in the comments"]], ["🖼️", "You show up in the background of a friend’s photo dump.", ["Never open the whole post", "Inspect your expression at full zoom", "Put it on your own story", "Comment something that makes everyone laugh"]]], [["🌙", "It is midnight before a busy Monday. You are…", ["Already asleep, phone out of reach", "Replaying an old awkward moment", "Suddenly reorganizing your desk", "Building a playlist for the week"]], ["⏰", "You have an early start tomorrow and the house is finally quiet.", ["Charging your phone outside the bedroom", "Mentally rewriting a conversation", "Starting an unnecessary room makeover", "Curating songs for tomorrow’s commute"]]], [["🏃", "Someone holds a café door while you are still halfway down the sidewalk.", ["Do the little thank-you jog", "Keep your exact walking speed", "Wave a cheerful go-ahead", "Slip into the shop next door instead"]], ["🛗", "Someone holds a library door while you are across the courtyard.", ["Hustle over with a thanks", "Walk at your normal pace", "Wave them on with a smile", "Suddenly decide the side entrance looks good"]]], [["🎤", "At dinner, your friend says, “You have to explain what happened.”", ["Launch straight into the story", "Deliver the shortest possible version", "Tell your friend they explain it better", "Begin with three bits of unnecessary backstory"]], ["🔥", "Someone in the group says, “Wait, let them tell it.”", ["Take the floor without hesitation", "Give one perfectly dry sentence", "Pass the storytelling job back", "Remember six extra details while talking"]]]];
+  const QUESTION_FAMILIES = QUESTIONS.map((q, family) => [q, ...ALTERNATES[family].map(([emoji, text, answers]) => ({emoji, text, ans: answers.map((txt, i) => ({txt, t: {...q.ans[i].t}}))}))]);
+  const TRAIT_MAX = Object.fromEntries(['comp', 'chaos', 'off', 'soc'].map(axis =>
+    [axis, QUESTIONS.reduce((sum, q) => sum + Math.max(...q.ans.map(a => a.t[axis] || 0)), 0)]));
+  let roundQuestions = QUESTIONS;
+  let previousVariants = [];
+  try { previousVariants = JSON.parse(localStorage.getItem('pp-aura-variants') || '[]'); } catch {}
+  if (!Array.isArray(previousVariants)) previousVariants = [];
+  function prepareRound() {
+    const chosen = QUESTION_FAMILIES.map((family, i) => {
+      const available = family.map((_, n) => n).filter(n => n !== previousVariants[i]);
+      return available[Math.floor(Math.random() * available.length)];
+    });
+    roundQuestions = QUESTION_FAMILIES.map((family, i) => family[chosen[i]]);
+    previousVariants = chosen;
+    try { localStorage.setItem('pp-aura-variants', JSON.stringify(chosen)); } catch {}
+    for (let i = roundQuestions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [roundQuestions[i], roundQuestions[j]] = [roundQuestions[j], roundQuestions[i]];
+    }
+  }
+  const ARCHETYPES = [
+    {
+      id: 'drifter', e: '🧊', title: 'Unbothered Drifter',
+      color: 'linear-gradient(90deg, #23e6c8, #63f5b8)', orbA: '#23e6c8', orbB: '#6366f1',
+      desc: 'Nothing rattles you for longer than five seconds. You conserve energy like it is a rare collectible.',
+      match: s => s.comp * 1.2 + s.off * 1.1 - s.chaos * 0.4
+    },
+    {
+      id: 'menace', e: '🖤', title: 'Silent Menace',
+      color: 'linear-gradient(90deg, #a78bfa, #ec4899)', orbA: '#a78bfa', orbB: '#312e81',
+      desc: 'Three words max, deadly accurate timing. Everyone thinks you know more than you are letting on.',
+      match: s => s.comp * 1.4 + s.chaos * 0.8 - s.soc * 0.3
+    },
+    {
+      id: 'ghost', e: '🌫️', title: 'Ghost Architect',
+      color: 'linear-gradient(90deg, #64748b, #23e6c8)', orbA: '#334155', orbB: '#23e6c8',
+      desc: 'You vanish gracefully from chaotic plans and somehow show up looking fresher than everyone else.',
+      match: s => s.off * 1.6 - s.soc * 0.5
+    },
+    {
+      id: 'chaos', e: '⚡', title: 'Chaotic Save Artist',
+      color: 'linear-gradient(90deg, #ffb703, #ff4d6d)', orbA: '#ffb703', orbB: '#ff4d6d',
+      desc: 'You improvise 80% of your week and still land on your feet with a ridiculous story to tell.',
+      match: s => s.chaos * 1.5 + s.soc * 0.5
+    },
+    {
+      id: 'main', e: '🌟', title: 'Main Character',
+      color: 'linear-gradient(90deg, #ff6b9d, #ffb703)', orbA: '#ff6b9d', orbB: '#a78bfa',
+      desc: 'People orbit your energy naturally. Even your awkward moments somehow turn into group chat lore.',
+      match: s => s.soc * 1.5 + s.comp * 0.5
+    },
+    {
+      id: 'thinker', e: '🌀', title: 'Certified Overthinker',
+      color: 'linear-gradient(90deg, #7c8cff, #ff6b9d)', orbA: '#7c8cff', orbB: '#ff6b9d',
+      desc: 'Your brain runs 14 tabs simultaneously—sharp, self-aware, and permanently replaying minor side quests.',
+      match: s => 10 - Math.abs(s.comp - s.chaos) + (s.soc + s.off) * 0.25
+    }
+  ];
+  const AudioFX = (() => {
+    let ctx = null, master = null, on = true;
+    const active = new Set();
+    function ensure() {
+      if (!on) return null;
+      if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { ctx = new AC(); } catch { return null; } }
+      if (!master) { master = ctx.createGain(); master.connect(ctx.destination); }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(f, d, type='sine', v=0.08, delay=0) {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(master); active.add(o);
+      o.onended = () => { active.delete(o); o.disconnect(); g.disconnect(); };
+      o.start(t); o.stop(t + d + 0.02);
+    }
+    return {
+      toggle() {
+        on = !on;
+        if (master) master.gain.setValueAtTime(on ? 1 : 0, ctx.currentTime);
+        if (!on) { active.forEach(o => { try { o.stop(); } catch {} }); }
+        if (on) tone(523, 0.08, 'triangle', 0.07);
+        return on;
+      },
+      pick(i) { const notes = [440, 493.88, 523.25, 587.33]; tone(notes[i % 4], 0.14, 'triangle', 0.08); },
+      done() { [523.25, 659.25, 783.99, 987.77].forEach((f, i) => tone(f, 0.34, 'sine', 0.09, i * 0.08)); }
+    };
+  })();
+  const Confetti = (() => {
+    const c = document.getElementById('confetti-canvas'), ctx = c.getContext('2d');
+    let p = [], raf = null;
+    const resize = () => { c.width = innerWidth; c.height = innerHeight; };
+    addEventListener('resize', resize); resize();
+    function burst() {
+      if (!ctx || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const cols = ['#a78bfa','#23e6c8','#ff6b9d','#ffb703','#fff'];
+      p = Array.from({length: 70}, (_, i) => ({
+        x: c.width * (0.25 + Math.random()*0.5), y: c.height * 0.32,
+        vx: (Math.random()-0.5)*10, vy: -Math.random()*9 - 3,
+        s: 5 + Math.random()*5, col: cols[i % cols.length],
+        r: Math.random()*6, vr: (Math.random()-0.5)*0.22, life: 1
+      }));
+      if (raf) cancelAnimationFrame(raf);
+      loop();
+    }
+    function loop() {
+      ctx.clearRect(0,0,c.width,c.height);
+      p.forEach(o => {
+        o.x += o.vx; o.y += o.vy; o.vy += 0.25; o.r += o.vr; o.life -= 0.013;
+        ctx.save(); ctx.globalAlpha = Math.max(0, o.life); ctx.translate(o.x, o.y); ctx.rotate(o.r);
+        ctx.fillStyle = o.col; ctx.fillRect(-o.s/2, -o.s/2, o.s, o.s*0.6); ctx.restore();
+      });
+      p = p.filter(o => o.life > 0 && o.y < c.height + 20);
+      if (p.length) raf = requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height);
+    }
+    return { burst };
+  })();
+  const $ = id => document.getElementById(id);
+  const views = { start: $('view-start'), quiz: $('view-quiz'), result: $('view-result') };
+  const showView = n => Object.entries(views).forEach(([k,el]) => el.classList.toggle('active', k === n));
+  const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1900); };
+  let qIdx = 0, traits = { comp: 0, chaos: 0, off: 0, soc: 0 }, currentResult = null;
+  function startQuiz() {
+    clearTimeout(unlockTimer);
+    answerLocked = false;
+    prepareRound();
+    currentResult = null;
+    qIdx = 0;
+    traits = { comp: 0, chaos: 0, off: 0, soc: 0 };
+    $('orb-a').style.background = 'radial-gradient(circle, #a78bfa, transparent 70%)';
+    $('orb-b').style.background = 'radial-gradient(circle, #23e6c8, transparent 70%)';
+    showView('quiz');
+    renderQ();
+  }
+  function renderQ() {
+    const q = roundQuestions[qIdx];
+    $('prog-label').textContent = `Question ${qIdx + 1} of ${roundQuestions.length}`;
+    $('prog-fill').style.width = `${Math.round(((qIdx) / roundQuestions.length) * 100)}%`;
+    $('q-emoji').textContent = q.emoji;
+    $('q-text').textContent = q.text;
+    $('q-text').focus();
+    const card = $('q-card');
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = 'fadeIn 0.24s ease';
+    const grid = $('ans-grid');
+    grid.innerHTML = '';
+    q.ans.forEach((a, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ans-btn';
+      btn.textContent = a.txt;
+      const questionIndex = qIdx;
+      btn.addEventListener('click', () => { if (qIdx === questionIndex && views.quiz.classList.contains('active')) pick(a.t, i); });
+      grid.appendChild(btn);
+    });
+  }
+  let answerLocked = false, unlockTimer;
+  function pick(delta, i) {
+    if (answerLocked) return;
+    answerLocked = true;
+    clearTimeout(unlockTimer);
+    unlockTimer = setTimeout(() => {
+      answerLocked = false;
+      [...$('ans-grid').children].forEach(btn => btn.disabled = false);
+    }, 450);
+    AudioFX.pick(i);
+    Object.entries(delta).forEach(([k, v]) => { traits[k] += v; });
+    qIdx++;
+    if (qIdx >= roundQuestions.length) showResult();
+    else { renderQ(); [...$('ans-grid').children].forEach(btn => btn.disabled = true); }
+  }
+  function pct(val, axis) {
+    return Math.max(14, Math.min(96, Math.round((val / TRAIT_MAX[axis]) * 100)));
+  }
+  function showResult() {
+    $('prog-fill').style.width = '100%';
+    let best = ARCHETYPES[0], bestScore = -Infinity;
+    ARCHETYPES.forEach(a => {
+      const sc = a.match(traits);
+      if (sc > bestScore) { bestScore = sc; best = a; }
+    });
+    currentResult = best;
+    $('vibe-card').style.setProperty('--card-accent', best.color);
+    $('orb-a').style.background = `radial-gradient(circle, ${best.orbA}, transparent 70%)`;
+    $('orb-b').style.background = `radial-gradient(circle, ${best.orbB}, transparent 70%)`;
+    $('res-emblem').textContent = best.e;
+    $('res-title').textContent = best.title;
+    $('res-desc').textContent = best.desc;
+    const rows = [
+      { lbl: 'Composure', p: pct(traits.comp, 'comp'), col: 'linear-gradient(90deg, #23e6c8, #63f5b8)' },
+      { lbl: 'Chaos Energy', p: pct(traits.chaos, 'chaos'), col: 'linear-gradient(90deg, #ffb703, #ff4d6d)' },
+      { lbl: 'Analog / Offline', p: pct(traits.off, 'off'), col: 'linear-gradient(90deg, #94a3b8, #23e6c8)' },
+      { lbl: 'Social Pull', p: pct(traits.soc, 'soc'), col: 'linear-gradient(90deg, #a78bfa, #ff6b9d)' }
+    ];
+    const tb = $('trait-box');
+    tb.innerHTML = '';
+    rows.forEach(r => {
+      const div = document.createElement('div');
+      div.className = 'trait-row';
+      div.innerHTML = `
+        <div class="trait-head"><span>${r.lbl}</span><strong>${r.p}%</strong></div>
+        <div class="trait-track"><div class="trait-fill" style="width:${r.p}%;background:${r.col}"></div></div>
+      `;
+      tb.appendChild(div);
+    });
+    showView('result');
+    $('res-title').focus();
+    AudioFX.done();
+    Confetti.burst();
+  }
+  function copyCard() {
+    if (!currentResult) return;
+    const txt = `pocketplayroom.com — What’s Your Aura?\nMy 2026 Aura Card:\n${currentResult.e} ${currentResult.title}\n"${currentResult.desc}"\nComposure ${pct(traits.comp, 'comp')}% · Chaos ${pct(traits.chaos, 'chaos')}% · Offline ${pct(traits.off, 'off')}% · Social ${pct(traits.soc, 'soc')}%`;
+    const done = () => toast('Vibe Card copied!');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => fallback(txt, done));
+    else fallback(txt, done);
+  }
+  function fallback(txt, cb) {
+    const a = document.createElement('textarea'); a.value = txt; a.style.position = 'fixed'; a.style.opacity = '0';
+    document.body.appendChild(a); a.select(); let ok=false; try { ok=document.execCommand('copy'); } catch {} document.body.removeChild(a); if(ok) cb(); else window.prompt('Copy your Vibe Card:', txt);
+  }
+  // Populate modal
+  const ml = $('modal-list');
+  ARCHETYPES.forEach(a => {
+    const row = document.createElement('div');
+    row.className = 'modal-item';
+    row.innerHTML = `<div class="modal-ico">${a.e}</div><div><strong>${a.title}</strong><span>${a.desc}</span></div>`;
+    ml.appendChild(row);
+  });
+  $('btn-start').addEventListener('click', startQuiz);
+  $('btn-retake').addEventListener('click', startQuiz);
+  $('btn-copy').addEventListener('click', copyCard);
+  $('brand-home').addEventListener('click', () => { currentResult = null; showView('start'); $('orb-a').style.background = ''; $('orb-b').style.background = ''; $('btn-start').focus(); });
+  $('btn-all').addEventListener('click', () => { document.querySelector('main').inert = true; $('modal-bg').classList.add('open'); $('btn-close-modal').focus(); });
+  function closeModal(){ document.querySelector('main').inert = false; $('modal-bg').classList.remove('open'); $('btn-all').focus(); }
+  $('btn-close-modal').addEventListener('click', closeModal);
+  document.addEventListener('keydown', e => { if (!$('modal-bg').classList.contains('open')) return; if(e.key==='Escape') closeModal(); if(e.key==='Tab'){e.preventDefault();$('btn-close-modal').focus();} });
+  $('modal-bg').addEventListener('click', e => { if (e.target === $('modal-bg')) closeModal(); });
+  $('btn-sound').addEventListener('click', () => {
+    const on = AudioFX.toggle();
+    $('btn-sound').setAttribute('aria-pressed', String(!on));
+    $('btn-sound').setAttribute('aria-label', on ? 'Mute sound effects' : 'Enable sound effects');
+    $('sound-icon').textContent = on ? '🔊' : '🔇';
+    $('sound-label').textContent = on ? 'SFX' : 'MUTE';
+    $('btn-sound').classList.toggle('muted', !on);
+  });
+})();
+</script>
+</body>
+</html>
