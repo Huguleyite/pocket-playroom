@@ -1,5 +1,5 @@
 import bank from './bank.js';
-import {wireBoardDisplay} from './three-d/display.js?v=atlas-engraved1';
+import {wireBoardDisplay} from './three-d/display.js?v=mobile-size2';
 import {LAUNCH_DATE,PREVIEW_KEY,BOARD_THEMES,rewardProgress,COLORS,easternDate,serial,dayNumber,selectedDay,nextMidnight,conflicts,solved,givenIndex,freshGrid,streakFor,timeText} from './core.js';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),short=params.get('short')==='1';
 const incoming=window.PocketChallenge?.incoming,challenge=incoming?.id==='daily-stars'?incoming:null;
