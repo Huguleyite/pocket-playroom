@@ -2003,6 +2003,63 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .hand-dock {flex-wrap:wrap;overflow-x:visible;}
+
+/* Shared tactile game pieces. All detail stays crisp at any screen density. */
+.table-area {background:radial-gradient(ellipse at 50% 0,#18374488,transparent 70%),#0d1827;border-color:#34455b;gap:18px;}
+.opp-bar {font-size:14px;line-height:1.5;}
+.playing-card {width:76px;height:112px;padding:0;border:2px solid #e5edf6;border-radius:11px;box-shadow:0 3px 0 #65768b,0 7px 12px #0005;isolation:isolate;}
+.playing-card.back {background:repeating-linear-gradient(45deg,#162d45 0 5px,#203e59 5px 7px);border-color:#83b8d7;color:#e0f2fe;font-size:13px;box-shadow:inset 0 0 0 4px #12243a,0 3px 0 #39516c,0 7px 12px #0005;}
+.playing-card.std {background:#f7fafc;border-color:#e2e8f0;color:#172b46;}
+.playing-card.std.red {color:#c52248;}
+.playing-card .corner-top {top:8px;left:8px;font-size:14px;}
+.playing-card .center-val {font-size:34px;font-weight:850;letter-spacing:-.04em;z-index:1;}
+.playing-card[class*="uno-"] {border-color:#eef5fa;color:#fff;overflow:hidden;}
+.playing-card.uno-R {background:#c72f50;}
+.playing-card.uno-B {background:#0873aa;}
+.playing-card.uno-G {background:#08795f;}
+.playing-card.uno-Y {background:#f4c44d;color:#25344a;}
+.playing-card.uno-W {background:conic-gradient(from 45deg,#c72f50 0 25%,#e8b736 25% 50%,#08795f 50% 75%,#0873aa 75%);color:#fff;text-shadow:0 1px 2px #0009;}
+.card-color {position:absolute;top:7px;left:7px;font-size:12px;line-height:1;font-weight:750;letter-spacing:.02em;z-index:2;}
+.card-medallion {position:absolute;inset:24% 9%;border:1px solid #ffffff80;border-radius:50%;transform:rotate(-30deg);background:#ffffff12;}
+.card-index {position:absolute;bottom:7px;right:7px;font-size:15px;line-height:1;font-weight:800;transform:rotate(180deg);}
+.playing-card .center-val {text-shadow:0 1px 1px #0002;}
+.hand-dock {gap:12px;row-gap:16px;padding:12px 6px 14px;align-items:center;}
+.hand-dock .playing-card.playable,.fish-hand-grid .playing-card.playable {transform:translateY(-2px);box-shadow:0 3px 0 #3c6c85,0 0 0 2px #38bdf8,0 7px 12px #0005;}
+.hand-dock .playing-card.playable:hover,.fish-hand-grid .playing-card.playable:hover {transform:translateY(-4px);}
+.hand-dock .playing-card.dim,.fish-hand-grid .playing-card.dim {opacity:.72;}
+.fish-hand-grid {gap:14px;padding:12px 4px;}
+.fish-hand-grid .playing-card {width:82px;height:120px;justify-content:center;padding-top:10px;}
+.fish-hand-grid .center-val {font-size:32px;}
+.suit-row {font-size:18px;gap:3px;margin-top:6px;}
+.suit-red {color:#c52248;}.suit-blk {color:#172b46;}
+.count-badge {top:6px;right:5px;height:20px;min-width:29px;border:1px solid #3b779e;background:#e3f2fb;color:#18354a;border-radius:6px;font-size:11px;box-shadow:none;}
+.count-badge.trio {background:#ffe5a1;border-color:#b8790d;color:#653b06;}
+.fish-hand-grid .playing-card.trio {box-shadow:0 3px 0 #a77525,0 0 0 2px #fbbf24,0 0 18px #fbbf242b;}
+.book-pips {gap:5px;margin-top:8px;}.book-pip {width:8px;height:8px;background:#e2e8f0;border-color:#a5b5c7;}.book-pip.on {background:#167caf;border-color:#12658f;}
+.fish-rule-pill {font-size:12px;}.book-chip {font-size:13px;}
+.dom-board {gap:10px;min-height:130px;padding:18px 12px;background:radial-gradient(ellipse at 50% 0,#203c4f55,transparent 80%),#0d1827;border-color:#34455b;}
+.dom-tile {padding:3px;gap:2px;border:1px solid #d4deeb;border-radius:8px;background:#f2f6fa;box-shadow:0 3px 0 #718297,0 6px 9px #0005;min-height:46px;overflow:visible;}
+.dom-half,.dom-tile.double .dom-half {width:34px;height:34px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;padding:4px;flex:none;}
+.dom-pip {display:block;aspect-ratio:1;border-radius:50%;background:transparent;}
+.dom-pip.on {background:#1d3048;box-shadow:inset 0 1px 1px #0008,0 1px 0 #fff;}
+.dom-div {width:1px;height:30px;background:#b4c2d1;flex:none;}
+.dom-tile.double {flex-direction:column;}.dom-tile.double .dom-div {width:30px;height:1px;}
+.dom-tile.hand-tile.dim {opacity:.67;}
+.dom-tile.hand-tile.playable {border-color:#7dd3fc;box-shadow:0 3px 0 #46728a,0 0 0 2px #38bdf8,0 7px 11px #0005;}
+.dom-tile.hand-tile.selected {border-color:#fff0bb;box-shadow:0 3px 0 #9f752a,0 0 0 3px #fbbf24,0 7px 11px #0005;}
+.c4-wrap {background:linear-gradient(160deg,#235578,#17354f);border:3px solid #56758e;border-radius:18px;box-shadow:inset 0 1px 0 #a8c4d833,0 12px 25px #0006;}
+.c4-cell {box-shadow:inset 0 3px 5px #0009;background:#0b1727;}
+.c4-cell.p1 {background:linear-gradient(145deg,#fa8396,#cf3457);box-shadow:inset 0 0 0 2px #ffb4c0,inset 0 0 0 6px #dd4c6c,0 2px 2px #0005;}
+.c4-cell.p2 {background:linear-gradient(145deg,#ffe198,#e6a82e);box-shadow:inset 0 0 0 2px #ffedbc,inset 0 0 0 6px #efba53,0 2px 2px #0005;}
+.c4-drop-btn {background:#192c42;border-color:#3f5c75;font-size:16px;}
+.ttt-grid {gap:10px;max-width:340px;}.ttt-cell {padding:0;background:linear-gradient(145deg,#1d3048,#15243a);border:1px solid #4a6078;box-shadow:0 3px 0 #0a1322,inset 0 1px 0 #ffffff0d;font-size:clamp(38px,12vw,60px);line-height:1;}
+.ttt-cell:disabled {opacity:1;}.ttt-cell.fading {opacity:.5;border:2px dashed #9db2c9;}.ttt-cell.win-glow {border-color:#34d399;background:#16463d;box-shadow:0 0 0 2px #34d39966;}
+.bs-board {gap:4px;}.bs-cell {padding:0;border-radius:5px;background:#142a40;border-color:#36546e;box-shadow:inset 0 1px 0 #ffffff0a;line-height:1;}
+.bs-cell.ship {background:linear-gradient(135deg,#758ca3,#425c76);border-color:#a1b5c9;box-shadow:inset 0 0 0 2px #334e68;}
+.bs-cell.hit {background:#b92d4d;border-color:#ffa2b3;color:#fff;}.bs-cell.miss {background:#182b40;color:#afc8dd;}
+.bs-cell.preview-ok {background:#176e59;border:2px solid #6ee7b7;}.bs-cell.preview-bad {background:#8e2645;border:2px solid #fda4af;}
+@media(max-width:400px){.playing-card{width:68px;height:102px;}.fish-hand-grid .playing-card{width:76px;height:116px;}.hand-dock{gap:10px;}.table-area{padding:10px;}.card-color{font-size:11px;}.dom-board{gap:8px;padding:14px 8px;}}
+
 </style>
 
 </head>
@@ -3421,6 +3478,7 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
           const b = document.createElement("button");
 
           b.className = "c4-drop-btn";
+          b.setAttribute("aria-label", `Drop in column ${c+1}`);
 
           b.textContent = "▼";
 
@@ -3637,6 +3695,17 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
       }
 
 
+
+      function unoFace(card) {
+        const colors={R:"Red",B:"Blue",G:"Green",Y:"Yellow",W:"Wild"};
+        const value=unoLabel(card.v);
+        return `<span class="card-color">${colors[card.c]}</span><span class="card-medallion" aria-hidden="true"></span><span class="center-val">${value}</span><span class="card-index" aria-hidden="true">${value}</span>`;
+      }
+      function dominoFace(a,b) {
+        const spots=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+        const half=n=>`<span class="dom-half" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i class="dom-pip${spots[n].includes(i)?" on":""}"></i>`).join("")}</span>`;
+        return half(a)+'<span class="dom-div" aria-hidden="true"></span>'+half(b);
+      }
 
       function unoLabel(v) {
 
@@ -3880,7 +3949,8 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
 
         disc.className = `playing-card uno-${top.c}`;
 
-        disc.innerHTML = `<span class="corner-top">${unoLabel(top.v)}</span><span class="center-val">${unoLabel(top.v)}</span>`;
+        disc.innerHTML = unoFace(top);
+        disc.setAttribute("aria-label", `Discard: ${colorNames[top.c] || "Wild"} ${unoLabel(top.v)}`);
 
         piles.appendChild(disc);
 
@@ -3931,7 +4001,7 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
           el.disabled = !playable;
 
           el.setAttribute("aria-label", `${colorNames[card.c] || "Wild"} ${unoLabel(card.v)}`);
-          el.innerHTML = `<span class="corner-top">${colorNames[card.c] || "Wild"} ${unoLabel(card.v)}</span><span class="center-val">${unoLabel(card.v)}</span>`;
+          el.innerHTML = unoFace(card);
 
           el.addEventListener("click", () => {
 
@@ -4589,7 +4659,8 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
 
             el.className = "dom-tile" + (t.a === t.b ? " double" : "");
 
-            el.innerHTML = `<span class="dom-half">${t.a}</span><span class="dom-div"></span><span class="dom-half">${t.b}</span>`;
+            el.innerHTML = dominoFace(t.a,t.b);
+            el.setAttribute("aria-label", `Domino ${t.a}–${t.b}`);
 
             board.appendChild(el);
 
@@ -4691,11 +4762,12 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
 
           const el = document.createElement("button");
 
-          el.className = "dom-tile hand-tile " + (state.domSelected === t.id ? "selected" : playable ? "playable" : "dim");
+          el.className = "dom-tile hand-tile " + (t.a===t.b ? "double " : "") + (state.domSelected === t.id ? "selected" : playable ? "playable" : "dim");
 
           el.disabled = !playable;
 
-          el.innerHTML = `<span class="dom-half">${t.a}</span><span class="dom-div"></span><span class="dom-half">${t.b}</span>`;
+          el.innerHTML = dominoFace(t.a,t.b);
+            el.setAttribute("aria-label", `Domino ${t.a}–${t.b}`);
 
           el.addEventListener("click", () => {
 
