@@ -73,3 +73,15 @@ html[data-theme="aurora"] { --accent:#8fe9bf; --edge:#3f7e70; }
 .balance-guide { margin:0 0 12px; color:var(--ink); font-size:13px; line-height:1.5; }
 
 @media(min-width:481px) and (max-width:600px){.setup{grid-template-columns:1fr 1fr;}}
+
+/* Rule conflicts take precedence over completed-line and hint decoration. */
+html .cell.error {
+  background: linear-gradient(145deg, #ffe7e3, #ffc9c2);
+  border-color: #e83e45;
+  outline: 2px solid #e83e45;
+  outline-offset: -2px;
+  box-shadow: 0 0 12px #ed414533;
+}
+html.classic .cell.error .mark { color: #17213e; }
+html:not(.classic) .cell.error[data-value="0"] .mark { background: #00697e; box-shadow: none; }
+html:not(.classic) .cell.error[data-value="1"] .mark { background: #a52967; box-shadow: none; }

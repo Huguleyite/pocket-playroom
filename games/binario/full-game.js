@@ -177,6 +177,10 @@ function applyAppearance() {
   document.documentElement.dataset.theme=settings.theme;$('theme').value=settings.theme;
   render();
 }
+function showMistakes() {
+  const filledLines = puzzle.axes.flat().filter(({cells}) => cells.every(i => state.board[i] !== null)).length;
+  return settings.check || (puzzle.size === 8 && filledLines >= 5);
+}
 function render() {
   if(!state||!puzzle)return;
   info=inspect(state.board,puzzle);
@@ -185,12 +189,12 @@ function render() {
     const value=state.board[i],fixed=puzzle.clues[i]!==null;
     button.dataset.value=value??'';mark.textContent=!settings.night&&value!==null?value:'';
     button.disabled=fixed||state.completed;button.tabIndex=i===focusIndex?0:-1;
-    button.classList.toggle('lit',info.lit.has(i));button.classList.toggle('error',settings.check&&info.errors.has(i));
+    button.classList.toggle('lit',info.lit.has(i));button.classList.toggle('error',showMistakes()&&info.errors.has(i));
     const inLine=line&&(line.axis===0?Math.floor(i/puzzle.size)===line.line:line.axis===1?i%puzzle.size===line.line:i===line.index||i===line.partner);
     button.classList.toggle('hint-line',Boolean(inLine));button.classList.toggle('hinted',Boolean(line&&hintState.stage>0&&i===line.index));
     const wireLabels=puzzle.wires.filter(w=>w.a===i||w.b===i).map(w=>`${w.same?'match':'differ from'} ${locationName(w.a===i?w.b:w.a)}`);
     button.setAttribute('aria-label',`${locationName(i)}, ${value===null?'blank':name(value)}${fixed?', starting tile':''}${wireLabels.length?', '+wireLabels.join(', '):''}`);
-    if(settings.check&&info.errors.has(i))button.setAttribute('aria-invalid','true');else button.removeAttribute('aria-invalid');
+    if(showMistakes()&&info.errors.has(i))button.setAttribute('aria-invalid','true');else button.removeAttribute('aria-invalid');
   });
   $('time').textContent=clock(state.elapsed);$('lines').textContent=`${info.linesLit}/${puzzle.size*2}`;$('hints').textContent=state.hinted.size;$('streak').textContent=streak();
   $('undo').disabled=!history.length||state.completed;$('hint').disabled=state.completed;$('restart').disabled=state.completed;
@@ -205,7 +209,7 @@ function place(i,value) {
   elapsedTick();state.started=true;history.push({index:i,prior:state.board[i],value});if(history.length>500)history.shift();state.board[i]=value;state.moves++;clearHint();
   try{navigator.vibrate?.(8);}catch{}
   info=inspect(state.board,puzzle);
-  status(settings.check&&info.errors.size?'Check the outlined tiles against the rules.':'');
+  status(showMistakes()&&info.errors.size?'Check the outlined tiles against the rules.':'');
   if(info.solved)finish();else {persist();render();}
 }
 function undo() {
