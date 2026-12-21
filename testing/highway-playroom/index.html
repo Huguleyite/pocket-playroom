@@ -3949,6 +3949,7 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
 
         disc.className = `playing-card uno-${top.c}`;
 
+        disc.setAttribute("role", "img");
         disc.innerHTML = unoFace(top);
         disc.setAttribute("aria-label", `Discard: ${colorNames[top.c] || "Wild"} ${unoLabel(top.v)}`);
 
@@ -4658,6 +4659,7 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
             const el = document.createElement("div");
 
             el.className = "dom-tile" + (t.a === t.b ? " double" : "");
+            el.setAttribute("role", "img");
 
             el.innerHTML = dominoFace(t.a,t.b);
             el.setAttribute("aria-label", `Domino ${t.a}–${t.b}`);
