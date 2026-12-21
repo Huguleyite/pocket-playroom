@@ -232,6 +232,13 @@ export async function mountTable(doc, onContextLost) {
     const width = shell.clientWidth;
     const height = shell.clientHeight;
     if (!width || !height) return;
+    // Match both cameras to the shell, including its taller mobile framing.
+    const aspect = width / height;
+    angled.aspect = aspect;
+    angled.updateProjectionMatrix();
+    plan.left = -5.72 * aspect;
+    plan.right = 5.72 * aspect;
+    plan.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(win.devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
     schedule();

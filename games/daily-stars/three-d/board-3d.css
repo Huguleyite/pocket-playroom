@@ -67,3 +67,9 @@ html.stars-3d .board-shell .controls button:disabled{
   html.stars-3d .board-shell :is(.cell,.controls button):focus-visible{outline:3px solid Highlight;outline-offset:-5px}
 }
 @media(max-width:500px){html.stars-3d #play{padding-inline:4px}}
+
+/* Use the mobile width for tiles rather than the scene's side scenery. */
+@media(max-width:579px){
+  html.stars-3d .board-shell{aspect-ratio:10/14}
+  html.stars-3d .board-shell .controls button{font-size:clamp(14px,3.5vw,18px)}
+}

@@ -51,13 +51,13 @@ export function wireBoardDisplay({ defaultStyle = "flat" } = {}) {
   function loadPresentation() {
     const css=document.createElement("link");
     css.rel="stylesheet";
-    css.href=resource("./board-3d.css?v=clean-tiles1");
+    css.href=resource("./board-3d.css?v=mobile-size2");
     document.head.append(css);
     stylesheet ||= new Promise((resolve,reject)=>{
       css.addEventListener("load",resolve,{once:true});
       css.addEventListener("error",reject,{once:true});
     });
-    return Promise.all([stylesheet,import("./table.js?v=atlas-engraved1")]).then(([,module])=>
+    return Promise.all([stylesheet,import("./table.js?v=mobile-size2")]).then(([,module])=>
       module.mountTable(document,showFallback));
   }
 
