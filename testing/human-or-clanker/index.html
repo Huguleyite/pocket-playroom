@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Human or Clanker?</title>
 <style>
   :root {
@@ -492,6 +492,18 @@
     color: rgba(147,157,184,0.55);
     text-transform: uppercase;
   }
+
+  .brand { appearance:none; border:0; background:none; color:inherit; text-align:left; padding:0; font:inherit; }
+  :focus-visible { outline:3px solid var(--warn); outline-offset:4px; }
+  .image-layer { position:relative; width:100%; height:100%; transform-origin:50% 50%; transition:transform .22s ease; }
+  .stage-wrap.zoomed .stage-img { transform:none; }
+  .stage-wrap.zoomed .image-layer { transform:scale(2); }
+  .stage-wrap.zoomed { touch-action:none; }
+  .glitch-marker { position:absolute; width:var(--size); aspect-ratio:1; left:var(--x); top:var(--y); transform:translate(-50%,-50%); border:3px solid var(--warn); border-radius:50%; box-shadow:0 0 0 2px #07090f; pointer-events:none; }
+  [hidden] { display:none !important; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  @media (pointer:coarse) { .key-cap { display:none; } .pill { font-size:11px; padding:5px 8px; } .pill.topic { color:var(--muted); background:transparent; border-color:var(--border); letter-spacing:0; } #hud-streak { opacity:.75; } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
@@ -501,7 +513,7 @@
   <canvas id="confetti-canvas"></canvas>
   <main class="app">
     <header class="topbar">
-      <div class="brand" id="brand-home">
+      <button type="button" class="brand" id="brand-home" aria-label="Return to start">
         <div class="brand-mark" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <rect x="4" y="6" width="16" height="12" rx="4" stroke="#23e6c8" stroke-width="2"/>
@@ -513,7 +525,7 @@
         <div>
           <div class="brand-name">Human or Clanker</div>
         </div>
-      </div>
+      </button>
       <button class="icon-btn" id="btn-sound" type="button">
         <span id="sound-icon">🔊</span><span id="sound-label">SFX</span>
       </button>
@@ -553,8 +565,8 @@
         </div>
         <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
       </div>
-      <div class="stage-wrap" id="stage-wrap" title="Click or tap to zoom 2x">
-        <img class="stage-img" id="stage-img" alt="Inspect image" decoding="async" draggable="false" />
+      <div class="stage-wrap" id="stage-wrap" role="button" tabindex="0" aria-label="Inspect image. Enter to zoom; arrow keys to pan." aria-pressed="false" title="Click or tap to zoom 2x">
+        <div id="image-layer" class="image-layer"><img class="stage-img" id="stage-img" alt="Inspect image" decoding="async" draggable="false" /><span id="glitch-marker" class="glitch-marker" hidden aria-hidden="true"></span></div>
         <button type="button" id="btn-retry" hidden style="position:absolute;inset:35% 15%;z-index:5">Image unavailable · Tap to retry</button>
         <span class="zoom-hint" id="zoom-hint">🔍 TAP TO ZOOM</span>
         <div class="reveal-overlay">
@@ -572,7 +584,7 @@
       <div class="fb-bar" id="fb-bar">
         <div class="fb-left">
           <span class="fb-title" id="fb-title">CLOCKED IT</span>
-          <span class="fb-note" id="fb-note"></span>
+          <span class="fb-note" id="fb-note"></span><button type="button" id="btn-glitch" class="icon-btn" hidden aria-pressed="false">Show glitch</button>
         </div>
         <button class="fb-next" id="btn-next" type="button">Next →</button>
       </div>
@@ -591,12 +603,13 @@
         <div class="grid-strip" id="res-grid"></div>
         <div class="res-actions">
           <button class="cta-btn" id="btn-copy" type="button">Copy Score</button>
-          <button class="cta-btn secondary" id="btn-replay" type="button">Shuffle Again</button>
+          <button class="cta-btn secondary" id="btn-replay" type="button">Play Again</button>
         </div>
       </div>
     </section>
   </main>
-  <div class="toast" id="toast">Copied!</div>
+  <div id="announcement" role="status" aria-live="polite" class="sr-only"></div>
+  <div class="toast" id="toast" role="status">Copied!</div>
 <script>
 (() => {
   'use strict';
@@ -733,9 +746,11 @@
   let locked = true, rafId = null, startT = 0, limit = 8, lastSec = null;
   function resetZoom() {
     $('stage-wrap').classList.remove('zoomed');
-    $('stage-img').style.transformOrigin = '50% 50%';
+    $('image-layer').style.transformOrigin = '50% 50%';
     $('zoom-hint').textContent = '🔍 TAP TO ZOOM';
+    $('stage-wrap').setAttribute('aria-pressed', 'false');
   }
+  let seenThisRun = [], recentTopicsMemory = [];
   const LAST_KEY = 'pp_hoc_last_variants_v1';
   function getLastVariants() {
     try { const map = JSON.parse(localStorage.getItem(LAST_KEY)); return map && typeof map === "object" && !Array.isArray(map) ? map : {}; } catch { return {}; }
@@ -750,7 +765,10 @@
       if (item.isBot) byTopic[item.topic].bot = item;
       else byTopic[item.topic].human = item;
     });
-    const topics = shuffle(Object.keys(byTopic)).slice(0, RUN_LENGTH);
+    let recent = recentTopicsMemory;
+    try { const value = JSON.parse(localStorage.getItem('pp_hoc_recent_scenes_v1')); if (Array.isArray(value)) recent = value; } catch {}
+    const all = Object.keys(byTopic);
+    const topics = [...shuffle(all.filter(t => !recent.includes(t))), ...shuffle(all.filter(t => recent.includes(t)))].slice(0, RUN_LENGTH);
     const prev = getLastVariants();
 
     // Truly unfixed mix per run so players cannot count cards; flip each scene vs. last run when stored
@@ -768,6 +786,7 @@
   function startGame() {
     AudioFX.tap();
     rounds = buildUniqueDeck();
+    seenThisRun = [];
     idx = 0; score = 0; streak = 0; maxStreak = 0; marks = [];
     limit = speedMode ? 5 : 8;
     showView('game');
@@ -795,6 +814,10 @@
     stopTimer(); locked = true; phase = "loading"; lastSec = null;
     const token = ++loadToken;
     resetZoom();
+    $('glitch-marker').hidden = true;
+    $('btn-glitch').hidden = true;
+    $('btn-glitch').setAttribute('aria-pressed', 'false');
+    $('btn-glitch').textContent = 'Show glitch';
     const r = rounds[idx];
     $('hud-round').textContent = `${idx + 1}/${rounds.length}`;
     $('hud-topic').textContent = r.topic;
@@ -827,6 +850,9 @@
           const history = getLastVariants();
           history[r.topic] = r.isBot ? 'bot' : 'human';
           saveLastVariants(history);
+          if (!seenThisRun.includes(r.topic)) seenThisRun.push(r.topic);
+          recentTopicsMemory = seenThisRun.slice();
+          try { localStorage.setItem('pp_hoc_recent_scenes_v1', JSON.stringify(seenThisRun)); } catch {}
           phase = 'answering'; locked = false;
           $('btn-human').disabled = $('btn-clanker').disabled = false;
           startT = performance.now(); tick();
@@ -887,6 +913,9 @@
     else if (pickedBot === null) { t.textContent = 'COOKED · TIME UP'; t.className = 'fb-title loss'; }
     else { t.textContent = r.isBot ? 'FOOLED BY CLANKER' : 'FALSE ALARM · IT WAS REAL'; t.className = 'fb-title loss'; }
     $('fb-note').textContent = r.tell;
+    $('btn-glitch').hidden = !r.isBot;
+    $('announcement').textContent = `${$('fb-title').textContent}. ${r.tell}`;
+    $('btn-next').focus({preventScroll:true});
     $('btn-next').textContent = idx + 1 >= rounds.length ? 'Results →' : 'Next →';
     $('fb-bar').classList.add('show');
   }
@@ -916,13 +945,15 @@
     $('res-streak').textContent = maxStreak;
     $('res-grid').textContent = marks.join('');
     showView('result');
+    $('announcement').textContent = `${v.t}. ${caught} out of ${rounds.length}. ${score} points.`;
+    $('btn-replay').focus({preventScroll:true});
     AudioFX.done(caught / RUN_LENGTH >= 0.7);
-    if (caught / RUN_LENGTH >= 0.8) Confetti.burst();
+    if (caught / RUN_LENGTH >= 0.8 && !matchMedia('(prefers-reduced-motion: reduce)').matches) Confetti.burst();
   }
   function copyScore() {
     const caught = marks.filter(m => m === '🟩').length;
     const v = verdict(caught);
-    const txt = `Human or Clanker? (${limit === 5 ? 'Brutal' : 'Hard'} Mode) ${v.e} ${v.t}\n${caught}/${rounds.length} · ${score.toLocaleString()} pts\n${marks.join('')}`;
+    const txt = `Human or Clanker? (${limit === 5 ? 'Brutal' : 'Hard'} Mode) ${v.e} ${v.t}\n${caught}/${rounds.length} · ${score.toLocaleString()} pts\n${marks.join('')}\nhttps://pocketplayroom.com/testing/human-or-clanker/`;
     const done = () => toast('Score copied!');
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => fallback(txt, done));
     else fallback(txt, done);
@@ -932,27 +963,68 @@
     document.body.appendChild(a); a.select(); a.setSelectionRange(0, a.value.length); let copied = false; try { copied = document.execCommand('copy'); } catch {} document.body.removeChild(a); if (copied) cb(); else toast('Copy unavailable. Please try again.');
   }
   /* Tap-to-zoom inspector */
-  const sw = $('stage-wrap'), si = $('stage-img');
+  const sw = $('stage-wrap'), si = $('stage-img'), layer = $('image-layer');
+  let drag = null, suppressClick = false;
   sw.addEventListener('click', e => {
+    if (e.target.closest('button')) return;
+    if (suppressClick) { suppressClick = false; return; }
     if (phase !== 'answering' && phase !== 'revealed') return;
     const rect = sw.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * 100;
     const py = ((e.clientY - rect.top) / rect.height) * 100;
     const zoomed = sw.classList.toggle('zoomed');
+    sw.setAttribute('aria-pressed', String(zoomed));
     if (zoomed) {
-      si.style.transformOrigin = `${px.toFixed(1)}% ${py.toFixed(1)}%`;
+      layer.style.transformOrigin = `${px.toFixed(1)}% ${py.toFixed(1)}%`;
       $('zoom-hint').textContent = '🔍 ZOOMED 2X · TAP TO RESET';
     } else {
       resetZoom();
     }
   });
-  sw.addEventListener('mousemove', e => {
-    if (!sw.classList.contains('zoomed')) return;
+  sw.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (drag || !sw.classList.contains('zoomed')) return;
     const rect = sw.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * 100;
     const py = ((e.clientY - rect.top) / rect.height) * 100;
-    si.style.transformOrigin = `${px.toFixed(1)}% ${py.toFixed(1)}%`;
+    layer.style.transformOrigin = `${px.toFixed(1)}% ${py.toFixed(1)}%`;
   });
+
+  function pan(x, y) { layer.style.transformOrigin = `${Math.max(0,Math.min(100,x))}% ${Math.max(0,Math.min(100,y))}%`; }
+  sw.addEventListener('pointerdown', e => {
+    suppressClick = false;
+    if (e.pointerType === 'mouse' || !sw.classList.contains('zoomed') || e.target.closest('button')) return;
+    const [x,y] = layer.style.transformOrigin.split(' ').map(parseFloat);
+    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, ox:x, oy:y, moved:false}; sw.setPointerCapture(e.pointerId);
+  });
+  sw.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if (Math.hypot(dx,dy)>6) drag.moved=true;
+    if (drag.moved) { const r=sw.getBoundingClientRect(); pan(drag.ox-dx/r.width*100,drag.oy-dy/r.height*100); }
+  });
+  for (const event of ['pointerup','pointercancel']) sw.addEventListener(event, e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    suppressClick=drag.moved; drag=null;
+  });
+  sw.addEventListener('keydown', e => {
+    if (e.target !== sw || !['Enter',' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.repeat && (e.key==='Enter' || e.key===' ')) return;
+    if (e.key==='Enter' || e.key===' ') { suppressClick=false; const r=sw.getBoundingClientRect(); sw.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width/2,clientY:r.top+r.height/2})); }
+    else if (sw.classList.contains('zoomed')) { const [x,y]=layer.style.transformOrigin.split(' ').map(parseFloat); pan(x+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),y+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)); }
+  });
+  // Regions identify the primary tell in each supplied image; coordinates are percentages.
+  const glitchRegions = [[34,35,26],[47,55,25],[87,33,23],[30,42,32],[62,40,24],[22,49,23],[27,26,24],[64,68,27],[68,42,28],[87,28,22],[36,20,24],[58,76,30],[34,48,20],[45,52,28],[47,47,22],[37,62,24],[53,63,25],[48,58,28]];
+  $('btn-glitch').addEventListener('click', () => {
+    if (phase !== 'revealed' || !rounds[idx].isBot) return;
+    const marker=$('glitch-marker'), show=marker.hidden;
+    resetZoom();
+    const n=Number(rounds[idx].src.match(/(\d{2})_/)[1])-1, [x,y,size]=glitchRegions[n];
+    marker.style.setProperty('--x',x+'%'); marker.style.setProperty('--y',y+'%'); marker.style.setProperty('--size',size+'%'); marker.hidden=!show;
+    $('btn-glitch').textContent=show?'Hide glitch':'Show glitch'; $('btn-glitch').setAttribute('aria-pressed',String(show));
+  });
+
   $('btn-start').addEventListener('click', startGame);
   $('btn-replay').addEventListener('click', startGame);
   $('btn-human').addEventListener('click', () => guess(false));
@@ -974,6 +1046,7 @@
   addEventListener('keydown', e => {
     if (!views.game.classList.contains('active') || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
     if (['a','h','b','c','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+    if (e.target.closest('button, [role="button"]') && (e.key === ' ' || e.key === 'Enter')) return;
     const k = e.key.toLowerCase();
     if (!locked) {
       if (k === 'a' || k === 'h' || e.key === 'ArrowLeft') guess(false);
