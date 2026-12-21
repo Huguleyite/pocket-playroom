@@ -1,0 +1,6553 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Highway Playroom — 2-Player Car Ride Arcade</title>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+  <style>
+
+    :root {
+
+      --bg: #080c15;
+
+      --bg-2: #0f1626;
+
+      --panel: rgba(20, 29, 48, 0.86);
+
+      --panel-solid: #141d30;
+
+      --panel-hi: #1b2740;
+
+      --border: rgba(148, 163, 184, 0.16);
+
+      --border-hi: rgba(56, 189, 248, 0.42);
+
+      --text: #f1f5f9;
+
+      --muted: #94a3b8;
+
+      --cyan: #38bdf8;
+
+      --cyan-d: #0284c7;
+
+      --amber: #fbbf24;
+
+      --coral: #fb7185;
+
+      --emerald: #34d399;
+
+      --violet: #a78bfa;
+
+      --radius: 18px;
+
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+
+    }
+
+
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+
+
+    html, body {
+
+      margin: 0;
+
+      padding: 0;
+
+      min-height: 100%;
+
+      background:
+
+        radial-gradient(900px 500px at 12% -8%, rgba(56, 189, 248, 0.14), transparent 60%),
+
+        radial-gradient(760px 460px at 90% 105%, rgba(251, 191, 36, 0.10), transparent 60%),
+
+        linear-gradient(180deg, var(--bg) 0%, #0b1120 100%);
+
+      color: var(--text);
+
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      overscroll-behavior: none;
+
+    }
+
+
+
+    button, input, select {
+
+      font-family: inherit;
+
+      color: inherit;
+
+    }
+
+
+
+    button {
+
+      cursor: pointer;
+
+      border: none;
+
+      background: none;
+
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+
+    }
+
+    button:active:not(:disabled) { transform: scale(0.96); }
+
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+
+
+    .app {
+
+      max-width: 980px;
+
+      margin: 0 auto;
+
+      min-height: 100vh;
+
+      display: flex;
+
+      flex-direction: column;
+
+      padding: 12px 14px 28px;
+
+      gap: 12px;
+
+    }
+
+
+
+    /* Header */
+
+    .topbar {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 10px;
+
+      padding: 10px 14px;
+
+      background: var(--panel);
+
+      backdrop-filter: blur(14px);
+
+      border: 1px solid var(--border);
+
+      border-radius: 16px;
+
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+
+      flex-wrap: wrap;
+
+    }
+
+
+
+    .brand {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 10px;
+
+      cursor: pointer;
+
+    }
+
+    .brand-icon {
+
+      width: 36px;
+
+      height: 36px;
+
+      border-radius: 11px;
+
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+
+      display: grid;
+
+      place-items: center;
+
+      font-size: 19px;
+
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+
+      flex-shrink: 0;
+
+    }
+
+    .brand h1 {
+
+      margin: 0;
+
+      font-size: 16px;
+
+      font-weight: 800;
+
+      letter-spacing: -0.02em;
+
+      line-height: 1.1;
+
+    }
+
+    .brand-sub {
+
+      font-size: 11px;
+
+      color: var(--muted);
+
+      margin-top: 2px;
+
+    }
+
+
+
+    .topbar-actions {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 6px;
+
+      flex-wrap: wrap;
+
+    }
+
+
+
+    .pill {
+
+      display: inline-flex;
+
+      align-items: center;
+
+      gap: 6px;
+
+      padding: 6px 11px;
+
+      border-radius: 999px;
+
+      background: rgba(15, 23, 42, 0.72);
+
+      border: 1px solid var(--border);
+
+      font-size: 12px;
+
+      font-weight: 600;
+
+      white-space: nowrap;
+
+    }
+
+    .pill.live { border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
+
+    .pill.wait { border-color: rgba(251, 191, 36, 0.5); color: #fde68a; }
+
+    .pill.cpu { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+
+    .dot {
+
+      width: 7px;
+
+      height: 7px;
+
+      border-radius: 50%;
+
+      background: var(--muted);
+
+    }
+
+    .pill.live .dot { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    .pill.wait .dot { background: var(--amber); animation: pulse 1.2s infinite; }
+
+    .pill.cpu .dot { background: var(--cyan); }
+
+
+
+    @keyframes pulse {
+
+      0%, 100% { opacity: 1; }
+
+      50% { opacity: 0.35; }
+
+    }
+
+
+
+    .icon-btn {
+
+      height: 34px;
+
+      padding: 0 11px;
+
+      border-radius: 10px;
+
+      background: rgba(30, 41, 59, 0.75);
+
+      border: 1px solid var(--border);
+
+      font-size: 12px;
+
+      font-weight: 600;
+
+      display: inline-flex;
+
+      align-items: center;
+
+      gap: 5px;
+
+      color: var(--text);
+
+    }
+
+    .icon-btn:hover:not(:disabled) {
+
+      background: var(--panel-hi);
+
+      border-color: var(--border-hi);
+
+    }
+
+    .icon-btn.active {
+
+      background: rgba(56, 189, 248, 0.16);
+
+      border-color: rgba(56, 189, 248, 0.55);
+
+      color: #e0f2fe;
+
+    }
+
+
+
+    /* Main Panel */
+
+    .card {
+
+      background: var(--panel);
+
+      backdrop-filter: blur(14px);
+
+      border: 1px solid var(--border);
+
+      border-radius: var(--radius);
+
+      padding: 18px;
+
+      box-shadow: var(--shadow);
+
+    }
+
+
+
+    .btn-primary {
+
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+
+      color: #fff;
+
+      font-weight: 700;
+
+      font-size: 14px;
+
+      padding: 12px 18px;
+
+      border-radius: 13px;
+
+      border: 1px solid rgba(255, 255, 255, 0.14);
+
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25);
+
+    }
+
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
+
+
+    .btn-secondary {
+
+      background: rgba(30, 41, 59, 0.9);
+
+      color: var(--text);
+
+      font-weight: 600;
+
+      font-size: 14px;
+
+      padding: 11px 16px;
+
+      border-radius: 13px;
+
+      border: 1px solid var(--border);
+
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+
+      background: var(--panel-hi);
+
+      border-color: var(--border-hi);
+
+    }
+
+
+
+    .btn-amber {
+
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+
+      color: #fff;
+
+      font-weight: 700;
+
+      font-size: 14px;
+
+      padding: 11px 16px;
+
+      border-radius: 13px;
+
+      border: 1px solid rgba(255, 255, 255, 0.14);
+
+    }
+
+
+
+    /* Connect View */
+
+    .hero {
+
+      text-align: center;
+
+      max-width: 600px;
+
+      margin: 6px auto 18px;
+
+    }
+
+    .hero h2 {
+
+      margin: 0 0 8px;
+
+      font-size: clamp(22px, 4vw, 30px);
+
+      font-weight: 800;
+
+      letter-spacing: -0.03em;
+
+    }
+
+    .hero p {
+
+      margin: 0;
+
+      color: var(--muted);
+
+      font-size: 14px;
+
+      line-height: 1.5;
+
+    }
+
+
+
+    .mode-grid {
+
+      display: grid;
+
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+
+      gap: 12px;
+
+      margin-top: 14px;
+
+    }
+
+    .mode-box {
+
+      background: rgba(12, 18, 32, 0.72);
+
+      border: 1px solid var(--border);
+
+      border-radius: 16px;
+
+      padding: 16px;
+
+      display: flex;
+
+      flex-direction: column;
+
+      gap: 10px;
+
+    }
+
+    .mode-box h3 {
+
+      margin: 0;
+
+      font-size: 15px;
+
+      font-weight: 700;
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 8px;
+
+    }
+
+    .mode-box p {
+
+      margin: 0;
+
+      font-size: 12.5px;
+
+      color: var(--muted);
+
+      line-height: 1.45;
+
+      flex: 1;
+
+    }
+
+
+
+    .join-row {
+
+      display: flex;
+
+      gap: 8px;
+
+    }
+
+    .code-input {
+
+      flex: 1;
+
+      min-width: 0;
+
+      background: #090e1a;
+
+      border: 1px solid var(--border);
+
+      border-radius: 12px;
+
+      padding: 10px 12px;
+
+      font-size: 16px;
+
+      font-weight: 800;
+
+      letter-spacing: 0.22em;
+
+      text-transform: uppercase;
+
+      text-align: center;
+
+      outline: none;
+
+    }
+
+    .code-input:focus { border-color: var(--cyan); }
+
+
+
+    .name-row {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      gap: 8px;
+
+      margin-bottom: 6px;
+
+    }
+
+    .name-input {
+
+      background: #090e1a;
+
+      border: 1px solid var(--border);
+
+      border-radius: 10px;
+
+      padding: 7px 12px;
+
+      font-size: 13px;
+
+      font-weight: 600;
+
+      width: 180px;
+
+      text-align: center;
+
+      outline: none;
+
+    }
+
+    .name-input:focus { border-color: var(--cyan); }
+
+
+
+    /* Lobby */
+
+    .room-banner {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      flex-wrap: wrap;
+
+      gap: 12px;
+
+      padding: 14px 16px;
+
+      border-radius: 16px;
+
+      background: rgba(12, 19, 34, 0.8);
+
+      border: 1px solid var(--border);
+
+      margin-bottom: 16px;
+
+    }
+
+    .room-code-big {
+
+      font-size: 28px;
+
+      font-weight: 900;
+
+      letter-spacing: 0.2em;
+
+      color: var(--cyan);
+
+      line-height: 1;
+
+    }
+
+    .score-strip {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 10px;
+
+      font-size: 13px;
+
+      font-weight: 700;
+
+      background: rgba(20, 29, 48, 0.9);
+
+      border: 1px solid var(--border);
+
+      padding: 8px 14px;
+
+      border-radius: 12px;
+
+    }
+
+
+
+    .lobby-grid {
+
+      display: grid;
+
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+
+      gap: 12px;
+
+    }
+
+    .game-tile {
+
+      text-align: left;
+
+      background: linear-gradient(160deg, rgba(23, 33, 56, 0.92), rgba(13, 20, 36, 0.92));
+
+      border: 1px solid var(--border);
+
+      border-radius: 16px;
+
+      padding: 15px;
+
+      display: flex;
+
+      flex-direction: column;
+
+      gap: 7px;
+
+      position: relative;
+
+      overflow: hidden;
+
+    }
+
+    .game-tile:hover:not(:disabled) {
+
+      border-color: var(--border-hi);
+
+      transform: translateY(-2px);
+
+      background: linear-gradient(160deg, rgba(30, 44, 72, 0.95), rgba(16, 24, 42, 0.95));
+
+    }
+
+    .tile-emoji { font-size: 28px; line-height: 1; }
+
+    .tile-title { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+
+    .tile-meta { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+    .tile-tag {
+
+      align-self: flex-start;
+
+      margin-top: 2px;
+
+      font-size: 10.5px;
+
+      font-weight: 700;
+
+      padding: 3px 8px;
+
+      border-radius: 999px;
+
+      background: rgba(56, 189, 248, 0.14);
+
+      color: #7dd3fc;
+
+      border: 1px solid rgba(56, 189, 248, 0.28);
+
+    }
+
+    .tile-tag.amber { background: rgba(251, 191, 36, 0.14); color: #fde68a; border-color: rgba(251, 191, 36, 0.3); }
+
+    .tile-tag.coral { background: rgba(251, 113, 133, 0.14); color: #fecdd3; border-color: rgba(251, 113, 133, 0.3); }
+
+    .tile-tag.emerald { background: rgba(52, 211, 153, 0.14); color: #a7f3d0; border-color: rgba(52, 211, 153, 0.3); }
+
+    .tile-tag.violet { background: rgba(167, 139, 250, 0.14); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.3); }
+
+
+
+    /* Game shell */
+
+    .game-head {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 10px;
+
+      flex-wrap: wrap;
+
+      margin-bottom: 12px;
+
+    }
+
+    .game-title-wrap {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 10px;
+
+    }
+
+    .game-title-wrap h2 {
+
+      margin: 0;
+
+      font-size: 18px;
+
+      font-weight: 800;
+
+    }
+
+    .status-bar {
+
+      width: 100%;
+
+      padding: 10px 14px;
+
+      border-radius: 12px;
+
+      background: rgba(12, 18, 32, 0.85);
+
+      border: 1px solid var(--border);
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 10px;
+
+      font-size: 13.5px;
+
+      font-weight: 600;
+
+      margin-bottom: 14px;
+
+      flex-wrap: wrap;
+
+    }
+
+    .status-bar.my-turn {
+
+      border-color: rgba(56, 189, 248, 0.55);
+
+      background: rgba(14, 165, 233, 0.10);
+
+    }
+
+    .status-bar.win {
+
+      border-color: rgba(52, 211, 153, 0.65);
+
+      background: rgba(16, 185, 129, 0.14);
+
+    }
+
+
+
+    .board-stage {
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      gap: 14px;
+
+    }
+
+
+
+    /* Connect Four */
+
+    .c4-wrap {
+
+      width: 100%;
+
+      max-width: 440px;
+
+      background: linear-gradient(180deg, #1d4ed8, #1e3a8a);
+
+      padding: 10px;
+
+      border-radius: 20px;
+
+      border: 2px solid rgba(147, 197, 253, 0.35);
+
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.45);
+
+    }
+
+    .c4-grid {
+
+      display: grid;
+
+      grid-template-columns: repeat(7, 1fr);
+
+      gap: 7px;
+
+    }
+
+    .c4-cell {
+
+      aspect-ratio: 1;
+
+      border-radius: 50%;
+
+      background: #0a1020;
+
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.65);
+
+      position: relative;
+
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+
+    }
+
+    .c4-cell.p1 {
+
+      background: radial-gradient(circle at 32% 30%, #fda4af, #e11d48 65%, #9f1239);
+
+      box-shadow: inset 0 -3px 6px rgba(0,0,0,0.35), 0 0 10px rgba(244, 63, 94, 0.4);
+
+    }
+
+    .c4-cell.p2 {
+
+      background: radial-gradient(circle at 32% 30%, #fde68a, #f59e0b 65%, #b45309);
+
+      box-shadow: inset 0 -3px 6px rgba(0,0,0,0.35), 0 0 10px rgba(251, 191, 36, 0.4);
+
+    }
+
+    .c4-cell.win-glow {
+
+      outline: 3px solid #fff;
+
+      outline-offset: -3px;
+
+      animation: winPulse 0.9s infinite alternate;
+
+    }
+
+    @keyframes winPulse {
+
+      from { transform: scale(0.96); }
+
+      to { transform: scale(1.04); }
+
+    }
+
+    .c4-cols {
+
+      display: grid;
+
+      grid-template-columns: repeat(7, 1fr);
+
+      gap: 7px;
+
+      margin-bottom: 8px;
+
+      width: 100%;
+
+      max-width: 440px;
+
+      padding: 0 10px;
+
+    }
+
+    .c4-drop-btn {
+
+      padding: 7px 0;
+
+      border-radius: 10px;
+
+      background: rgba(30, 41, 59, 0.85);
+
+      border: 1px solid var(--border);
+
+      font-size: 13px;
+
+      font-weight: 800;
+
+      color: var(--cyan);
+
+    }
+
+    .c4-drop-btn:hover:not(:disabled) {
+
+      background: rgba(56, 189, 248, 0.2);
+
+      border-color: var(--cyan);
+
+    }
+
+
+
+    /* Tic-Tac-Toe */
+
+    .ttt-grid {
+
+      display: grid;
+
+      grid-template-columns: repeat(3, 1fr);
+
+      gap: 10px;
+
+      width: 100%;
+
+      max-width: 310px;
+
+    }
+
+    .ttt-cell {
+
+      aspect-ratio: 1;
+
+      border-radius: 18px;
+
+      background: rgba(15, 23, 42, 0.9);
+
+      border: 1px solid var(--border);
+
+      font-size: 46px;
+
+      font-weight: 900;
+
+      display: grid;
+
+      place-items: center;
+
+      position: relative;
+
+    }
+
+    .ttt-cell:hover:not(:disabled) { border-color: var(--cyan); background: rgba(30, 41, 59, 0.85); }
+
+    .ttt-cell.x { color: #38bdf8; }
+
+    .ttt-cell.o { color: #fbbf24; }
+
+    .ttt-cell.fading { opacity: 0.42; border-style: dashed; }
+
+    .ttt-cell.win-glow { background: rgba(52, 211, 153, 0.18); border-color: var(--emerald); }
+
+
+
+    /* Card Games (Uno-style & Go Fish) */
+
+    .table-area {
+
+      width: 100%;
+
+      background: radial-gradient(circle at center, rgba(16, 48, 44, 0.55), rgba(10, 20, 34, 0.85));
+
+      border: 1px solid var(--border);
+
+      border-radius: 20px;
+
+      padding: 16px;
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      gap: 16px;
+
+    }
+
+    .opp-bar {
+
+      width: 100%;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 8px;
+
+      flex-wrap: wrap;
+
+      font-size: 13px;
+
+      color: var(--muted);
+
+    }
+
+    .center-piles {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      gap: 18px;
+
+      flex-wrap: wrap;
+
+      min-height: 112px;
+
+    }
+
+
+
+    .playing-card {
+
+      width: 68px;
+
+      height: 98px;
+
+      border-radius: 12px;
+
+      border: 2px solid rgba(255, 255, 255, 0.28);
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      justify-content: center;
+
+      font-weight: 900;
+
+      user-select: none;
+
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+
+      position: relative;
+
+      flex-shrink: 0;
+
+    }
+
+    .playing-card.back {
+
+      background: repeating-linear-gradient(45deg, #1e293b, #1e293b 7px, #0f172a 7px, #0f172a 14px);
+
+      border-color: rgba(56, 189, 248, 0.45);
+
+      color: var(--cyan);
+
+      font-size: 12px;
+
+    }
+
+    .playing-card.std {
+
+      background: linear-gradient(160deg, #f8fafc, #e2e8f0);
+
+      color: #0f172a;
+
+      border-color: #cbd5e1;
+
+    }
+
+    .playing-card.std.red { color: #dc2626; }
+
+    .playing-card .corner-top {
+
+      position: absolute;
+
+      top: 5px;
+
+      left: 7px;
+
+      font-size: 11px;
+
+      line-height: 1;
+
+    }
+
+    .playing-card .center-val { font-size: 24px; line-height: 1; }
+
+    .playing-card .center-sub { font-size: 11px; font-weight: 700; margin-top: 2px; opacity: 0.9; }
+
+
+
+    .playing-card.uno-R { background: linear-gradient(160deg, #f43f5e, #be123c); color: #fff; }
+
+    .playing-card.uno-B { background: linear-gradient(160deg, #38bdf8, #0369a1); color: #fff; }
+
+    .playing-card.uno-G { background: linear-gradient(160deg, #34d399, #047857); color: #fff; }
+
+    .playing-card.uno-Y { background: linear-gradient(160deg, #fde047, #ca8a04); color: #1e293b; }
+
+    .playing-card.uno-W { background: conic-gradient(from 45deg, #f43f5e, #fde047, #34d399, #38bdf8, #f43f5e); color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.7); }
+
+
+
+    .hand-dock {
+
+      width: 100%;
+
+      display: flex;
+
+      gap: 8px;
+
+      overflow-x: auto;
+
+      padding: 8px 4px 10px;
+
+      justify-content: safe center;
+
+      scrollbar-width: thin;
+
+    }
+
+    .hand-dock .playing-card.playable {
+
+      cursor: pointer;
+
+      transform: translateY(-4px);
+
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(56, 189, 248, 0.9);
+
+    }
+
+    .hand-dock .playing-card.playable:hover { transform: translateY(-10px); }
+
+    .hand-dock .playing-card.dim { opacity: 0.48; }
+
+
+
+    .fish-hand-grid {
+
+      width: 100%;
+
+      display: flex;
+
+      flex-wrap: wrap;
+
+      justify-content: center;
+
+      gap: 10px;
+
+      padding: 8px 4px 4px;
+
+    }
+
+    .fish-hand-grid .playing-card {
+
+      width: 78px;
+
+      height: 106px;
+
+      overflow: visible;
+
+    }
+
+    .fish-hand-grid .playing-card.playable {
+
+      cursor: pointer;
+
+      transform: translateY(-2px);
+
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.42), 0 0 0 2px rgba(56, 189, 248, 0.85);
+
+    }
+
+    .fish-hand-grid .playing-card.playable:hover {
+
+      transform: translateY(-6px);
+
+    }
+
+    .fish-hand-grid .playing-card.dim {
+
+      opacity: 0.5;
+
+    }
+
+    .fish-hand-grid .playing-card.trio {
+
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(251, 191, 36, 0.95);
+
+    }
+
+    .count-badge {
+
+      position: absolute;
+
+      top: -8px;
+
+      right: -8px;
+
+      min-width: 24px;
+
+      height: 24px;
+
+      padding: 0 6px;
+
+      border-radius: 999px;
+
+      background: #0f172a;
+
+      color: #e2e8f0;
+
+      border: 2px solid #38bdf8;
+
+      font-size: 11px;
+
+      font-weight: 900;
+
+      display: grid;
+
+      place-items: center;
+
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+
+    }
+
+    .count-badge.trio {
+
+      background: #f59e0b;
+
+      color: #0f172a;
+
+      border-color: #fef3c7;
+
+    }
+
+    .suit-row {
+
+      display: flex;
+
+      gap: 3px;
+
+      margin-top: 5px;
+
+      font-size: 13px;
+
+      line-height: 1;
+
+    }
+
+    .suit-red { color: #dc2626; }
+
+    .suit-blk { color: #0f172a; }
+
+    .book-pips {
+
+      display: flex;
+
+      gap: 4px;
+
+      margin-top: 6px;
+
+    }
+
+    .book-pip {
+
+      width: 7px;
+
+      height: 7px;
+
+      border-radius: 50%;
+
+      background: #cbd5e1;
+
+      border: 1px solid #94a3b8;
+
+    }
+
+    .book-pip.on {
+
+      background: #0284c7;
+
+      border-color: #0369a1;
+
+    }
+
+    .book-pip.trio {
+
+      background: #f59e0b;
+
+      border-color: #b45309;
+
+    }
+
+    .fish-rule-pill {
+
+      font-size: 11.5px;
+
+      font-weight: 700;
+
+      padding: 4px 10px;
+
+      border-radius: 999px;
+
+      background: rgba(56, 189, 248, 0.14);
+
+      border: 1px solid rgba(56, 189, 248, 0.38);
+
+      color: #bae6fd;
+
+    }
+
+
+
+    .books-row {
+
+      display: flex;
+
+      flex-wrap: wrap;
+
+      gap: 6px;
+
+      justify-content: center;
+
+    }
+
+    .book-chip {
+
+      font-size: 11px;
+
+      font-weight: 800;
+
+      padding: 3px 9px;
+
+      border-radius: 999px;
+
+      background: rgba(251, 191, 36, 0.16);
+
+      border: 1px solid rgba(251, 191, 36, 0.4);
+
+      color: #fde68a;
+
+    }
+
+
+
+    /* Dominoes */
+
+    .dom-board {
+
+      width: 100%;
+
+      min-height: 110px;
+
+      padding: 14px;
+
+      border-radius: 16px;
+
+      background: rgba(12, 20, 34, 0.85);
+
+      border: 1px solid var(--border);
+
+      display: flex;
+
+      flex-wrap: wrap;
+
+      gap: 6px;
+
+      align-items: center;
+
+      justify-content: center;
+
+    }
+
+    .dom-tile {
+
+      display: inline-flex;
+
+      align-items: center;
+
+      background: linear-gradient(180deg, #f8fafc, #e2e8f0);
+
+      color: #0f172a;
+
+      border-radius: 9px;
+
+      border: 2px solid #cbd5e1;
+
+      overflow: hidden;
+
+      font-weight: 900;
+
+      font-size: 16px;
+
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+
+      flex-shrink: 0;
+
+    }
+
+    .dom-half {
+
+      width: 30px;
+
+      height: 36px;
+
+      display: grid;
+
+      place-items: center;
+
+    }
+
+    .dom-div {
+
+      width: 2px;
+
+      height: 28px;
+
+      background: #94a3b8;
+
+    }
+
+    .dom-tile.double {
+
+      flex-direction: column;
+
+    }
+
+    .dom-tile.double .dom-half { width: 34px; height: 26px; }
+
+    .dom-tile.double .dom-div { width: 26px; height: 2px; }
+
+    .dom-tile.hand-tile { cursor: pointer; }
+
+    .dom-tile.hand-tile.playable {
+
+      border-color: var(--cyan);
+
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.55), 0 8px 18px rgba(0,0,0,0.4);
+
+      transform: translateY(-3px);
+
+    }
+
+    .dom-tile.hand-tile.dim { opacity: 0.44; }
+
+    .dom-tile.hand-tile.selected {
+
+      border-color: var(--amber);
+
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.7);
+
+      transform: translateY(-6px);
+
+    }
+
+
+
+    /* Battleship */
+
+    .bs-grids {
+
+      display: grid;
+
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+
+      gap: 16px;
+
+      width: 100%;
+
+    }
+
+    .bs-panel {
+
+      background: rgba(12, 18, 32, 0.78);
+
+      border: 1px solid var(--border);
+
+      border-radius: 16px;
+
+      padding: 12px;
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      gap: 8px;
+
+    }
+
+    .bs-panel h3 {
+
+      margin: 0;
+
+      font-size: 13px;
+
+      font-weight: 800;
+
+      color: var(--muted);
+
+      letter-spacing: 0.04em;
+
+      text-transform: uppercase;
+
+    }
+
+    .bs-board {
+
+      display: grid;
+
+      grid-template-columns: repeat(8, 1fr);
+
+      gap: 3px;
+
+      width: 100%;
+
+      max-width: 280px;
+
+    }
+
+    .bs-cell {
+
+      aspect-ratio: 1;
+
+      border-radius: 6px;
+
+      background: rgba(14, 116, 144, 0.22);
+
+      border: 1px solid rgba(56, 189, 248, 0.2);
+
+      display: grid;
+
+      place-items: center;
+
+      font-size: 13px;
+
+      font-weight: 900;
+
+    }
+
+    .bs-cell.radar:hover:not(:disabled) {
+
+      background: rgba(56, 189, 248, 0.35);
+
+      border-color: var(--cyan);
+
+    }
+
+    .bs-cell.ship { background: rgba(100, 116, 139, 0.72); border-color: rgba(203, 213, 225, 0.4); }
+
+    .bs-cell.miss { background: rgba(30, 41, 59, 0.9); color: #94a3b8; }
+
+    .bs-cell.hit { background: rgba(225, 29, 72, 0.78); border-color: #fda4af; color: #fff; }
+
+    .bs-cell.preview-ok { background: rgba(52, 211, 153, 0.45); border-color: var(--emerald); }
+
+    .bs-cell.preview-bad { background: rgba(251, 113, 133, 0.45); border-color: var(--coral); }
+
+    .bs-ships-bar {
+
+      display: flex;
+
+      flex-wrap: wrap;
+
+      gap: 6px;
+
+      justify-content: center;
+
+      margin: 4px 0 8px;
+
+    }
+
+    .bs-ship-chip {
+
+      padding: 6px 10px;
+
+      border-radius: 10px;
+
+      background: rgba(30, 41, 59, 0.85);
+
+      border: 1px solid var(--border);
+
+      font-size: 12px;
+
+      font-weight: 700;
+
+      color: var(--muted);
+
+    }
+
+    .bs-ship-chip.active {
+
+      background: rgba(56, 189, 248, 0.18);
+
+      border-color: var(--cyan);
+
+      color: #e0f2fe;
+
+    }
+
+    .bs-ship-chip.placed {
+
+      background: rgba(52, 211, 153, 0.14);
+
+      border-color: rgba(52, 211, 153, 0.45);
+
+      color: #a7f3d0;
+
+    }
+
+
+
+    /* Checkers */
+
+    .ck-board {
+
+      display: grid;
+
+      grid-template-columns: repeat(8, 1fr);
+
+      width: 100%;
+
+      max-width: 400px;
+
+      aspect-ratio: 1;
+
+      border-radius: 14px;
+
+      overflow: hidden;
+
+      border: 3px solid rgba(148, 163, 184, 0.3);
+
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.45);
+
+    }
+
+    .ck-sq {
+
+      position: relative;
+
+      display: grid;
+
+      place-items: center;
+
+    }
+
+    .ck-sq.light { background: #cbd5e1; }
+
+    .ck-sq.dark { background: #1e293b; }
+
+    .ck-sq.selected { background: #0369a1; }
+
+    .ck-sq.hint::after {
+
+      content: "";
+
+      width: 34%;
+
+      height: 34%;
+
+      border-radius: 50%;
+
+      background: rgba(56, 189, 248, 0.85);
+
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+
+    }
+
+    .ck-sq.hint.cap::after {
+
+      background: rgba(251, 113, 133, 0.95);
+
+      width: 42%;
+
+      height: 42%;
+
+    }
+
+    .ck-piece {
+
+      width: 78%;
+
+      height: 78%;
+
+      border-radius: 50%;
+
+      display: grid;
+
+      place-items: center;
+
+      font-size: 16px;
+
+      font-weight: 900;
+
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+
+      border: 3px solid rgba(255, 255, 255, 0.35);
+
+      pointer-events: none;
+
+    }
+
+    .ck-piece.r { background: radial-gradient(circle at 30% 30%, #fda4af, #e11d48 70%); color: #fff; }
+
+    .ck-piece.b { background: radial-gradient(circle at 30% 30%, #64748b, #0f172a 75%); color: #fde68a; border-color: rgba(251, 191, 36, 0.45); }
+
+
+
+    /* Modal & Toast */
+
+    .modal-backdrop {
+
+      position: fixed;
+
+      inset: 0;
+
+      background: rgba(2, 6, 23, 0.72);
+
+      backdrop-filter: blur(6px);
+
+      display: none;
+
+      align-items: center;
+
+      justify-content: center;
+
+      padding: 16px;
+
+      z-index: 60;
+
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+
+      width: 100%;
+
+      max-width: 340px;
+
+      background: #141d30;
+
+      border: 1px solid var(--border-hi);
+
+      border-radius: 20px;
+
+      padding: 20px;
+
+      text-align: center;
+
+      box-shadow: var(--shadow);
+
+    }
+
+    .color-pick-grid {
+
+      display: grid;
+
+      grid-template-columns: 1fr 1fr;
+
+      gap: 10px;
+
+      margin-top: 14px;
+
+    }
+
+    .cp-btn {
+
+      padding: 18px 10px;
+
+      border-radius: 14px;
+
+      font-weight: 900;
+
+      font-size: 15px;
+
+      border: 2px solid rgba(255,255,255,0.2);
+
+    }
+
+
+
+    /* QR Code & Scanner */
+
+    .qr-box {
+
+      background: #ffffff;
+
+      border-radius: 16px;
+
+      padding: 14px;
+
+      display: inline-flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      margin: 14px auto 10px;
+
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+
+    }
+
+    .qr-box svg, .qr-box img {
+
+      display: block;
+
+      width: 196px;
+
+      height: 196px;
+
+    }
+
+    .qr-scan-frame {
+
+      position: relative;
+
+      width: 100%;
+
+      max-width: 280px;
+
+      aspect-ratio: 1;
+
+      margin: 12px auto;
+
+      border-radius: 16px;
+
+      overflow: hidden;
+
+      background: #050810;
+
+      border: 2px solid rgba(56, 189, 248, 0.55);
+
+    }
+
+    .qr-scan-frame video {
+
+      width: 100%;
+
+      height: 100%;
+
+      object-fit: cover;
+
+      display: block;
+
+    }
+
+    .qr-reticle {
+
+      position: absolute;
+
+      inset: 16%;
+
+      border: 2px dashed rgba(56, 189, 248, 0.9);
+
+      border-radius: 14px;
+
+      pointer-events: none;
+
+      box-shadow: 0 0 0 999px rgba(2, 6, 23, 0.35);
+
+    }
+
+
+
+    .toast {
+
+      position: fixed;
+
+      bottom: 18px;
+
+      left: 50%;
+
+      transform: translateX(-50%) translateY(20px);
+
+      background: #0f172a;
+
+      border: 1px solid var(--border-hi);
+
+      color: var(--text);
+
+      padding: 10px 16px;
+
+      border-radius: 999px;
+
+      font-size: 13px;
+
+      font-weight: 600;
+
+      box-shadow: var(--shadow);
+
+      opacity: 0;
+
+      pointer-events: none;
+
+      transition: opacity 0.2s ease, transform 0.2s ease;
+
+      z-index: 80;
+
+      white-space: nowrap;
+
+      max-width: 92vw;
+
+      overflow: hidden;
+
+      text-overflow: ellipsis;
+
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+
+
+    .hidden { display: none !important; }
+
+    .controls-row {
+
+      display: flex;
+
+      gap: 8px;
+
+      flex-wrap: wrap;
+
+      justify-content: center;
+
+      align-items: center;
+
+    }
+
+    .log-line {
+
+      font-size: 12px;
+
+      color: var(--muted);
+
+      text-align: center;
+
+      min-height: 18px;
+
+    }
+
+    .note-box {
+
+      font-size: 12px;
+
+      color: var(--muted);
+
+      text-align: center;
+
+      margin-top: 10px;
+
+      line-height: 1.45;
+
+    }
+
+  
+button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outline-offset:3px; }
+.icon-btn,.c4-drop-btn,.bs-ship-chip {min-height:44px;}
+.status-bar.my-turn {box-shadow:0 0 0 1px var(--cyan),0 6px 24px #38bdf820;}
+@media(max-width:400px){.app{padding:8px}.card{padding:12px}.table-area{padding:10px}.hand-dock{flex-wrap:wrap;overflow:visible}.playing-card{width:60px;height:88px}.lobby-grid{grid-template-columns:1fr 1fr}.game-tile{padding:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+
+<body>
+
+  <div class="app">
+
+    <header class="topbar">
+
+      <div class="brand" id="btnHomeBrand" title="Return to lobby">
+
+        <div class="brand-icon">🚗</div>
+
+        <div>
+
+          <h1>Highway Playroom</h1>
+
+          <div class="brand-sub">2-Player Car Ride Suite</div>
+
+        </div>
+
+      </div>
+
+      <div class="topbar-actions">
+
+        <span class="pill" id="connPill"><span class="dot"></span><span id="connText">Offline</span></span>
+
+        <button class="icon-btn" id="btnSwitchGame" style="display:none;">🎮 Games</button>
+
+        <button class="icon-btn active" id="btnSound">🔊 SFX</button>
+
+        <button class="icon-btn" id="btnConfirmToggle" title="Ask before committing board moves">🛡️ Bump Guard</button>
+
+      </div>
+
+    </header>
+
+
+
+    <!-- CONNECT SCREEN -->
+
+    <main class="card" id="viewConnect">
+
+      <div class="hero">
+
+        <h2>Connect once. Play all ride.</h2>
+
+        <p>Pair two phones with a 4-character PeerJS room code and swap games on the fly—no reconnecting. Want to test right now on one screen? Jump straight into <strong>Solo vs CPU</strong>.</p>
+
+      </div>
+
+
+
+      <div class="name-row">
+
+        <label for="playerNameInput" style="font-size:12px;color:var(--muted);font-weight:600;">Your name</label>
+
+        <input id="playerNameInput" class="name-input" maxlength="14" value="Driver Side" />
+
+      </div>
+
+
+
+      <div class="mode-grid">
+
+        <div class="mode-box">
+
+          <h3>📡 Host a Room (PeerJS)</h3>
+
+          <p>Creates a 4-character room code for the second phone. Host state auto-syncs after brief highway signal drops.</p>
+
+          <button class="btn-primary" id="btnHost">Create Room Code</button>
+
+        </div>
+
+
+
+        <div class="mode-box">
+
+          <h3>🔗 Join a Room (PeerJS)</h3>
+
+          <p>Enter the 4-character code shown on Player 1's screen to link directly over WebRTC.</p>
+
+          <div class="join-row">
+
+            <input id="joinCodeInput" class="code-input" maxlength="4" placeholder="ABCD" autocomplete="off" />
+
+            <button class="btn-amber" id="btnJoin">Join</button>
+
+          </div>
+
+          <button class="btn-secondary" id="btnScanQR" style="width:100%;padding:9px 14px;font-size:13px;">📷 Scan Room QR</button>
+
+        </div>
+
+
+
+        <div class="mode-box">
+
+          <h3>⚡ Instant Play (1 Screen)</h3>
+
+          <p>Play every game immediately against a quick CPU opponent, or test the lobby switcher before pairing two phones.</p>
+
+          <button class="btn-secondary" id="btnPlayCPU">Open Lobby vs CPU</button>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="note-box">
+
+        Keep one player parked or in the passenger seat while playing. Audio effects run locally via Web Audio API.
+
+      </div>
+
+    </main>
+
+
+
+    <!-- LOBBY SCREEN -->
+
+    <main class="card hidden" id="viewLobby">
+
+      <div class="room-banner">
+
+        <div>
+
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Room Code</div>
+
+          <div style="display:flex;align-items:center;gap:10px;margin-top:4px;">
+
+            <span class="room-code-big" id="lobbyCode">SOLO</span>
+
+            <button class="icon-btn" id="btnCopyCode">📋 Copy</button>
+
+            <button class="icon-btn" id="btnShowQR">📱 QR Code</button>
+
+          </div>
+
+        </div>
+
+        <div class="score-strip" id="scoreStrip">
+
+          <span style="color:var(--cyan)" id="scoreP1Label">You: 0</span>
+
+          <span style="color:var(--muted)">•</span>
+
+          <span style="color:var(--amber)" id="scoreP2Label">CPU: 0</span>
+
+        </div>
+
+        <button class="icon-btn" id="btnLeaveRoom">🚪 Disconnect</button>
+
+      </div>
+
+
+
+      <div class="lobby-grid" id="lobbyGrid"></div>
+
+      <div class="note-box" id="lobbyWaitNote"></div>
+
+    </main>
+
+
+
+    <!-- ACTIVE GAME SCREEN -->
+
+    <main class="card hidden" id="viewGame">
+
+      <div class="game-head">
+
+        <div class="game-title-wrap">
+
+          <span id="gameEmoji" style="font-size:26px;"></span>
+
+          <div>
+
+            <h2 id="gameTitle">Game</h2>
+
+            <div style="font-size:11.5px;color:var(--muted);" id="gameSubtitle"></div>
+
+          </div>
+
+        </div>
+
+        <div class="controls-row">
+
+          <button class="icon-btn" id="btnRematch">🔄 Rematch</button>
+
+          <button class="icon-btn" id="btnBackLobby">← Lobby</button>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="status-bar" id="statusBar">
+
+        <span id="statusText">Loading…</span>
+
+        <span id="turnBadge" style="font-size:12px;color:var(--muted);"></span>
+
+      </div>
+
+
+
+      <div id="gameMount" class="board-stage"></div>
+
+      <div class="log-line" id="gameLog"></div>
+
+    </main>
+
+  </div>
+
+
+
+  <!-- Wild Color Modal (Color Match / Uno-style) -->
+
+  <div class="modal-backdrop" id="wildModal">
+
+    <div class="modal-box">
+
+      <h3 style="margin:0;font-size:18px;font-weight:800;">Pick the Next Color</h3>
+
+      <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);">Your Wild card changes the active color.</p>
+
+      <div class="color-pick-grid">
+
+        <button class="cp-btn" style="background:#e11d48;color:#fff;" data-wild="R">Red</button>
+
+        <button class="cp-btn" style="background:#0284c7;color:#fff;" data-wild="B">Blue</button>
+
+        <button class="cp-btn" style="background:#059669;color:#fff;" data-wild="G">Green</button>
+
+        <button class="cp-btn" style="background:#eab308;color:#0f172a;" data-wild="Y">Yellow</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- Confirm Move Modal (Bump Guard) -->
+
+  <div class="modal-backdrop" id="confirmModal">
+
+    <div class="modal-box">
+
+      <h3 style="margin:0;font-size:17px;font-weight:800;" id="confirmTitle">Confirm Move?</h3>
+
+      <p style="margin:8px 0 16px;font-size:13px;color:var(--muted);" id="confirmDesc">Bump Guard is on.</p>
+
+      <div class="controls-row">
+
+        <button class="btn-secondary" id="btnConfirmCancel">Cancel</button>
+
+        <button class="btn-primary" id="btnConfirmOk">Lock In</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- Host QR Modal -->
+
+  <div class="modal-backdrop" id="qrShowModal">
+
+    <div class="modal-box">
+
+      <h3 style="margin:0;font-size:18px;font-weight:800;">Scan to Join Room</h3>
+
+      <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);">Scan with the other phone's camera or <strong>Scan Room QR</strong> button.</p>
+
+      <div class="qr-box" id="qrCanvasWrap"></div>
+
+      <div style="font-size:22px;font-weight:900;letter-spacing:0.22em;color:var(--cyan);margin-bottom:12px;" id="qrModalCode">ABCD</div>
+
+      <button class="btn-primary" id="btnCloseQRShow" style="width:100%;">Done</button>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- Guest QR Scanner Modal -->
+
+  <div class="modal-backdrop" id="qrScanModal">
+
+    <div class="modal-box">
+
+      <h3 style="margin:0;font-size:18px;font-weight:800;">Scan Room QR</h3>
+
+      <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);" id="qrScanStatus">Point your camera at the host phone's QR code.</p>
+
+      <div class="qr-scan-frame">
+
+        <video id="qrVideo" playsinline muted autoplay></video>
+
+        <div class="qr-reticle"></div>
+
+      </div>
+
+      <canvas id="qrWorkCanvas" class="hidden"></canvas>
+
+      <button class="btn-secondary" id="btnCloseQRScan" style="width:100%;">Cancel</button>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="toast" id="toast"></div>
+
+
+
+  <script>
+
+    (() => {
+
+      // ============================================================
+
+      // GAME CATALOG (v1 Launch Pack + Go Fish replacing Spades;
+
+      // no Blackjack, no Mini-Trivia)
+
+      // ============================================================
+
+      const GAMES = [
+
+        { id: "c4",  title: "Connect Four",   emoji: "🔴", meta: "7×6 vertical drop • Instant rematches", tag: "1–2 min",   tagCls: "" },
+
+        { id: "uno", title: "Color Match",    emoji: "🌈", meta: "Uno-style shedding • Stackable +2 toggle", tag: "3–8 min", tagCls: "coral" },
+
+        { id: "fish",title: "Go Fish",        emoji: "🐟", meta: "52-card classic • Private hands & books", tag: "4–10 min", tagCls: "emerald" },
+
+        { id: "dom", title: "Dominoes",       emoji: "🁣", meta: "Double-six Draw • Auto-wrapping board", tag: "5–10 min", tagCls: "amber" },
+
+        { id: "bs",  title: "Battleship",     emoji: "🚢", meta: "8×8 hidden fleets • Radar hit/miss", tag: "5–10 min", tagCls: "violet" },
+
+        { id: "ck",  title: "Checkers",       emoji: "⛀",  meta: "8×8 jumps & kings • Bump-proof taps", tag: "10–20 min", tagCls: "" },
+
+        { id: "ttt", title: "Tic-Tac-Toe+",   emoji: "❌", meta: "Classic 3×3 or 3-Mark Fade twist", tag: "30–60s", tagCls: "emerald" }
+
+      ];
+
+
+
+      // ============================================================
+
+      // AUDIO (Web Audio API — zero external sound files)
+
+      // ============================================================
+
+      let sfxOn = true;
+
+      let audioCtx = null;
+
+      function ensureAudio() {
+
+        if (!sfxOn) return null;
+
+        if (!audioCtx) {
+
+          const AC = window.AudioContext || window.webkitAudioContext;
+
+          if (AC) audioCtx = new AC();
+
+        }
+
+        if (audioCtx && audioCtx.state === "suspended") {
+
+          audioCtx.resume().catch(() => {});
+
+        }
+
+        return audioCtx;
+
+      }
+
+      function tone(freq, dur = 0.08, type = "sine", vol = 0.07, delay = 0) {
+
+        const ctx = ensureAudio();
+
+        if (!ctx) return;
+
+        const o = ctx.createOscillator();
+
+        const g = ctx.createGain();
+
+        o.type = type;
+
+        o.frequency.value = freq;
+
+        const t = ctx.currentTime + delay;
+
+        g.gain.setValueAtTime(0.0001, t);
+
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        o.connect(g);
+
+        g.connect(ctx.destination);
+
+        o.start(t);
+
+        o.stop(t + dur + 0.02);
+
+      }
+
+      const sfx = {
+
+        tap: () => tone(520, 0.055, "triangle", 0.05),
+
+        card: () => tone(680, 0.06, "sine", 0.045),
+
+        drop: () => { tone(240, 0.09, "triangle", 0.08); tone(360, 0.06, "sine", 0.04, 0.05); },
+
+        hit: () => { tone(190, 0.14, "sawtooth", 0.07); tone(120, 0.18, "square", 0.04, 0.05); },
+
+        miss: () => tone(310, 0.1, "sine", 0.045),
+
+        win: () => { tone(523, 0.14, "triangle", 0.08, 0); tone(659, 0.14, "triangle", 0.08, 0.1); tone(784, 0.28, "triangle", 0.09, 0.2); },
+
+        lose: () => { tone(330, 0.15, "sawtooth", 0.05, 0); tone(247, 0.26, "sawtooth", 0.05, 0.14); },
+
+        book: () => { tone(587, 0.11, "sine", 0.07, 0); tone(880, 0.18, "sine", 0.07, 0.09); }
+
+      };
+
+
+
+      // ============================================================
+
+      // GLOBAL STATE
+
+      // ============================================================
+
+      const state = {
+
+        mode: "none", // "none" | "cpu" | "host" | "guest"
+
+        roomCode: "",
+
+        myRole: 1,    // 1 = Host / You, 2 = Guest / CPU
+
+        p1Name: "Driver Side",
+
+        p2Name: "CPU",
+
+        scores: { p1: 0, p2: 0 },
+
+        peerConnected: false,
+
+        activeGame: null, // game id
+
+        game: null,       // authoritative game state
+
+        confirmMoves: false,
+
+        unoStackRule: true,
+
+        tttFadeRule: true,
+
+        domSelected: null,
+
+        ckSelected: null,
+
+        pendingWildCardIdx: null,
+
+        lastAwardedGameKey: ""
+
+      };
+
+
+
+      let peer = null;
+
+      let conn = null;
+
+      let cpuTimer = null;
+
+      let pendingConfirmFn = null;
+
+
+
+      // DOM helpers
+
+      const $ = (id) => document.getElementById(id);
+
+      const show = (el) => el.classList.remove("hidden");
+
+      const hide = (el) => el.classList.add("hidden");
+
+
+
+      let toastTimer = null;
+
+      function toast(msg) {
+
+        const el = $("toast");
+
+        el.textContent = msg;
+
+        el.classList.add("show");
+
+        clearTimeout(toastTimer);
+
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+
+      }
+
+
+
+      function shuffle(arr) {
+
+        const a = arr.slice();
+
+        for (let i = a.length - 1; i > 0; i--) {
+
+          const j = Math.floor(Math.random() * (i + 1));
+
+          [a[i], a[j]] = [a[j], a[i]];
+
+        }
+
+        return a;
+
+      }
+
+
+
+      function genRoomCode() {
+
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+        let out = "";
+
+        for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+
+        return out;
+
+      }
+
+
+
+      function peerIdFor(code) {
+
+        return "highway-playroom-v1-" + code.toUpperCase();
+
+      }
+
+
+
+      function pName(num) {
+
+        return num === 1 ? state.p1Name : state.p2Name;
+
+      }
+
+
+
+      function clearCpuTimer() {
+
+        if (cpuTimer) {
+
+          clearTimeout(cpuTimer);
+
+          cpuTimer = null;
+
+        }
+
+      }
+
+
+
+      function maybeConfirm(title, desc, fn) {
+
+        if (!state.confirmMoves) {
+
+          fn();
+
+          return;
+
+        }
+
+        const round = state.game?.roundId;
+        pendingConfirmFn = () => { if(state.game?.roundId === round) fn(); };
+
+        $("confirmTitle").textContent = title;
+
+        $("confirmDesc").textContent = desc;
+
+        $("confirmModal").classList.add("open");
+
+      }
+
+
+
+      $("btnConfirmCancel").addEventListener("click", () => {
+
+        pendingConfirmFn = null;
+
+        $("confirmModal").classList.remove("open");
+
+      });
+
+      $("btnConfirmOk").addEventListener("click", () => {
+
+        const fn = pendingConfirmFn;
+
+        pendingConfirmFn = null;
+
+        $("confirmModal").classList.remove("open");
+
+        if (fn) fn();
+
+      });
+
+
+
+      // ============================================================
+
+      // PEERJS NETWORKING (Host-authoritative full-state snapshots)
+
+      // ============================================================
+
+      function updateConnPill() {
+
+        const pill = $("connPill");
+
+        const txt = $("connText");
+
+        pill.className = "pill";
+
+        if (state.mode === "cpu") {
+
+          pill.classList.add("cpu");
+
+          txt.textContent = "Solo vs CPU";
+
+        } else if (state.mode === "host") {
+
+          if (state.peerConnected) { pill.classList.add("live"); txt.textContent = `Room ${state.roomCode} • Linked`; }
+
+          else { pill.classList.add("wait"); txt.textContent = `Room ${state.roomCode} • Waiting`; }
+
+        } else if (state.mode === "guest") {
+
+          if (state.peerConnected) { pill.classList.add("live"); txt.textContent = `Room ${state.roomCode} • Linked`; }
+
+          else { pill.classList.add("wait"); txt.textContent = `Connecting…`; }
+
+        } else {
+
+          txt.textContent = "Not paired";
+
+        }
+
+      }
+
+
+
+      function sendMsg(payload) {
+
+        if (conn && conn.open) {
+
+          try { conn.send(payload); } catch (e) {}
+
+        }
+
+      }
+
+
+
+      function broadcastState() {
+
+        if (state.mode === "host") {
+
+          sendMsg({
+
+            type: "SYNC",
+
+            p1Name: state.p1Name,
+
+            p2Name: state.p2Name,
+
+            scores: state.scores,
+
+            activeGame: state.activeGame,
+
+            game: guestGame(),
+            rules: {stack: state.unoStackRule, fade: state.tttFadeRule},
+            revision
+
+          });
+
+        }
+
+      }
+
+
+
+      function destroyPeer() {
+        clearTimeout(reconnectTimer); reconnectTimer=null;
+        const oldConn=conn, oldPeer=peer; conn=null; peer=null;
+        try {oldConn?.close(); oldPeer?.destroy();} catch {}
+
+        clearCpuTimer();
+
+        try { if (conn) conn.close(); } catch (e) {}
+
+        try { if (peer) peer.destroy(); } catch (e) {}
+
+        conn = null;
+
+        peer = null;
+
+        state.peerConnected = false;
+
+      }
+
+
+
+      function bindConnection(c) {
+
+        conn = c; c._hpStarted = Date.now(); c._hpClosed = false;
+        if(state.mode === "guest") queueReconnect();
+
+        c.on("open", () => {
+          if(conn !== c) return;
+
+          state.peerConnected = true;
+
+          updateConnPill();
+
+          toast("Second phone connected!");
+
+          sfx.book();
+
+          if (state.mode === "host") {
+
+            broadcastState();
+
+          } else {
+
+            sendMsg({ type: "HELLO", name: localName });
+
+          }
+
+          renderLobby();
+
+        });
+
+        c.on("data", (msg) => { if(conn === c) handleNetMsg(msg); });
+
+        c.on("close", () => {
+          if(conn !== c) return;
+          c._hpClosed = true;
+          queueReconnect();
+
+          state.peerConnected = false;
+
+          updateConnPill();
+
+          toast("Connection dropped — waiting to reconnect…");
+
+          renderLobby();
+
+        });
+
+        c.on("error", () => {
+          if(conn !== c) return;
+          c._hpClosed = true;
+          queueReconnect();
+
+          state.peerConnected = false;
+
+          updateConnPill();
+
+        });
+
+      }
+
+
+
+      function handleNetMsg(msg) {
+
+        if (!msg || !msg.type) return;
+
+        if (state.mode === "host") {
+
+          if (msg.type === "HELLO") {
+
+            state.p2Name = String(msg.name || "Passenger").slice(0, 14);
+
+            broadcastState();
+
+            renderLobby();
+
+            if (state.activeGame) renderGame();
+
+          } else if (msg.type === "ACTION") {
+
+            if (state.game && msg.roundId === state.game.roundId && msg.revision === revision) applyAction(msg.gameId, 2, msg.payload); else broadcastState();
+
+          } else if (msg.type === "LOBBY") {
+            returnToLobby();
+          } else if (msg.type === "RULE") {
+            if (msg.rule === "stack") state.unoStackRule = !!msg.value;
+            else if (msg.rule === "fade") { state.tttFadeRule = !!msg.value; if(state.activeGame === "ttt") startGame("ttt", true); }
+            broadcastState(); renderGame();
+          } else if (msg.type === "REMATCH") {
+
+            startGame(state.activeGame, true);
+
+          }
+
+        } else if (state.mode === "guest") {
+
+          if (msg.type === "SYNC") {
+            closeMoveModals();
+
+            state.p1Name = msg.p1Name || "Host";
+
+            state.p2Name = msg.p2Name || state.p2Name;
+
+            state.scores = msg.scores || state.scores;
+
+            state.activeGame = msg.activeGame;
+
+            state.game = msg.game;
+            revision = msg.revision || 0;
+            if (msg.rules) { state.unoStackRule = !!msg.rules.stack; state.tttFadeRule = !!msg.rules.fade; }
+
+            updateScoresUI();
+
+            if (state.activeGame) {
+
+              switchView("game");
+
+              renderGame();
+
+            } else {
+
+              switchView("lobby");
+
+              renderLobby();
+
+            }
+
+          }
+
+        }
+
+      }
+
+
+
+      function hostRoom() {
+
+        if (typeof Peer === "undefined") {
+
+          toast("PeerJS unavailable offline — launching Solo vs CPU.");
+
+          startCpuMode();
+
+          return;
+
+        }
+
+        destroyPeer();
+
+        state.mode = "host";
+
+        state.myRole = 1;
+
+        state.p1Name = ($("playerNameInput").value.trim() || "Host").slice(0, 14);
+
+        state.p2Name = "Waiting…";
+
+        state.roomCode = readSavedRoom() || genRoomCode();
+        try { localStorage.setItem("highway-room", state.roomCode); } catch {}
+
+        state.scores = { p1: 0, p2: 0 };
+
+        state.activeGame = null;
+
+        state.game = null;
+
+        updateConnPill();
+
+        switchView("lobby");
+
+        renderLobby();
+
+
+
+        try {
+
+          peer = new Peer(peerIdFor(state.roomCode));
+
+          const sessionPeer = peer;
+          peer.on("open", () => {
+            if(peer !== sessionPeer) return;
+
+            toast(`Room ${state.roomCode} ready!`);
+
+          });
+
+          peer.on("connection", (c) => {
+            if(peer !== sessionPeer) {c.close();return;}
+
+            if(conn && !conn._hpClosed && (conn.open || Date.now()-conn._hpStarted<12000)) { c.on("open",()=>c.close()); return; }
+            const expired=conn;conn=null;try{expired?.close();}catch{}
+            bindConnection(c);
+
+          });
+
+          peer.on("disconnected", () => {if(peer===sessionPeer) queueReconnect();});
+          peer.on("error", (err) => {
+            if(peer !== sessionPeer) return;
+            if(state.mode === "host" && err.type === "unavailable-id") { try {localStorage.removeItem("highway-room");} catch {} hostRoom(); return; }
+            queueReconnect();
+
+            toast("PeerJS error (" + (err.type || "network") + "). Try Solo vs CPU if offline.");
+
+          });
+
+        } catch (e) {
+
+          toast("Could not start PeerJS — switching to Solo vs CPU.");
+
+          startCpuMode();
+
+        }
+
+      }
+
+
+
+      function joinRoom() {
+
+        const code = $("joinCodeInput").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+        if (!/^[A-HJ-NP-Z2-9]{4}$/.test(code)) {
+
+          toast("Enter a 4-character room code.");
+
+          return;
+
+        }
+
+        if (typeof Peer === "undefined") {
+
+          toast("PeerJS unavailable offline — launching Solo vs CPU.");
+
+          startCpuMode();
+
+          return;
+
+        }
+
+        destroyPeer();
+
+        state.mode = "guest";
+
+        state.myRole = 2;
+
+        state.p1Name = "Host";
+
+        state.p2Name = ($("playerNameInput").value.trim() || "Passenger").slice(0, 14);
+
+        state.roomCode = code;
+
+        state.activeGame = null;
+
+        state.game = null;
+
+        updateConnPill();
+
+        toast(`Joining room ${code}…`);
+
+
+
+        try {
+
+          peer = new Peer();
+
+          const sessionPeer = peer;
+          peer.on("open", () => {
+            if(peer !== sessionPeer) return;
+
+            localName = ($("playerNameInput").value.trim() || "Passenger").slice(0,14);
+            const c = peer.connect(peerIdFor(code), { reliable: true });
+
+            bindConnection(c);
+
+            sendMsg({ type: "HELLO", name: state.p2Name });
+
+          });
+
+          peer.on("disconnected", () => {if(peer===sessionPeer) queueReconnect();});
+          peer.on("error", (err) => {
+            if(peer !== sessionPeer) return;
+            if(state.mode === "host" && err.type === "unavailable-id") { try {localStorage.removeItem("highway-room");} catch {} hostRoom(); return; }
+            queueReconnect();
+
+            toast("Could not reach room " + code + " (" + (err.type || "error") + ").");
+
+            updateConnPill();
+
+          });
+
+        } catch (e) {
+
+          toast("Could not join room — try Solo vs CPU.");
+
+        }
+
+      }
+
+
+
+      function startCpuMode() {
+
+        destroyPeer();
+
+        state.mode = "cpu";
+
+        state.myRole = 1;
+
+        state.p1Name = ($("playerNameInput").value.trim() || "You").slice(0, 14);
+
+        state.p2Name = "CPU";
+
+        state.roomCode = "SOLO";
+
+        state.scores = { p1: 0, p2: 0 };
+
+        state.activeGame = null;
+
+        state.game = null;
+
+        updateConnPill();
+
+        switchView("lobby");
+
+        renderLobby();
+
+      }
+
+
+
+      function dispatchAction(gameId, payload) {
+
+        if (state.mode === "guest") {
+
+          if (!conn?.open) return toast("Reconnecting — please wait.");
+          sendMsg({ type: "ACTION", gameId, payload, roundId: state.game?.roundId, revision });
+
+        } else {
+
+          applyAction(gameId, 1, payload);
+
+        }
+
+      }
+
+
+
+      // ============================================================
+
+      // NAVIGATION & UI SHELL
+
+      // ============================================================
+
+      function switchView(v) {
+
+        hide($("viewConnect"));
+
+        hide($("viewLobby"));
+
+        hide($("viewGame"));
+
+        if (v === "connect") show($("viewConnect"));
+
+        else if (v === "lobby") show($("viewLobby"));
+
+        else show($("viewGame"));
+
+        $("btnSwitchGame").style.display = v === "game" ? "inline-flex" : "none";
+
+      }
+
+
+
+      function updateScoresUI() {
+
+        $("scoreP1Label").textContent = `${state.p1Name}: ${state.scores.p1}`;
+
+        $("scoreP2Label").textContent = `${state.p2Name}: ${state.scores.p2}`;
+
+      }
+
+
+
+      function renderLobby() {
+
+        $("lobbyCode").textContent = state.roomCode || "SOLO";
+
+        updateScoresUI();
+
+        $("btnCopyCode").style.display = state.mode === "cpu" ? "none" : "inline-flex";
+
+        $("btnShowQR").style.display = state.mode === "cpu" ? "none" : "inline-flex";
+
+
+
+        const grid = $("lobbyGrid");
+
+        grid.innerHTML = "";
+
+        const canLaunch = state.mode !== "guest";
+
+        GAMES.forEach((g) => {
+
+          const btn = document.createElement("button");
+
+          btn.className = "game-tile";
+
+          btn.disabled = !canLaunch;
+
+          btn.innerHTML = `
+
+            <span class="tile-emoji">${g.emoji}</span>
+
+            <span class="tile-title">${g.title}</span>
+
+            <span class="tile-meta">${g.meta}</span>
+
+            <span class="tile-tag ${g.tagCls}">${g.tag}</span>
+
+          `;
+
+          btn.addEventListener("click", () => {
+
+            sfx.tap();
+
+            startGame(g.id, true);
+
+          });
+
+          grid.appendChild(btn);
+
+        });
+
+
+
+        const note = $("lobbyWaitNote");
+
+        if (state.mode === "host" && !state.peerConnected) {
+
+          note.textContent = `Share code ${state.roomCode} with the second phone. You can also start a game right now while waiting.`;
+
+        } else if (state.mode === "guest") {
+
+          note.textContent = `Connected to ${state.p1Name}. Waiting for the host to pick the next game…`;
+
+        } else {
+
+          note.textContent = `Pick any game above. Your session score stays active until you disconnect.`;
+
+        }
+
+      }
+
+
+
+      function awardWin(winner, key) {
+
+        if (!winner || winner === 0) return;
+
+        const fullKey = `${state.activeGame}-${key}`;
+
+        if (state.lastAwardedGameKey === fullKey) return;
+
+        state.lastAwardedGameKey = fullKey;
+
+        if (winner === 1) state.scores.p1++;
+
+        else if (winner === 2) state.scores.p2++;
+
+        updateScoresUI();
+
+        if (winner === state.myRole) sfx.win();
+
+        else sfx.lose();
+
+      }
+
+
+
+      function startGame(gameId, fromHost) {
+        if(state.mode === "guest" || !GAMES.some(g=>g.id===gameId)) return;
+        closeMoveModals();
+
+        clearCpuTimer();
+
+        state.activeGame = gameId;
+
+        state.domSelected = null;
+
+        state.ckSelected = null;
+
+        state.pendingWildCardIdx = null;
+
+        const roundId = Date.now() + Math.random();
+
+        if (gameId === "c4") state.game = initC4(roundId);
+
+        else if (gameId === "uno") state.game = initUno(roundId);
+
+        else if (gameId === "fish") state.game = initFish(roundId);
+
+        else if (gameId === "dom") state.game = initDom(roundId);
+
+        else if (gameId === "bs") state.game = initBs(roundId);
+
+        else if (gameId === "ck") state.game = initCk(roundId);
+
+        else if (gameId === "ttt") state.game = initTtt(roundId);
+
+
+
+        switchView("game");
+
+        renderGame();
+
+        if (fromHost && state.mode === "host") broadcastState();
+
+        scheduleCpuIfNeeded();
+
+      }
+
+
+
+      function returnToLobby() {
+        if(state.mode === "guest") { sendMsg({type:"LOBBY"}); return; }
+        closeMoveModals();
+
+        clearCpuTimer();
+
+        state.activeGame = null;
+
+        state.game = null;
+
+        switchView("lobby");
+
+        renderLobby();
+
+        if (state.mode === "host") broadcastState();
+
+      }
+
+
+
+      // ============================================================
+
+      // 1. CONNECT FOUR
+
+      // ============================================================
+
+      function initC4(roundId) {
+
+        return {
+
+          roundId,
+
+          board: Array.from({ length: 6 }, () => Array(7).fill(0)),
+
+          turn: 1,
+
+          winner: 0, // 0 none, 1, 2, 3 draw
+
+          winCells: [],
+
+          log: "Drop a disc in any column."
+
+        };
+
+      }
+
+
+
+      function c4LowestRow(board, col) {
+
+        for (let r = 5; r >= 0; r--) if (board[r][col] === 0) return r;
+
+        return -1;
+
+      }
+
+
+
+      function c4CheckWin(board, p) {
+
+        const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+
+        for (let r = 0; r < 6; r++) {
+
+          for (let c = 0; c < 7; c++) {
+
+            if (board[r][c] !== p) continue;
+
+            for (const [dr, dc] of dirs) {
+
+              const cells = [[r, c]];
+
+              for (let k = 1; k < 4; k++) {
+
+                const nr = r + dr * k, nc = c + dc * k;
+
+                if (nr < 0 || nr > 5 || nc < 0 || nc > 6 || board[nr][nc] !== p) break;
+
+                cells.push([nr, nc]);
+
+              }
+
+              if (cells.length === 4) return cells;
+
+            }
+
+          }
+
+        }
+
+        return null;
+
+      }
+
+
+
+      function applyC4(player, payload) {
+
+        const g = state.game;
+
+        if (g.winner || g.turn !== player) return;
+
+        const col = payload.col;
+        if(!Number.isInteger(col)||col<0||col>6) return;
+
+        const r = c4LowestRow(g.board, col);
+
+        if (r === -1) return;
+
+        g.board[r][col] = player;
+
+        sfx.drop();
+
+        const win = c4CheckWin(g.board, player);
+
+        if (win) {
+
+          g.winner = player;
+
+          g.winCells = win;
+
+          g.log = `${pName(player)} connected four!`;
+
+          awardWin(player, g.roundId);
+
+        } else if (g.board[0].every((x) => x !== 0)) {
+
+          g.winner = 3;
+
+          g.log = "Board full — it's a draw!";
+
+        } else {
+
+          g.turn = player === 1 ? 2 : 1;
+
+          g.log = `${pName(player)} dropped in column ${col + 1}.`;
+
+        }
+
+      }
+
+
+
+      function renderC4(mount) {
+
+        const g = state.game;
+
+        const myTurn = !g.winner && g.turn === state.myRole;
+
+        const cols = document.createElement("div");
+
+        cols.className = "c4-cols";
+
+        for (let c = 0; c < 7; c++) {
+
+          const b = document.createElement("button");
+
+          b.className = "c4-drop-btn";
+
+          b.textContent = "▼";
+
+          b.disabled = !myTurn || c4LowestRow(g.board, c) === -1;
+
+          b.addEventListener("click", () => {
+
+            maybeConfirm(`Drop in Column ${c + 1}?`, "Lock in your Connect Four disc.", () => {
+
+              dispatchAction("c4", { col: c });
+
+            });
+
+          });
+
+          cols.appendChild(b);
+
+        }
+
+        mount.appendChild(cols);
+
+
+
+        const wrap = document.createElement("div");
+
+        wrap.className = "c4-wrap";
+
+        const grid = document.createElement("div");
+
+        grid.className = "c4-grid";
+
+        const winSet = new Set(g.winCells.map(([r, c]) => `${r},${c}`));
+
+        for (let r = 0; r < 6; r++) {
+
+          for (let c = 0; c < 7; c++) {
+
+            const cell = document.createElement("div");
+
+            const v = g.board[r][c];
+
+            cell.className = "c4-cell" + (v === 1 ? " p1" : v === 2 ? " p2" : "") + (winSet.has(`${r},${c}`) ? " win-glow" : "");
+
+            if (myTurn && c4LowestRow(g.board, c) !== -1) {
+
+              cell.style.cursor = "pointer";
+
+              cell.addEventListener("click", () => {
+
+                maybeConfirm(`Drop in Column ${c + 1}?`, "Lock in your Connect Four disc.", () => {
+
+                  dispatchAction("c4", { col: c });
+
+                });
+
+              });
+
+            }
+
+            grid.appendChild(cell);
+
+          }
+
+        }
+
+        wrap.appendChild(grid);
+
+        mount.appendChild(wrap);
+
+      }
+
+
+
+      function cpuMoveC4() {
+
+        const g = state.game;
+
+        const valid = [];
+
+        for (let c = 0; c < 7; c++) if (c4LowestRow(g.board, c) !== -1) valid.push(c);
+
+        if (!valid.length) return;
+
+        // 1. Win if possible
+
+        for (const c of valid) {
+
+          const r = c4LowestRow(g.board, c);
+
+          g.board[r][c] = 2;
+
+          const w = c4CheckWin(g.board, 2);
+
+          g.board[r][c] = 0;
+
+          if (w) return applyAction("c4", 2, { col: c });
+
+        }
+
+        // 2. Block player
+
+        for (const c of valid) {
+
+          const r = c4LowestRow(g.board, c);
+
+          g.board[r][c] = 1;
+
+          const w = c4CheckWin(g.board, 1);
+
+          g.board[r][c] = 0;
+
+          if (w) return applyAction("c4", 2, { col: c });
+
+        }
+
+        // 3. Center bias
+
+        valid.sort((a, b) => Math.abs(a - 3) - Math.abs(b - 3) + (Math.random() - 0.5) * 1.4);
+
+        applyAction("c4", 2, { col: valid[0] });
+
+      }
+
+
+
+      // ============================================================
+
+      // 2. COLOR MATCH (Uno-style shedding card game)
+
+      // ============================================================
+
+      function buildUnoDeck() {
+
+        const colors = ["R", "B", "G", "Y"];
+
+        const deck = [];
+
+        let id = 1;
+
+        for (const c of colors) {
+
+          deck.push({ id: id++, c, v: "0" });
+
+          for (let n = 1; n <= 9; n++) {
+
+            deck.push({ id: id++, c, v: String(n) });
+
+            deck.push({ id: id++, c, v: String(n) });
+
+          }
+
+          for (const sp of ["SK", "RV", "+2"]) {
+
+            deck.push({ id: id++, c, v: sp });
+
+            deck.push({ id: id++, c, v: sp });
+
+          }
+
+        }
+
+        for (let i = 0; i < 4; i++) {
+
+          deck.push({ id: id++, c: "W", v: "W" });
+
+          deck.push({ id: id++, c: "W", v: "+4" });
+
+        }
+
+        return shuffle(deck);
+
+      }
+
+
+
+      function initUno(roundId) {
+
+        const deck = buildUnoDeck();
+
+        const h1 = deck.splice(0, 7);
+
+        const h2 = deck.splice(0, 7);
+
+        // Pick first non-wild card
+
+        let idx = deck.findIndex((x) => x.c !== "W");
+
+        if (idx === -1) idx = 0;
+
+        const first = deck.splice(idx, 1)[0];
+
+        return {
+
+          roundId,
+
+          deck,
+
+          discard: [first],
+
+          hands: { 1: h1, 2: h2 },
+
+          activeColor: first.c,
+
+          turn: 1,
+
+          pendingDraw: 0,
+
+          winner: 0,
+
+          log: "Match color or symbol. Wilds can be played anytime."
+
+        };
+
+      }
+
+
+
+      function unoLabel(v) {
+
+        if (v === "SK") return "⊘";
+
+        if (v === "RV") return "⇄";
+
+        if (v === "+2") return "+2";
+
+        if (v === "W") return "★";
+
+        if (v === "+4") return "+4";
+
+        return v;
+
+      }
+
+
+
+      function unoCanPlay(card, g) {
+
+        const top = g.discard[g.discard.length - 1];
+
+        if (g.pendingDraw > 0) {
+
+          if (state.unoStackRule && top.v === "+2" && card.v === "+2") return true;
+
+          return false;
+
+        }
+
+        return card.c === "W" || card.c === g.activeColor || card.v === top.v;
+
+      }
+
+
+
+      function unoDraw(g, player, count) {
+
+        for (let i = 0; i < count; i++) {
+
+          if (g.deck.length === 0) {
+
+            if (g.discard.length <= 1) break;
+
+            const top = g.discard.pop();
+
+            g.deck = shuffle(g.discard);
+
+            g.discard = [top];
+
+          }
+
+          g.hands[player].push(g.deck.pop());
+
+        }
+
+      }
+
+
+
+      function applyUno(player, payload) {
+
+        const g = state.game;
+
+        if (g.winner || g.turn !== player) return;
+
+        const other = player === 1 ? 2 : 1;
+
+
+
+        if (payload.type === "DRAW") {
+
+          if (g.pendingDraw > 0) {
+
+            const amt = g.pendingDraw;
+
+            unoDraw(g, player, amt);
+
+            g.pendingDraw = 0;
+
+            g.log = `${pName(player)} drew ${amt} cards.`;
+
+            g.turn = other;
+
+          } else {
+
+            unoDraw(g, player, 1);
+
+            g.log = `${pName(player)} drew 1 card.`;
+
+            g.turn = other;
+
+          }
+
+          sfx.card();
+
+          return;
+
+        }
+
+
+
+        if (payload.type === "PLAY") {
+
+          const hand = g.hands[player];
+
+          const idx = hand.findIndex((c) => c.id === payload.cardId);
+
+          if (idx === -1) return;
+
+          const card = hand[idx];
+
+          if (!unoCanPlay(card, g)) return;
+
+          hand.splice(idx, 1);
+
+          g.discard.push(card);
+
+          g.activeColor = card.c === "W" ? (["R","B","G","Y"].includes(payload.color) ? payload.color : "R") : card.c;
+
+          sfx.card();
+
+
+
+          if (hand.length === 0) {
+
+            g.winner = player;
+
+            g.log = `${pName(player)} shed every card and won!`;
+
+            awardWin(player, g.roundId);
+
+            return;
+
+          }
+
+
+
+          if (card.v === "SK" || card.v === "RV") {
+
+            g.log = `${pName(player)} played ${card.v === "SK" ? "Skip" : "Reverse"} — plays again!`;
+
+            g.turn = player;
+
+          } else if (card.v === "+2") {
+
+            g.pendingDraw += 2;
+
+            g.log = `${pName(player)} dropped +2! (${g.pendingDraw} stacked)`;
+
+            g.turn = other;
+
+          } else if (card.v === "+4") {
+
+            unoDraw(g, other, 4);
+
+            const names = { R: "Red", B: "Blue", G: "Green", Y: "Yellow" };
+
+            g.log = `${pName(player)} played Wild +4 → ${names[g.activeColor]}!`;
+
+            g.turn = player;
+
+          } else if (card.v === "W") {
+
+            const names = { R: "Red", B: "Blue", G: "Green", Y: "Yellow" };
+
+            g.log = `${pName(player)} picked ${names[g.activeColor]}.`;
+
+            g.turn = other;
+
+          } else {
+
+            g.log = `${pName(player)} played ${card.c}-${card.v}.`;
+
+            g.turn = other;
+
+          }
+
+        }
+
+      }
+
+
+
+      function renderUno(mount) {
+
+        const g = state.game;
+
+        const myTurn = !g.winner && g.turn === state.myRole;
+
+        const other = state.myRole === 1 ? 2 : 1;
+
+        const top = g.discard[g.discard.length - 1];
+
+        const colorNames = { R: "Red", B: "Blue", G: "Green", Y: "Yellow" };
+
+        const colorHex = { R: "#f43f5e", B: "#38bdf8", G: "#34d399", Y: "#fde047" };
+
+
+
+        const tbl = document.createElement("div");
+
+        tbl.className = "table-area";
+
+        tbl.innerHTML = `
+
+          <div class="opp-bar">
+
+            <span><strong>${escapeHtml(pName(other))}</strong>: ${g.hands[other].length} cards</span>
+
+            <span class="pill" style="border-color:${colorHex[g.activeColor]};color:${colorHex[g.activeColor]};">Color: ${colorNames[g.activeColor]}</span>
+
+          </div>
+
+        `;
+
+
+
+        const piles = document.createElement("div");
+
+        piles.className = "center-piles";
+
+
+
+        const drawBtn = document.createElement("button");
+
+        drawBtn.className = "playing-card back";
+
+        drawBtn.disabled = !myTurn;
+
+        drawBtn.innerHTML = `<span>${g.pendingDraw > 0 ? "TAKE<br>+" + g.pendingDraw : "DRAW"}</span><span style="font-size:10px;opacity:0.75;margin-top:4px;">${g.deck.length} left</span>`;
+
+        drawBtn.addEventListener("click", () => dispatchAction("uno", { type: "DRAW" }));
+
+        piles.appendChild(drawBtn);
+
+
+
+        const disc = document.createElement("div");
+
+        disc.className = `playing-card uno-${top.c}`;
+
+        disc.innerHTML = `<span class="corner-top">${unoLabel(top.v)}</span><span class="center-val">${unoLabel(top.v)}</span>`;
+
+        piles.appendChild(disc);
+
+        tbl.appendChild(piles);
+
+
+
+        const stackToggle = document.createElement("div");
+
+        stackToggle.className = "controls-row";
+
+        const stBtn = document.createElement("button");
+
+        stBtn.className = "icon-btn" + (state.unoStackRule ? " active" : "");
+
+        stBtn.textContent = state.unoStackRule ? "⚡ +2 Stacking: ON" : "+2 Stacking: OFF";
+
+        stBtn.addEventListener("click", () => {
+
+          if(state.mode === "guest") { sendMsg({type:"RULE",rule:"stack",value:!state.unoStackRule}); return; }
+          state.unoStackRule = !state.unoStackRule;
+          broadcastState();
+
+          sfx.tap();
+
+          renderGame();
+
+        });
+
+        stackToggle.appendChild(stBtn);
+
+        tbl.appendChild(stackToggle);
+
+
+
+        const dock = document.createElement("div");
+
+        dock.className = "hand-dock";
+
+        g.hands[state.myRole].forEach((card) => {
+
+          const playable = myTurn && unoCanPlay(card, g);
+
+          const el = document.createElement("button");
+
+          el.className = `playing-card uno-${card.c} ` + (playable ? "playable" : "dim");
+
+          el.disabled = !playable;
+
+          el.setAttribute("aria-label", `${colorNames[card.c] || "Wild"} ${unoLabel(card.v)}`);
+          el.innerHTML = `<span class="corner-top">${colorNames[card.c] || "Wild"} ${unoLabel(card.v)}</span><span class="center-val">${unoLabel(card.v)}</span>`;
+
+          el.addEventListener("click", () => {
+
+            if (card.c === "W") {
+
+              state.pendingWildCardIdx = card.id;
+
+              $("wildModal").classList.add("open");
+
+            } else {
+
+              dispatchAction("uno", { type: "PLAY", cardId: card.id });
+
+            }
+
+          });
+
+          dock.appendChild(el);
+
+        });
+
+        tbl.appendChild(dock);
+
+        mount.appendChild(tbl);
+
+      }
+
+
+
+      document.querySelectorAll("[data-wild]").forEach((btn) => {
+
+        btn.addEventListener("click", () => {
+
+          const color = btn.getAttribute("data-wild");
+
+          $("wildModal").classList.remove("open");
+
+          if (state.pendingWildCardIdx !== null) {
+
+            const id = state.pendingWildCardIdx;
+
+            state.pendingWildCardIdx = null;
+
+            dispatchAction("uno", { type: "PLAY", cardId: id, color });
+
+          }
+
+        });
+
+      });
+
+
+
+      function cpuMoveUno() {
+
+        const g = state.game;
+
+        const playable = g.hands[2].filter((c) => unoCanPlay(c, g));
+
+        if (!playable.length) return applyAction("uno", 2, { type: "DRAW" });
+
+        // Prefer action cards, else non-wild
+
+        playable.sort((a, b) => (a.c === "W" ? 1 : 0) - (b.c === "W" ? 1 : 0));
+
+        const pick = playable[0];
+
+        let color = "R";
+
+        if (pick.c === "W") {
+
+          const counts = { R: 0, B: 0, G: 0, Y: 0 };
+
+          g.hands[2].forEach((c) => { if (counts[c.c] !== undefined) counts[c.c]++; });
+
+          color = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+
+        }
+
+        applyAction("uno", 2, { type: "PLAY", cardId: pick.id, color });
+
+      }
+
+
+
+      // ============================================================
+
+      // 3. GO FISH (Replaces Spades!)
+
+      // ============================================================
+
+      const RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+
+      const SUITS = ["♠","♥","♦","♣"];
+
+
+
+      function initFish(roundId) {
+
+        const deck = [];
+
+        let id = 1;
+
+        for (const s of SUITS) for (const r of RANKS) deck.push({ id: id++, r, s });
+
+        const sh = shuffle(deck);
+
+        const h1 = sh.splice(0, 7);
+
+        const h2 = sh.splice(0, 7);
+
+        const g = {
+
+          roundId,
+
+          pond: sh,
+
+          hands: { 1: h1, 2: h2 },
+
+          books: { 1: [], 2: [] },
+
+          turn: 1,
+
+          winner: 0,
+
+          log: "Tap any rank in your hand to ask your opponent for it!"
+
+        };
+
+        sortHand(g.hands[1]); sortHand(g.hands[2]);
+
+        fishCheckBooks(g, 1); fishCheckBooks(g, 2);
+
+        return g;
+
+      }
+
+
+
+      function sortHand(h) {
+
+        h.sort((a, b) => RANKS.indexOf(a.r) - RANKS.indexOf(b.r));
+
+      }
+
+
+
+      function fishCheckBooks(g, p) {
+
+        const counts = {};
+
+        g.hands[p].forEach((c) => counts[c.r] = (counts[c.r] || 0) + 1);
+
+        let made = [];
+
+        for (const r of Object.keys(counts)) {
+
+          if (counts[r] === 4) {
+
+            g.hands[p] = g.hands[p].filter((c) => c.r !== r);
+
+            g.books[p].push(r);
+
+            made.push(r);
+
+          }
+
+        }
+
+        if (made.length) sfx.book();
+
+        return made;
+
+      }
+
+
+
+      function fishEnsureCards(g, p) {
+
+        if (g.hands[p].length === 0 && g.pond.length > 0) {
+
+          g.hands[p].push(g.pond.pop());
+
+          sortHand(g.hands[p]);
+
+        }
+
+      }
+
+
+
+      function applyFish(player, payload) {
+
+        const g = state.game;
+
+        if (g.winner || g.turn !== player) return;
+
+        const other = player === 1 ? 2 : 1;
+
+        const rank = payload.rank;
+
+        if (!g.hands[player].some((c) => c.r === rank)) return;
+
+
+
+        const matching = g.hands[other].filter((c) => c.r === rank);
+
+        if (matching.length > 0) {
+
+          g.hands[other] = g.hands[other].filter((c) => c.r !== rank);
+
+          g.hands[player].push(...matching);
+
+          sortHand(g.hands[player]);
+
+          const made = fishCheckBooks(g, player);
+
+          g.log = `${pName(player)} asked for ${rank}s and got ${matching.length}!` + (made.length ? ` Completed book of ${made.join(", ")}!` : " Goes again!");
+
+          sfx.card();
+
+        } else {
+
+          if (g.pond.length > 0) {
+
+            const drawn = g.pond.pop();
+
+            g.hands[player].push(drawn);
+
+            sortHand(g.hands[player]);
+
+            const made = fishCheckBooks(g, player);
+
+            if (drawn.r === rank) {
+
+              g.log = `Go Fish! ${pName(player)} fished a ${drawn.r}${drawn.s} — exact match, goes again!` + (made.length ? ` Book of ${made.join(", ")}!` : "");
+
+              sfx.book();
+
+            } else {
+
+              g.log = `${pName(player)} asked for ${rank}s → Go Fish! Drew a card.` + (made.length ? ` Completed book of ${made.join(", ")}!` : "");
+
+              sfx.miss();
+
+              g.turn = other;
+
+            }
+
+          } else {
+
+            g.log = `${pName(player)} asked for ${rank}s — pond is empty.`;
+
+            g.turn = other;
+
+          }
+
+        }
+
+
+
+        fishEnsureCards(g, 1);
+
+        fishEnsureCards(g, 2);
+
+
+
+        if (g.books[1].length + g.books[2].length === 13 || (g.pond.length === 0 && (g.hands[1].length === 0 || g.hands[2].length === 0))) {
+
+          if (g.books[1].length > g.books[2].length) g.winner = 1;
+
+          else if (g.books[2].length > g.books[1].length) g.winner = 2;
+
+          else g.winner = 3;
+
+          g.log = g.winner === 3 ? "Tie game!" : `${pName(g.winner)} wins Go Fish (${g.books[1].length}–${g.books[2].length})!`;
+
+          awardWin(g.winner, g.roundId);
+
+        }
+
+      }
+
+
+
+      function renderFish(mount) {
+
+        const g = state.game;
+
+        const myTurn = !g.winner && g.turn === state.myRole;
+
+        const other = state.myRole === 1 ? 2 : 1;
+
+
+
+        const tbl = document.createElement("div");
+
+        tbl.className = "table-area";
+
+        tbl.innerHTML = `
+
+          <div class="opp-bar">
+
+            <span><strong>${escapeHtml(pName(other))}</strong>: ${g.hands[other].length} cards • ${g.books[other].length} books</span>
+
+            <span class="fish-rule-pill">Book = 4 of a kind</span>
+
+            <span><strong>Pond</strong>: ${g.pond.length} left</span>
+
+          </div>
+
+          <div class="books-row">${g.books[other].map((r) => `<span class="book-chip">${escapeHtml(pName(other))}: ${r}s (4/4)</span>`).join("")}</div>
+
+          <div style="font-size:12px;color:var(--cyan);font-weight:700;">Your Books (${g.books[state.myRole].length}/13)</div>
+
+          <div class="books-row">${g.books[state.myRole].length ? g.books[state.myRole].map((r) => `<span class="book-chip">${r}s (4/4) ✓</span>`).join("") : `<span style="font-size:11.5px;color:var(--muted);">None yet — collect all 4 suits of a rank to make a book.</span>`}</div>
+
+        `;
+
+
+
+        const dock = document.createElement("div");
+
+        dock.className = "fish-hand-grid";
+
+        const grouped = new Map();
+
+        g.hands[state.myRole].forEach((c) => {
+
+          if (!grouped.has(c.r)) grouped.set(c.r, []);
+
+          grouped.get(c.r).push(c.s);
+
+        });
+
+        const orderedRanks = [...grouped.keys()].sort((a, b) => RANKS.indexOf(a) - RANKS.indexOf(b));
+
+        orderedRanks.forEach((rank) => {
+
+          const suits = grouped.get(rank);
+
+          const count = suits.length;
+
+          const isTrio = count === 3;
+
+          const allRed = suits.every((s) => s === "♥" || s === "♦");
+
+          const el = document.createElement("button");
+
+          el.className = `playing-card std ${allRed ? "red" : ""} ` + (myTurn ? "playable" : "dim") + (isTrio ? " trio" : "");
+
+          el.disabled = !myTurn;
+
+          el.setAttribute("aria-label", `Ask for ${rank}s (${count} in hand)`);
+
+          const suitHtml = suits.map((s) => `<span class="${s === "♥" || s === "♦" ? "suit-red" : "suit-blk"}">${s}</span>`).join("");
+
+          const badgeHtml = `<span class="count-badge${isTrio ? " trio" : ""}">${count}/4</span>`;
+
+          const pipsHtml = [0, 1, 2, 3].map((i) => `<span class="book-pip${i < count ? (isTrio ? " trio" : " on") : ""}"></span>`).join("");
+
+          el.innerHTML = `
+
+            ${badgeHtml}
+
+            <span class="corner-top">${rank}</span>
+
+            <span class="center-val">${rank}</span>
+
+            <span class="suit-row">${suitHtml}</span>
+
+            <span class="book-pips" aria-hidden="true">${pipsHtml}</span>
+
+          `;
+
+          el.addEventListener("click", () => {
+
+            dispatchAction("fish", { rank });
+
+          });
+
+          dock.appendChild(el);
+
+        });
+
+        tbl.appendChild(dock);
+
+        mount.appendChild(tbl);
+
+      }
+
+
+
+      function cpuMoveFish() {
+
+        const g = state.game;
+
+        if (!g.hands[2].length) return;
+
+        const ranks = [...new Set(g.hands[2].map((c) => c.r))];
+
+        const pick = ranks[Math.floor(Math.random() * ranks.length)];
+
+        applyAction("fish", 2, { rank: pick });
+
+      }
+
+
+
+      // ============================================================
+
+      // 4. DOMINOES (Double-six Draw)
+
+      // ============================================================
+
+      function initDom(roundId) {
+
+        const set = [];
+
+        let id = 1;
+
+        for (let a = 0; a <= 6; a++) {
+
+          for (let b = a; b <= 6; b++) set.push({ id: id++, a, b });
+
+        }
+
+        const sh = shuffle(set);
+
+        return {
+
+          roundId,
+
+          boneyard: sh.splice(0, 14),
+
+          hands: { 1: sh.splice(0, 7), 2: sh.splice(0, 7) },
+
+          chain: [], // [{a,b,dir}] displayed left->right with openLeft/openRight
+
+          leftEnd: null,
+
+          rightEnd: null,
+
+          turn: 1,
+
+          passes: 0,
+
+          winner: 0,
+
+          log: "Play any tile to start the chain."
+
+        };
+
+      }
+
+
+
+      function domMatchSides(tile, g) {
+
+        if (g.chain.length === 0) return ["left"];
+
+        const sides = [];
+
+        if (tile.a === g.leftEnd || tile.b === g.leftEnd) sides.push("left");
+
+        if (tile.a === g.rightEnd || tile.b === g.rightEnd) sides.push("right");
+
+        return sides;
+
+      }
+
+
+
+      function pipTotal(hand) {
+
+        return hand.reduce((s, t) => s + t.a + t.b, 0);
+
+      }
+
+
+
+      function applyDom(player, payload) {
+
+        const g = state.game;
+
+        if (g.winner || g.turn !== player) return;
+
+        const other = player === 1 ? 2 : 1;
+
+
+
+        if (payload.type === "DRAW") {
+          if(g.hands[player].some(t=>domMatchSides(t,g).length)) return;
+          if (g.boneyard.length > 0) {
+
+            const tile = g.boneyard.pop();
+
+            g.hands[player].push(tile);
+
+            sfx.card();
+
+            g.log = `${pName(player)} drew a tile from the boneyard.`;
+
+          } else {
+
+            g.passes++;
+
+            g.log = `${pName(player)} passed (boneyard empty).`;
+
+            if (g.passes >= 2) {
+
+              const p1Sum = pipTotal(g.hands[1]), p2Sum = pipTotal(g.hands[2]);
+
+              g.winner = p1Sum < p2Sum ? 1 : p2Sum < p1Sum ? 2 : 3;
+
+              g.log = `Game blocked! Pip counts — ${pName(1)}: ${p1Sum}, ${pName(2)}: ${p2Sum}.`;
+
+              awardWin(g.winner, g.roundId);
+
+              return;
+
+            }
+
+            g.turn = other;
+
+          }
+
+          return;
+
+        }
+
+
+
+        if (payload.type === "PLAY") {
+
+          const hand = g.hands[player];
+
+          const idx = hand.findIndex((t) => t.id === payload.tileId);
+
+          if (idx === -1) return;
+
+          const tile = hand[idx];
+
+          const side = payload.side;
+
+
+
+          if (g.chain.length === 0) {
+
+            g.chain.push({ a: tile.a, b: tile.b });
+
+            g.leftEnd = tile.a;
+
+            g.rightEnd = tile.b;
+
+          } else if (side === "left") {
+
+            if (tile.b === g.leftEnd) {
+
+              g.chain.unshift({ a: tile.a, b: tile.b });
+
+              g.leftEnd = tile.a;
+
+            } else if (tile.a === g.leftEnd) {
+
+              g.chain.unshift({ a: tile.b, b: tile.a });
+
+              g.leftEnd = tile.b;
+
+            } else return;
+
+          } else if (side === "right") {
+
+            if (tile.a === g.rightEnd) {
+
+              g.chain.push({ a: tile.a, b: tile.b });
+
+              g.rightEnd = tile.b;
+
+            } else if (tile.b === g.rightEnd) {
+
+              g.chain.push({ a: tile.b, b: tile.a });
+
+              g.rightEnd = tile.a;
+
+            } else return;
+
+          } else return;
+
+
+
+          hand.splice(idx, 1);
+
+          g.passes = 0;
+
+          state.domSelected = null;
+
+          sfx.drop();
+
+          if (hand.length === 0) {
+
+            g.winner = player;
+
+            g.log = `${pName(player)} went domino!`;
+
+            awardWin(player, g.roundId);
+
+          } else {
+
+            g.turn = other;
+
+            g.log = `${pName(player)} played [${tile.a}|${tile.b}].`;
+
+          }
+
+        }
+
+      }
+
+
+
+      function renderDom(mount) {
+
+        const g = state.game;
+
+        const myTurn = !g.winner && g.turn === state.myRole;
+
+        const other = state.myRole === 1 ? 2 : 1;
+
+
+
+        const info = document.createElement("div");
+
+        info.className = "opp-bar";
+
+        info.innerHTML = `<span><strong>${escapeHtml(pName(other))}</strong>: ${g.hands[other].length} tiles</span><span><strong>Boneyard</strong>: ${g.boneyard.length} tiles</span>`;
+
+        mount.appendChild(info);
+
+
+
+        const board = document.createElement("div");
+
+        board.className = "dom-board";
+
+        if (!g.chain.length) {
+
+          board.innerHTML = `<span style="color:var(--muted);font-size:13px;">Board is empty — play any tile to begin.</span>`;
+
+        } else {
+
+          g.chain.forEach((t) => {
+
+            const el = document.createElement("div");
+
+            el.className = "dom-tile" + (t.a === t.b ? " double" : "");
+
+            el.innerHTML = `<span class="dom-half">${t.a}</span><span class="dom-div"></span><span class="dom-half">${t.b}</span>`;
+
+            board.appendChild(el);
+
+          });
+
+        }
+
+        mount.appendChild(board);
+
+
+
+        const hand = g.hands[state.myRole];
+
+        const hasMove = hand.some((t) => domMatchSides(t, g).length > 0);
+
+        const actions = document.createElement("div");
+
+        actions.className = "controls-row";
+
+        if (myTurn && g.chain.length) {
+
+          const ends = document.createElement("span");
+
+          ends.className = "pill";
+
+          ends.textContent = `Open ends: ${g.leftEnd}  ↔  ${g.rightEnd}`;
+
+          actions.appendChild(ends);
+
+        }
+
+        if (myTurn && !hasMove) {
+
+          const drawBtn = document.createElement("button");
+
+          drawBtn.className = "btn-amber";
+
+          drawBtn.textContent = g.boneyard.length ? "Draw from Boneyard" : "Pass Turn";
+
+          drawBtn.addEventListener("click", () => dispatchAction("dom", { type: "DRAW" }));
+
+          actions.appendChild(drawBtn);
+
+        }
+
+        if (myTurn && state.domSelected) {
+
+          const sel = hand.find((t) => t.id === state.domSelected);
+
+          if (sel) {
+
+            const sides = domMatchSides(sel, g);
+
+            if (sides.includes("left")) {
+
+              const bl = document.createElement("button");
+
+              bl.className = "btn-primary";
+
+              bl.textContent = `← Place Left (${g.leftEnd})`;
+
+              bl.addEventListener("click", () => dispatchAction("dom", { type: "PLAY", tileId: sel.id, side: "left" }));
+
+              actions.appendChild(bl);
+
+            }
+
+            if (sides.includes("right")) {
+
+              const br = document.createElement("button");
+
+              br.className = "btn-primary";
+
+              br.textContent = `Place Right (${g.rightEnd}) →`;
+
+              br.addEventListener("click", () => dispatchAction("dom", { type: "PLAY", tileId: sel.id, side: "right" }));
+
+              actions.appendChild(br);
+
+            }
+
+          }
+
+        }
+
+        mount.appendChild(actions);
+
+
+
+        const dock = document.createElement("div");
+
+        dock.className = "hand-dock";
+
+        hand.forEach((t) => {
+
+          const sides = domMatchSides(t, g);
+
+          const playable = myTurn && sides.length > 0;
+
+          const el = document.createElement("button");
+
+          el.className = "dom-tile hand-tile " + (state.domSelected === t.id ? "selected" : playable ? "playable" : "dim");
+
+          el.disabled = !playable;
+
+          el.innerHTML = `<span class="dom-half">${t.a}</span><span class="dom-div"></span><span class="dom-half">${t.b}</span>`;
+
+          el.addEventListener("click", () => {
+
+            if (sides.length === 1 || g.chain.length === 0) {
+
+              dispatchAction("dom", { type: "PLAY", tileId: t.id, side: sides[0] });
+
+            } else {
+
+              state.domSelected = state.domSelected === t.id ? null : t.id;
+
+              sfx.tap();
+
+              renderGame();
+
+            }
+
+          });
+
+          dock.appendChild(el);
+
+        });
+
+        mount.appendChild(dock);
+
+      }
+
+
+
+      function cpuMoveDom() {
+
+        const g = state.game;
+
+        const playable = g.hands[2].map((t) => ({ t, sides: domMatchSides(t, g) })).filter((x) => x.sides.length > 0);
+
+        if (!playable.length) return applyAction("dom", 2, { type: "DRAW" });
+
+        playable.sort((x, y) => (y.t.a + y.t.b) - (x.t.a + x.t.b));
+
+        const best = playable[0];
+
+        applyAction("dom", 2, { type: "PLAY", tileId: best.t.id, side: best.sides[0] });
+
+      }
+
+
+
+      // ============================================================
+
+      // 5. BATTLESHIP (8×8 compact hidden fleets + manual placement)
+
+      // ============================================================
+
+      const BS_FLEET = [
+
+        { id: 0, name: "Carrier",   size: 4 },
+
+        { id: 1, name: "Cruiser",   size: 3 },
+
+        { id: 2, name: "Destroyer", size: 3 },
+
+        { id: 3, name: "Sub",       size: 2 },
+
+        { id: 4, name: "Patrol",    size: 2 }
+
+      ];
+
+      let bsHoriz = true;
+
+      let bsSelShip = 0;
+
+
+
+      function emptyBsGrid() {
+
+        return Array.from({ length: 8 }, () => Array(8).fill(0));
+
+      }
+
+
+
+      function bsGridFromPlacements(placements) {
+
+        const grid = emptyBsGrid();
+
+        Object.values(placements || {}).forEach((cells) => {
+
+          cells.forEach(([r, c]) => { grid[r][c] = 1; });
+
+        });
+
+        return grid;
+
+      }
+
+
+
+      function bsCanPlace(placements, shipId, r, c, horiz, size) {
+
+        const occupied = new Set();
+
+        Object.entries(placements || {}).forEach(([id, cells]) => {
+
+          if (Number(id) === shipId) return;
+
+          cells.forEach(([rr, cc]) => occupied.add(`${rr},${cc}`));
+
+        });
+
+        const coords = [];
+
+        for (let k = 0; k < size; k++) {
+
+          const rr = r + (horiz ? 0 : k);
+
+          const cc = c + (horiz ? k : 0);
+
+          if (rr < 0 || rr >= 8 || cc < 0 || cc >= 8 || occupied.has(`${rr},${cc}`)) return null;
+
+          coords.push([rr, cc]);
+
+        }
+
+        return coords;
+
+      }
+
+
+
+      function randomFleetPlacements() {
+
+        const placements = {};
+
+        for (const sh of BS_FLEET) {
+
+          let placed = false;
+
+          while (!placed) {
+
+            const horiz = Math.random() < 0.5;
+
+            const r = Math.floor(Math.random() * (horiz ? 8 : 8 - sh.size + 1));
+
+            const c = Math.floor(Math.random() * (horiz ? 8 - sh.size + 1 : 8));
+
+            const coords = bsCanPlace(placements, sh.id, r, c, horiz, sh.size);
+
+            if (coords) {
+
+              placements[sh.id] = coords;
+
+              placed = true;
+
+            }
+
+          }
+
+        }
+
+        return placements;
+
+      }
+
+
+
+      function initBs(roundId) {
+
+        bsHoriz = true;
+
+        bsSelShip = 0;
+
+        const cpuPlace = randomFleetPlacements();
+
+        return {
+
+          roundId,
+
+          phase: "setup",
+
+          placements: { 1: {}, 2: state.mode === "cpu" ? cpuPlace : {} },
+
+          ships: { 1: emptyBsGrid(), 2: state.mode === "cpu" ? bsGridFromPlacements(cpuPlace) : emptyBsGrid() },
+
+          ready: { 1: false, 2: state.mode === "cpu" },
+
+          shots: { 1: {}, 2: {} }, // "r,c" -> "hit" | "miss"
+
+          hits: { 1: 0, 2: 0 },
+
+          need: BS_FLEET.reduce((s, x) => s + x.size, 0),
+
+          turn: 1,
+
+          winner: 0,
+
+          log: "Place all 5 ships on your grid, then tap Ready!"
+
+        };
+
+      }
+
+
+
+      function applyBs(player, payload) {
+
+        const g = state.game;
+
+        if (g.winner) return;
+        if(payload.type === "PLACE" && (![payload.r,payload.c].every(Number.isInteger) || payload.r<0 || payload.r>7 || payload.c<0 || payload.c>7)) return;
+        if (g.phase === "setup") {
+
+          if (payload.type === "PLACE") {
+
+            if (g.ready[player]) return;
+
+            const sh = BS_FLEET.find((x) => x.id === payload.shipId);
+
+            if (!sh) return;
+
+            const coords = bsCanPlace(g.placements[player], sh.id, payload.r, payload.c, payload.horiz, sh.size);
+
+            if (!coords) return;
+
+            g.placements[player][sh.id] = coords;
+
+            g.ships[player] = bsGridFromPlacements(g.placements[player]);
+
+            sfx.drop();
+
+            // Auto-advance selection for the acting local player
+
+            if (player === state.myRole) {
+
+              const next = BS_FLEET.find((x) => !g.placements[player][x.id]);
+
+              if (next) bsSelShip = next.id;
+
+            }
+
+            const cnt = Object.keys(g.placements[player]).length;
+
+            g.log = cnt === BS_FLEET.length ? "All 5 ships placed! Tap Ready to battle." : `Placed ${sh.name} (${cnt}/5).`;
+
+          } else if (payload.type === "RANDOM") {
+
+            if (g.ready[player]) return;
+
+            g.placements[player] = randomFleetPlacements();
+
+            g.ships[player] = bsGridFromPlacements(g.placements[player]);
+
+            sfx.card();
+
+            g.log = "Fleet randomized! Adjust any ship or tap Ready.";
+
+          } else if (payload.type === "CLEAR") {
+
+            if (g.ready[player]) return;
+
+            g.placements[player] = {};
+
+            g.ships[player] = emptyBsGrid();
+
+            if (player === state.myRole) bsSelShip = 0;
+
+            sfx.tap();
+
+            g.log = "Grid cleared. Place your 5 ships.";
+
+          } else if (payload.type === "READY") {
+
+            if (Object.keys(g.placements[player]).length < BS_FLEET.length) return;
+
+            g.ready[player] = true;
+
+            g.ships[player] = bsGridFromPlacements(g.placements[player]);
+
+            sfx.book();
+
+            if (g.ready[1] && g.ready[2]) {
+
+              g.phase = "play";
+
+              g.turn = 1;
+
+              g.log = "Both fleets locked in! Fire at the enemy radar.";
+
+            } else {
+
+              g.log = `${pName(player)} is ready! Waiting for opponent…`;
+
+            }
+
+          }
+
+          return;
+
+        }
+
+
+
+        if (g.turn !== player) return;
+
+        const other = player === 1 ? 2 : 1;
+
+        const { r, c } = payload;
+        if(!Number.isInteger(r)||!Number.isInteger(c)||r<0||r>7||c<0||c>7) return;
+
+        const key = `${r},${c}`;
+
+        if (g.shots[player][key]) return;
+
+        const isHit = g.ships[other][r][c] === 1;
+
+        g.shots[player][key] = isHit ? "hit" : "miss";
+
+        if (isHit) {
+
+          g.hits[player]++;
+
+          sfx.hit();
+
+          if (g.hits[player] >= g.need) {
+
+            g.winner = player;
+
+            g.log = `${pName(player)} sank the entire enemy fleet!`;
+
+            awardWin(player, g.roundId);
+
+          } else {
+
+            g.log = `Direct hit! ${pName(player)} fires again.`;
+
+          }
+
+        } else {
+
+          sfx.miss();
+
+          g.turn = other;
+
+          g.log = `Splash — miss! ${escapeHtml(pName(other))}'s turn.`;
+
+        }
+
+      }
+
+
+
+      function renderBs(mount) {
+
+        const g = state.game;
+
+        const me = state.myRole;
+
+        const other = me === 1 ? 2 : 1;
+
+
+
+        // ---- SETUP PHASE ----
+
+        if (g.phase === "setup") {
+
+          const myPlaces = g.placements[me] || {};
+
+          const placedCount = Object.keys(myPlaces).length;
+
+          const amReady = g.ready[me];
+
+          const activeShip = BS_FLEET.find((x) => x.id === bsSelShip) || BS_FLEET[0];
+
+
+
+          const panel = document.createElement("div");
+
+          panel.className = "bs-panel";
+
+          panel.style.width = "100%";
+
+          panel.style.maxWidth = "400px";
+
+          panel.innerHTML = `<h3>${amReady ? "Fleet Locked — Waiting…" : `Place Your Fleet (${placedCount}/${BS_FLEET.length})`}</h3>`;
+
+
+
+          const shipsBar = document.createElement("div");
+
+          shipsBar.className = "bs-ships-bar";
+
+          BS_FLEET.forEach((sh) => {
+
+            const isPlaced = !!myPlaces[sh.id];
+
+            const b = document.createElement("button");
+
+            b.className = "bs-ship-chip" + (!amReady && bsSelShip === sh.id ? " active" : "") + (isPlaced ? " placed" : "");
+
+            b.textContent = `${isPlaced ? "✓ " : ""}${sh.name} (${sh.size})`;
+
+            b.disabled = amReady;
+
+            b.addEventListener("click", () => {
+
+              bsSelShip = sh.id;
+
+              sfx.tap();
+
+              renderGame();
+
+            });
+
+            shipsBar.appendChild(b);
+
+          });
+
+          panel.appendChild(shipsBar);
+
+
+
+          const ctrl = document.createElement("div");
+
+          ctrl.className = "controls-row";
+
+          ctrl.style.marginBottom = "6px";
+
+
+
+          const rotBtn = document.createElement("button");
+
+          rotBtn.className = "icon-btn active";
+
+          rotBtn.textContent = bsHoriz ? "↔ Horizontal" : "↕ Vertical";
+
+          rotBtn.disabled = amReady;
+
+          rotBtn.addEventListener("click", () => {
+
+            bsHoriz = !bsHoriz;
+
+            sfx.tap();
+
+            renderGame();
+
+          });
+
+          ctrl.appendChild(rotBtn);
+
+
+
+          const randBtn = document.createElement("button");
+
+          randBtn.className = "icon-btn";
+
+          randBtn.textContent = "🎲 Randomize";
+
+          randBtn.disabled = amReady;
+
+          randBtn.addEventListener("click", () => dispatchAction("bs", { type: "RANDOM" }));
+
+          ctrl.appendChild(randBtn);
+
+
+
+          const clrBtn = document.createElement("button");
+
+          clrBtn.className = "icon-btn";
+
+          clrBtn.textContent = "Clear";
+
+          clrBtn.disabled = amReady || placedCount === 0;
+
+          clrBtn.addEventListener("click", () => dispatchAction("bs", { type: "CLEAR" }));
+
+          ctrl.appendChild(clrBtn);
+
+
+
+          panel.appendChild(ctrl);
+
+
+
+          const board = document.createElement("div");
+
+          board.className = "bs-board";
+
+          const cellEls = {};
+
+
+
+          function clearPreview() {
+
+            Object.values(cellEls).forEach((el) => el.classList.remove("preview-ok", "preview-bad"));
+
+          }
+
+
+
+          for (let r = 0; r < 8; r++) {
+
+            for (let c = 0; c < 8; c++) {
+
+              const btn = document.createElement("button");
+
+              const occupied = g.ships[me][r][c] === 1;
+
+              btn.className = "bs-cell" + (occupied ? " ship" : "");
+              btn.setAttribute("aria-label", `Fleet row ${r+1}, column ${c+1}${occupied?", ship":""}`);
+
+              btn.disabled = amReady;
+
+              cellEls[`${r},${c}`] = btn;
+
+
+
+              btn.addEventListener("mouseenter", () => {
+
+                if (amReady) return;
+
+                clearPreview();
+
+                const coords = bsCanPlace(myPlaces, activeShip.id, r, c, bsHoriz, activeShip.size);
+
+                if (coords) coords.forEach(([rr, cc]) => cellEls[`${rr},${cc}`]?.classList.add("preview-ok"));
+
+                else {
+
+                  for (let k = 0; k < activeShip.size; k++) {
+
+                    const rr = r + (bsHoriz ? 0 : k), cc = c + (bsHoriz ? k : 0);
+
+                    cellEls[`${rr},${cc}`]?.classList.add("preview-bad");
+
+                  }
+
+                }
+
+              });
+
+              btn.addEventListener("mouseleave", clearPreview);
+
+
+
+              btn.addEventListener("click", () => {
+
+                if (amReady) return;
+
+                const coords = bsCanPlace(myPlaces, activeShip.id, r, c, bsHoriz, activeShip.size);
+
+                if (!coords) {
+
+                  toast("Ship doesn't fit there — try rotating or picking another square.");
+
+                  sfx.miss();
+
+                  return;
+
+                }
+
+                dispatchAction("bs", { type: "PLACE", shipId: activeShip.id, r, c, horiz: bsHoriz });
+
+              });
+
+              board.appendChild(btn);
+
+            }
+
+          }
+
+          panel.appendChild(board);
+
+
+
+          const readyBtn = document.createElement("button");
+
+          readyBtn.className = "btn-primary";
+
+          readyBtn.style.marginTop = "10px";
+
+          readyBtn.style.width = "100%";
+
+          readyBtn.textContent = amReady ? "Waiting for Opponent…" : (placedCount === BS_FLEET.length ? "Ready — Start Battle!" : `Place ${BS_FLEET.length - placedCount} More Ship${BS_FLEET.length - placedCount === 1 ? "" : "s"}`);
+
+          readyBtn.disabled = amReady || placedCount < BS_FLEET.length;
+
+          readyBtn.addEventListener("click", () => dispatchAction("bs", { type: "READY" }));
+
+          panel.appendChild(readyBtn);
+
+
+
+          mount.appendChild(panel);
+
+          return;
+
+        }
+
+
+
+        // ---- PLAY PHASE ----
+
+        const myTurn = !g.winner && g.turn === me;
+
+        const wrap = document.createElement("div");
+
+        wrap.className = "bs-grids";
+
+
+
+        // Radar (Enemy)
+
+        const radPanel = document.createElement("div");
+
+        radPanel.className = "bs-panel";
+
+        radPanel.innerHTML = `<h3>Enemy Radar (${g.hits[me]}/${g.need} hits)</h3>`;
+
+        const rad = document.createElement("div");
+
+        rad.className = "bs-board";
+
+        for (let r = 0; r < 8; r++) {
+
+          for (let c = 0; c < 8; c++) {
+
+            const key = `${r},${c}`;
+
+            const st = g.shots[me][key];
+
+            const btn = document.createElement("button");
+
+            btn.className = "bs-cell radar" + (st === "hit" ? " hit" : st === "miss" ? " miss" : "");
+
+            btn.textContent = st === "hit" ? "✖" : st === "miss" ? "•" : "";
+
+            btn.disabled = !myTurn || !!st;
+
+            btn.addEventListener("click", () => {
+
+              maybeConfirm("Fire Torpedo?", `Target square (${r + 1}, ${c + 1})?`, () => {
+
+                dispatchAction("bs", { r, c });
+
+              });
+
+            });
+
+            rad.appendChild(btn);
+
+          }
+
+        }
+
+        radPanel.appendChild(rad);
+
+        wrap.appendChild(radPanel);
+
+
+
+        // Own Fleet
+
+        const myPanel = document.createElement("div");
+
+        myPanel.className = "bs-panel";
+
+        myPanel.innerHTML = `<h3>Your Fleet (${g.need - g.hits[other]} left)</h3>`;
+
+        const mine = document.createElement("div");
+
+        mine.className = "bs-board";
+
+        for (let r = 0; r < 8; r++) {
+
+          for (let c = 0; c < 8; c++) {
+
+            const key = `${r},${c}`;
+
+            const st = g.shots[other][key];
+
+            const ship = g.ships[me][r][c] === 1;
+
+            const d = document.createElement("div");
+
+            d.className = "bs-cell" + (st === "hit" ? " hit" : st === "miss" ? " miss" : ship ? " ship" : "");
+
+            d.textContent = st === "hit" ? "✖" : st === "miss" ? "•" : "";
+
+            mine.appendChild(d);
+
+          }
+
+        }
+
+        myPanel.appendChild(mine);
+
+        wrap.appendChild(myPanel);
+
+        mount.appendChild(wrap);
+
+      }
+
+
+
+      function cpuMoveBs() {
+
+        const g = state.game;
+
+        // Hunt adjacent to any hit first
+
+        const hits = Object.entries(g.shots[2]).filter(([, v]) => v === "hit").map(([k]) => k.split(",").map(Number));
+
+        const cands = [];
+
+        for (const [r, c] of hits) {
+
+          for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+
+            const nr = r + dr, nc = c + dc;
+
+            if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !g.shots[2][`${nr},${nc}`]) cands.push({ r: nr, c: nc });
+
+          }
+
+        }
+
+        let target;
+
+        if (cands.length) target = cands[Math.floor(Math.random() * cands.length)];
+
+        else {
+
+          const all = [];
+
+          for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (!g.shots[2][`${r},${c}`]) all.push({ r, c });
+
+          target = all[Math.floor(Math.random() * all.length)];
+
+        }
+
+        if (target) applyAction("bs", 2, target);
+
+      }
+
+
+
+      // ============================================================
+
+      // 6. CHECKERS (8×8 with jumps, multi-jumps & kings)
+
+      // ============================================================
+
+      function initCk(roundId) {
+
+        const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) b[r][c] = { p: 2, k: false };
+
+        for (let r = 5; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) b[r][c] = { p: 1, k: false };
+
+        return { roundId, board: b, turn: 1, winner: 0, forcedFrom: null, log: "Red moves first. Tap a piece to see legal moves." };
+
+      }
+
+
+
+      function ckMovesFor(board, r, c) {
+
+        const piece = board[r][c];
+
+        if (!piece) return [];
+
+        const dirs = piece.k ? [[-1,-1],[-1,1],[1,-1],[1,1]] : piece.p === 1 ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]];
+
+        const steps = [], caps = [];
+
+        for (const [dr, dc] of dirs) {
+
+          const nr = r + dr, nc = c + dc;
+
+          if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+
+            if (!board[nr][nc]) steps.push({ fr: r, fc: c, tr: nr, tc: nc, cap: null });
+
+            else if (board[nr][nc].p !== piece.p) {
+
+              const jr = nr + dr, jc = nc + dc;
+
+              if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && !board[jr][jc]) {
+
+                caps.push({ fr: r, fc: c, tr: jr, tc: jc, cap: [nr, nc] });
+
+              }
+
+            }
+
+          }
+
+        }
+
+        return caps.length ? caps : steps;
+
+      }
+
+
+
+      function ckAllMoves(board, p, forcedFrom = null) {
+
+        if (forcedFrom) return ckMovesFor(board, forcedFrom[0], forcedFrom[1]).filter((m) => m.cap);
+
+        const all = [];
+
+        for (let r = 0; r < 8; r++) {
+
+          for (let c = 0; c < 8; c++) {
+
+            if (board[r][c] && board[r][c].p === p) all.push(...ckMovesFor(board, r, c));
+
+          }
+
+        }
+
+        const caps = all.filter((m) => m.cap);
+
+        return caps.length ? caps : all;
+
+      }
+
+
+
+      function applyCk(player, payload) {
+
+        const g = state.game;
+
+        if (g.winner || g.turn !== player) return;
+
+        const other = player === 1 ? 2 : 1;
+
+        const legal = ckAllMoves(g.board, player, g.forcedFrom);
+
+        const mv = legal.find((m) => m.fr === payload.fr && m.fc === payload.fc && m.tr === payload.tr && m.tc === payload.tc);
+
+        if (!mv) return;
+
+
+
+        const piece = g.board[mv.fr][mv.fc];
+
+        g.board[mv.fr][mv.fc] = null;
+
+        g.board[mv.tr][mv.tc] = piece;
+
+        if (mv.cap) g.board[mv.cap[0]][mv.cap[1]] = null;
+
+        const crowned = !piece.k && ((piece.p === 1 && mv.tr === 0) || (piece.p === 2 && mv.tr === 7));
+        if(crowned) piece.k = true;
+
+        sfx.drop();
+
+        state.ckSelected = null;
+
+
+
+        if (mv.cap && !crowned) {
+
+          const more = ckMovesFor(g.board, mv.tr, mv.tc).filter((m) => m.cap);
+
+          if (more.length) {
+
+            g.forcedFrom = [mv.tr, mv.tc];
+
+            g.log = `${pName(player)} captured! Double jump available.`;
+
+            return;
+
+          }
+
+        }
+
+        g.forcedFrom = null;
+
+
+
+        const oppMoves = ckAllMoves(g.board, other);
+
+        if (!oppMoves.length) {
+
+          g.winner = player;
+
+          g.log = `${pName(player)} wins Checkers!`;
+
+          awardWin(player, g.roundId);
+
+        } else {
+
+          g.turn = other;
+
+          g.log = `${pName(player)} moved.` + (mv.cap ? " Piece captured!" : "");
+
+        }
+
+      }
+
+
+
+      function renderCk(mount) {
+
+        const g = state.game;
+
+        const myTurn = !g.winner && g.turn === state.myRole;
+
+        const legal = myTurn ? ckAllMoves(g.board, state.myRole, g.forcedFrom) : [];
+
+        const sel = state.ckSelected;
+
+        const selMoves = sel ? legal.filter((m) => m.fr === sel[0] && m.fc === sel[1]) : [];
+
+
+
+        const board = document.createElement("div");
+
+        board.className = "ck-board";
+
+        for (let r = 0; r < 8; r++) {
+
+          for (let c = 0; c < 8; c++) {
+
+            const sq = document.createElement("button");
+
+            const dark = (r + c) % 2 === 1;
+
+            const mv = selMoves.find((m) => m.tr === r && m.tc === c);
+
+            const isSel = sel && sel[0] === r && sel[1] === c;
+
+            sq.className = "ck-sq " + (dark ? "dark" : "light") + (isSel ? " selected" : "") + (mv ? " hint" + (mv.cap ? " cap" : "") : "");
+
+            const piece = g.board[r][c];
+
+            if (piece) {
+
+              const pd = document.createElement("div");
+
+              pd.className = "ck-piece " + (piece.p === 1 ? "r" : "b");
+
+              pd.textContent = piece.k ? "♛" : "";
+
+              sq.appendChild(pd);
+
+            }
+
+            sq.addEventListener("click", () => {
+
+              if (!myTurn) return;
+
+              if (mv) {
+
+                maybeConfirm("Confirm Move?", mv.cap ? "Jump and capture piece?" : "Move piece here?", () => {
+
+                  dispatchAction("ck", mv);
+
+                });
+
+              } else if (piece && piece.p === state.myRole && legal.some((m) => m.fr === r && m.fc === c)) {
+
+                state.ckSelected = [r, c];
+
+                sfx.tap();
+
+                renderGame();
+
+              } else {
+
+                state.ckSelected = null;
+
+                renderGame();
+
+              }
+
+            });
+
+            board.appendChild(sq);
+
+          }
+
+        }
+
+        mount.appendChild(board);
+
+      }
+
+
+
+      function cpuMoveCk() {
+
+        const g = state.game;
+
+        const legal = ckAllMoves(g.board, 2, g.forcedFrom);
+
+        if (!legal.length) return;
+
+        const caps = legal.filter((m) => m.cap);
+
+        const pick = (caps.length ? caps : legal)[Math.floor(Math.random() * (caps.length ? caps.length : legal.length))];
+
+        applyAction("ck", 2, pick);
+
+      }
+
+
+
+      // ============================================================
+
+      // 7. TIC-TAC-TOE+ (Classic & 3-Mark Fade twist)
+
+      // ============================================================
+
+      function initTtt(roundId) {
+
+        return {
+
+          roundId,
+
+          board: Array(9).fill(0),
+
+          history: { 1: [], 2: [] },
+
+          turn: 1,
+
+          winner: 0,
+
+          winLine: [],
+
+          fade: state.tttFadeRule,
+
+          log: state.tttFadeRule ? "3-Mark Fade ON: your 4th mark erases your oldest!" : "Classic 3-in-a-row."
+
+        };
+
+      }
+
+
+
+      function tttWinLine(b, p) {
+
+        const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+        return lines.find((l) => l.every((i) => b[i] === p)) || null;
+
+      }
+
+
+
+      function applyTtt(player, payload) {
+
+        const g = state.game;
+
+        if (g.winner || g.turn !== player) return;
+
+        const idx = payload.idx;
+        if(!Number.isInteger(idx)||idx<0||idx>8) return;
+
+        if (g.board[idx] !== 0) return;
+
+
+
+        if (g.fade && g.history[player].length >= 3) {
+
+          const old = g.history[player].shift();
+
+          g.board[old] = 0;
+
+        }
+
+        g.board[idx] = player;
+
+        g.history[player].push(idx);
+
+        sfx.drop();
+
+
+
+        const wl = tttWinLine(g.board, player);
+
+        if (wl) {
+
+          g.winner = player;
+
+          g.winLine = wl;
+
+          g.log = `${pName(player)} wins!`;
+
+          awardWin(player, g.roundId);
+
+        } else if (!g.fade && g.board.every((x) => x !== 0)) {
+
+          g.winner = 3;
+
+          g.log = "It's a draw!";
+
+        } else {
+
+          g.turn = player === 1 ? 2 : 1;
+
+          g.log = `${pName(g.turn)}'s turn.`;
+
+        }
+
+      }
+
+
+
+      function renderTtt(mount) {
+
+        const g = state.game;
+
+        const myTurn = !g.winner && g.turn === state.myRole;
+
+        const fadingIdx = g.fade && g.history[g.turn].length === 3 ? g.history[g.turn][0] : -1;
+
+
+
+        const ctrl = document.createElement("div");
+
+        ctrl.className = "controls-row";
+
+        const ft = document.createElement("button");
+
+        ft.className = "icon-btn" + (state.tttFadeRule ? " active" : "");
+
+        ft.textContent = state.tttFadeRule ? "✨ 3-Mark Fade: ON" : "Classic 3×3";
+
+        ft.addEventListener("click", () => {
+
+          if(state.mode === "guest") { sendMsg({type:"RULE",rule:"fade",value:!state.tttFadeRule}); return; }
+          state.tttFadeRule = !state.tttFadeRule;
+
+          sfx.tap();
+
+          startGame("ttt", true);
+
+        });
+
+        ctrl.appendChild(ft);
+
+        mount.appendChild(ctrl);
+
+
+
+        const grid = document.createElement("div");
+
+        grid.className = "ttt-grid";
+
+        for (let i = 0; i < 9; i++) {
+
+          const btn = document.createElement("button");
+
+          const v = g.board[i];
+
+          btn.className = "ttt-cell" + (v === 1 ? " x" : v === 2 ? " o" : "") + (i === fadingIdx ? " fading" : "") + (g.winLine.includes(i) ? " win-glow" : "");
+
+          btn.textContent = v === 1 ? "X" : v === 2 ? "O" : "";
+          btn.setAttribute("aria-label", `Square ${i+1}: ${v===1?"X":v===2?"O":"empty"}`);
+
+          btn.disabled = !myTurn || v !== 0;
+
+          btn.addEventListener("click", () => maybeConfirm("Place mark?", "Lock in this square.", () => dispatchAction("ttt", { idx: i })));
+
+          grid.appendChild(btn);
+
+        }
+
+        mount.appendChild(grid);
+
+      }
+
+
+
+      function cpuMoveTtt() {
+
+        const g = state.game;
+
+        const empty = [];
+
+        for (let i = 0; i < 9; i++) if (g.board[i] === 0) empty.push(i);
+
+        if (!empty.length) return;
+
+        for (const i of empty) {
+
+          const b = g.board.slice(); if(g.fade && g.history[2].length===3) b[g.history[2][0]]=0; b[i]=2;
+          const w = tttWinLine(b, 2);
+
+          if (w) return applyAction("ttt", 2, { idx: i });
+
+        }
+
+        for (const i of empty) {
+
+          const b = g.board.slice(); if(g.fade && g.history[1].length===3) b[g.history[1][0]]=0; b[i]=1;
+          const w = tttWinLine(b, 1);
+
+          if (w) return applyAction("ttt", 2, { idx: i });
+
+        }
+
+        const pick = empty.includes(4) ? 4 : empty[Math.floor(Math.random() * empty.length)];
+
+        applyAction("ttt", 2, { idx: pick });
+
+      }
+
+
+
+      // ============================================================
+
+      // DISPATCH & RENDER ROUTER
+
+      // ============================================================
+
+      function applyAction(gameId, player, payload) {
+
+        if (state.activeGame !== gameId || !state.game || !payload || typeof payload !== "object") return;
+
+        if (gameId === "c4") applyC4(player, payload);
+
+        else if (gameId === "uno") applyUno(player, payload);
+
+        else if (gameId === "fish") applyFish(player, payload);
+
+        else if (gameId === "dom") applyDom(player, payload);
+
+        else if (gameId === "bs") applyBs(player, payload);
+
+        else if (gameId === "ck") applyCk(player, payload);
+
+        else if (gameId === "ttt") applyTtt(player, payload);
+
+
+
+        revision++;
+        renderGame();
+
+        if (state.mode === "host") broadcastState();
+
+        scheduleCpuIfNeeded();
+
+      }
+
+
+
+      function scheduleCpuIfNeeded() {
+
+        clearCpuTimer();
+
+        if (state.mode !== "cpu" || !state.game || state.game.winner) return;
+
+        if (state.activeGame === "bs" && state.game.phase === "setup") return;
+
+        if (state.game.turn !== 2) return;
+
+        cpuTimer = setTimeout(() => {
+
+          if (state.activeGame === "c4") cpuMoveC4();
+
+          else if (state.activeGame === "uno") cpuMoveUno();
+
+          else if (state.activeGame === "fish") cpuMoveFish();
+
+          else if (state.activeGame === "dom") cpuMoveDom();
+
+          else if (state.activeGame === "bs") cpuMoveBs();
+
+          else if (state.activeGame === "ck") cpuMoveCk();
+
+          else if (state.activeGame === "ttt") cpuMoveTtt();
+
+        }, 650);
+
+      }
+
+
+
+      function renderGame() {
+
+        const meta = GAMES.find((x) => x.id === state.activeGame);
+
+        const g = state.game;
+
+        if (!meta || !g) return;
+
+        $("gameEmoji").textContent = meta.emoji;
+
+        $("gameTitle").textContent = meta.title;
+
+        $("gameSubtitle").textContent = `${state.p1Name} (${state.scores.p1}) vs ${state.p2Name} (${state.scores.p2})`;
+
+
+
+        const bar = $("statusBar");
+
+        bar.className = "status-bar";
+
+        if (g.winner) {
+
+          bar.classList.add("win");
+
+          $("statusText").textContent = g.winner === 3 ? "🤝 It's a Draw!" : `🏆 ${pName(g.winner)} wins!`;
+
+          $("turnBadge").textContent = "Tap Rematch to play again";
+
+        } else if (state.activeGame === "bs" && g.phase === "setup") {
+
+          const amR = g.ready[state.myRole];
+
+          if (!amR) bar.classList.add("my-turn");
+
+          $("statusText").textContent = amR ? "Waiting for opponent's fleet…" : "Place Your Fleet";
+
+          $("turnBadge").textContent = amR ? "Locked in" : "Tap grid to place ships";
+
+        } else if (g.turn === state.myRole) {
+
+          bar.classList.add("my-turn");
+
+          $("statusText").textContent = "Your Turn";
+
+          $("turnBadge").textContent = state.confirmMoves ? "Bump Guard ON" : "Tap to play";
+
+        } else {
+
+          $("statusText").textContent = `${pName(g.turn)}'s Turn…`;
+
+          $("turnBadge").textContent = state.mode === "cpu" ? "Thinking…" : "Waiting on phone";
+
+        }
+
+
+
+        const mount = $("gameMount");
+
+        mount.innerHTML = "";
+
+        if (state.activeGame === "c4") renderC4(mount);
+
+        else if (state.activeGame === "uno") renderUno(mount);
+
+        else if (state.activeGame === "fish") renderFish(mount);
+
+        else if (state.activeGame === "dom") renderDom(mount);
+
+        else if (state.activeGame === "bs") renderBs(mount);
+
+        else if (state.activeGame === "ck") renderCk(mount);
+
+        else if (state.activeGame === "ttt") renderTtt(mount);
+
+
+
+        $("gameLog").textContent = g.log || "";
+
+      }
+
+
+
+      // ============================================================
+
+      // BUTTON HOOKS
+
+      // ============================================================
+
+      $("btnHost").addEventListener("click", () => { sfx.tap(); hostRoom(); });
+
+      $("btnJoin").addEventListener("click", () => { sfx.tap(); joinRoom(); });
+
+      $("btnPlayCPU").addEventListener("click", () => { sfx.tap(); startCpuMode(); });
+
+      $("joinCodeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") joinRoom(); });
+
+
+
+      $("btnHomeBrand").addEventListener("click", () => {
+
+        sfx.tap();
+
+        if (state.mode === "none") return;
+
+        returnToLobby();
+
+      });
+
+      $("btnBackLobby").addEventListener("click", () => { sfx.tap(); returnToLobby(); });
+
+      $("btnSwitchGame").addEventListener("click", () => { sfx.tap(); returnToLobby(); });
+
+
+
+      $("btnRematch").addEventListener("click", () => {
+
+        sfx.tap();
+
+        if (state.mode === "guest") sendMsg({ type: "REMATCH" });
+
+        else startGame(state.activeGame, true);
+
+      });
+
+
+
+      $("btnLeaveRoom").addEventListener("click", () => {
+
+        sfx.tap();
+
+        destroyPeer();
+
+        state.mode = "none";
+
+        state.activeGame = null;
+
+        state.game = null;
+
+        updateConnPill();
+
+        switchView("connect");
+
+      });
+
+
+
+      $("btnCopyCode").addEventListener("click", () => {
+
+        const text = state.roomCode;
+
+        if (!text) return;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+
+          navigator.clipboard.writeText(text).then(() => toast(`Copied room code ${text}`)).catch(() => fallbackCopy(text));
+
+        } else {
+
+          fallbackCopy(text);
+
+        }
+
+      });
+
+
+
+      function fallbackCopy(text) {
+
+        const ta = document.createElement("textarea");
+
+        ta.value = text;
+
+        document.body.appendChild(ta);
+
+        ta.select();
+
+        try { if(!document.execCommand("copy")) throw Error("copy failed"); toast(`Copied room code ${text}`); } catch (e) { toast(`Room code: ${text}`); }
+
+        document.body.removeChild(ta);
+
+      }
+
+
+
+      $("btnSound").addEventListener("click", () => {
+
+        sfxOn = !sfxOn;
+
+        $("btnSound").classList.toggle("active", sfxOn);
+
+        $("btnSound").textContent = sfxOn ? "🔊 SFX" : "🔇 Muted";
+
+        if (sfxOn) sfx.tap();
+
+      });
+
+
+
+      $("btnConfirmToggle").addEventListener("click", () => {
+
+        state.confirmMoves = !state.confirmMoves;
+
+        $("btnConfirmToggle").classList.toggle("active", state.confirmMoves);
+
+        toast(state.confirmMoves ? "Bump Guard ON — board moves ask to confirm." : "Bump Guard OFF — instant taps.");
+
+        sfx.tap();
+
+        if (state.activeGame) renderGame();
+
+      });
+
+
+
+      // ============================================================
+
+      // QR CODE DISPLAY & CAMERA SCANNER
+
+      // ============================================================
+
+      let scannerSession = 0;
+      let qrStream = null;
+
+      let qrRaf = null;
+
+
+
+      function buildJoinPayload(code) {
+
+        try {
+
+          if (location.protocol === "http:" || location.protocol === "https:") {
+
+            const u = new URL(location.href);
+
+            u.searchParams.set("room", code);
+
+            return u.toString();
+
+          }
+
+        } catch (e) {}
+
+        return code;
+
+      }
+
+
+
+      function extractRoomCode(raw) {
+
+        if (!raw) return "";
+
+        const txt = String(raw).trim();
+
+        try {
+
+          const u = new URL(txt);
+
+          const qp = u.searchParams.get("room");
+
+          if (qp && /^[A-HJ-NP-Z2-9]{4}$/i.test(qp)) return qp.toUpperCase();
+
+        } catch (e) {}
+
+        const match = txt.toUpperCase().match(/^([A-HJ-NP-Z2-9]{4})$/);
+
+        return match ? match[1] : "";
+
+      }
+
+
+
+      function openHostQR() {
+
+        const code = state.roomCode;
+
+        if (!code || state.mode === "cpu") return;
+
+        const wrap = $("qrCanvasWrap");
+
+        wrap.innerHTML = "";
+
+        $("qrModalCode").textContent = code;
+
+        const payload = buildJoinPayload(code);
+
+        if (typeof qrcode === "function") {
+
+          try {
+
+            const qr = qrcode(0, "M");
+
+            qr.addData(payload);
+
+            qr.make();
+
+            wrap.innerHTML = qr.createSvgTag({ scalable: true, margin: 4 });
+
+          } catch (e) {
+
+            wrap.innerHTML = `<div style="color:#0f172a;font-size:13px;font-weight:700;padding:12px;">Code: ${code}</div>`;
+
+          }
+
+        } else {
+
+          wrap.innerHTML = `<div style="color:#0f172a;font-size:13px;font-weight:700;padding:12px;">QR library offline.<br>Share code: ${code}</div>`;
+
+        }
+
+        $("qrShowModal").classList.add("open");
+
+      }
+
+
+
+      function stopQRScanner() {
+        scannerSession++;
+
+        if (qrRaf) { cancelAnimationFrame(qrRaf); qrRaf = null; }
+
+        if (qrStream) {
+
+          qrStream.getTracks().forEach((t) => t.stop());
+
+          qrStream = null;
+
+        }
+
+        const vid = $("qrVideo");
+
+        if (vid) vid.srcObject = null;
+
+        $("qrScanModal").classList.remove("open");
+
+      }
+
+
+
+      function scanTick() {
+
+        const vid = $("qrVideo");
+
+        const canvas = $("qrWorkCanvas");
+
+        if (!qrStream || !vid || vid.readyState < 2) {
+
+          qrRaf = requestAnimationFrame(scanTick);
+
+          return;
+
+        }
+
+        const w = vid.videoWidth || 320;
+
+        const h = vid.videoHeight || 320;
+
+        canvas.width = w;
+
+        canvas.height = h;
+
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+        ctx.drawImage(vid, 0, 0, w, h);
+
+        const img = ctx.getImageData(0, 0, w, h);
+
+        let found = "";
+
+        if (typeof jsQR === "function") {
+
+          const res = jsQR(img.data, w, h, { inversionAttempts: "dontInvert" });
+
+          if (res && res.data) found = extractRoomCode(res.data);
+
+        }
+
+        if (found) {
+
+          sfx.book();
+
+          stopQRScanner();
+
+          $("joinCodeInput").value = found;
+
+          toast(`Scanned room ${found}! Joining…`);
+
+          joinRoom();
+
+          return;
+
+        }
+
+        qrRaf = requestAnimationFrame(scanTick);
+
+      }
+
+
+
+      async function openQRScanner() {
+        stopQRScanner(); const session = scannerSession;
+
+        $("qrScanStatus").textContent = "Point your camera at the host phone's QR code.";
+
+        $("qrScanModal").classList.add("open");
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+
+          $("qrScanStatus").textContent = "Camera access isn't available in this browser view — type the 4-character code instead.";
+
+          return;
+
+        }
+
+        if (typeof jsQR !== "function") {
+
+          $("qrScanStatus").textContent = "QR scanner library is offline — type the 4-character code instead.";
+
+          return;
+
+        }
+
+        try {
+
+          const stream = await navigator.mediaDevices.getUserMedia({
+
+            video: { facingMode: "environment" },
+
+            audio: false
+
+          });
+
+          if(session !== scannerSession) { stream.getTracks().forEach(t=>t.stop()); return; }
+          qrStream = stream;
+          const vid = $("qrVideo");
+          vid.srcObject = qrStream;
+
+          await vid.play();
+
+          qrRaf = requestAnimationFrame(scanTick);
+
+        } catch (err) {
+
+          if(session !== scannerSession) return;
+          if(qrStream) { qrStream.getTracks().forEach(t=>t.stop()); qrStream=null; }
+          $("qrScanStatus").textContent = "Camera permission blocked or unavailable. Enter the 4-character code manually.";
+
+        }
+
+      }
+
+
+
+      $("btnShowQR").addEventListener("click", () => { sfx.tap(); openHostQR(); });
+
+      $("btnCloseQRShow").addEventListener("click", () => { sfx.tap(); $("qrShowModal").classList.remove("open"); });
+
+      $("btnScanQR").addEventListener("click", () => { sfx.tap(); openQRScanner(); });
+
+      $("btnCloseQRScan").addEventListener("click", () => { sfx.tap(); stopQRScanner(); });
+
+
+
+      // Prefill room code if opened via ?room=ABCD QR link
+
+      try {
+
+        const params = new URLSearchParams(location.search);
+
+        const autoRoom = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+        if (autoRoom.length === 4) {
+
+          $("joinCodeInput").value = autoRoom;
+
+          toast(`Room ${autoRoom} loaded — tap Join!`);
+
+        }
+
+      } catch (e) {}
+
+
+
+
+      let revision = 0, reconnectTimer = null, localName = "Passenger";
+      function escapeHtml(v) { return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+      function readSavedRoom() { try {const c=localStorage.getItem("highway-room"); return /^[A-HJ-NP-Z2-9]{4}$/.test(c)?c:null;} catch {return null;} }
+      function closeMoveModals() { pendingConfirmFn=null; state.pendingWildCardIdx=null; document.querySelectorAll('.modal-backdrop.open').forEach(m=>m.classList.remove('open')); }
+      function guestGame() {
+        if(!state.game) return null;
+        const g=JSON.parse(JSON.stringify(state.game));
+        if(g.hands) g.hands[1]=g.hands[1].map(()=>({hidden:true}));
+        for(const k of ['deck','pond','boneyard']) if(g[k]) g[k]=g[k].map(()=>({hidden:true}));
+        if(state.activeGame==='bs') {g.ships[1]=emptyBsGrid(); g.placements[1]={};}
+        return g;
+      }
+      function queueReconnect() {
+        if(reconnectTimer || !['host','guest'].includes(state.mode)) return;
+        reconnectTimer=setTimeout(()=>{
+          reconnectTimer=null;
+          if(!peer || peer.destroyed) return;
+          if(peer.disconnected) {try {peer.reconnect();} catch {} queueReconnect(); return;}
+          if(state.mode==='guest' && !conn?.open) {if(conn && !conn._hpClosed && Date.now()-conn._hpStarted<12000) {queueReconnect();return;} const old=conn;conn=null;try{old?.close();}catch{} bindConnection(peer.connect(peerIdFor(state.roomCode),{reliable:true})); queueReconnect();}
+        },2000);
+      }
+      document.addEventListener('keydown',e=>{
+        const m=document.querySelector('.modal-backdrop.open'); if(!m)return;
+        if(e.key==='Escape') {if(m.id==='qrScanModal')stopQRScanner(); else {m.classList.remove('open');pendingConfirmFn=null;} }
+        if(e.key==='Tab') {const a=[...m.querySelectorAll('button,input,[tabindex]')].filter(x=>!x.disabled); if(!a.length)return; const i=a.indexOf(document.activeElement); if(e.shiftKey && i<=0){e.preventDefault();a.at(-1).focus();} else if(!e.shiftKey && (i===a.length-1||i<0)){e.preventDefault();a[0].focus();}}
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(m=>{
+        m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label',m.id.replace('Modal','')+' dialog');
+        let prior;
+        new MutationObserver(()=>{if(m.classList.contains('open')){prior=document.activeElement;m.querySelector('button,input')?.focus();}else prior?.focus();}).observe(m,{attributes:true,attributeFilter:['class']});
+      });
+      window.addEventListener('pagehide',stopQRScanner);
+
+      updateConnPill();
+
+    })();
+
+  </script>
+
+</body>
+
+</html>
+
+
