@@ -602,7 +602,7 @@
         </div>
         <div class="grid-strip" id="res-grid"></div>
         <div class="res-actions">
-          <button class="cta-btn" id="btn-copy" type="button">Copy Score</button>
+          <button class="cta-btn" id="btn-copy" type="button">Share</button>
           <button class="cta-btn secondary" id="btn-replay" type="button">Play Again</button>
         </div>
       </div>
@@ -950,12 +950,28 @@
     AudioFX.done(caught / RUN_LENGTH >= 0.7);
     if (caught / RUN_LENGTH >= 0.8 && !matchMedia('(prefers-reduced-motion: reduce)').matches) Confetti.burst();
   }
-  function copyScore() {
+  function scoreText() {
     const caught = marks.filter(m => m === '🟩').length;
     const v = verdict(caught);
     const txt = `Human or Clanker? (${limit === 5 ? 'Brutal' : 'Hard'} Mode) ${v.e} ${v.t}\n${caught}/${rounds.length} · ${score.toLocaleString()} pts\n${marks.join('')}\nhttps://pocketplayroom.com/testing/human-or-clanker/`;
-    const done = () => toast('Score copied!');
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => fallback(txt, done));
+    return txt;
+  }
+  async function shareScore() {
+    const button = $('btn-copy');
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      if (typeof navigator.share === 'function') {
+        try { await navigator.share({title: 'Human or Clanker?', text: scoreText()}); return; }
+        catch (error) { if (error.name === 'AbortError') return; }
+      }
+      await copyScore();
+    } finally { button.disabled = false; }
+  }
+  function copyScore() {
+    const txt = scoreText();
+    const done = () => toast('Score and link copied!');
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt).then(done).catch(() => fallback(txt, done));
     else fallback(txt, done);
   }
   function fallback(txt, cb) {
@@ -1030,7 +1046,7 @@
   $('btn-human').addEventListener('click', () => guess(false));
   $('btn-clanker').addEventListener('click', () => guess(true));
   $('btn-next').addEventListener('click', next);
-  $('btn-copy').addEventListener('click', copyScore);
+  $('btn-copy').addEventListener('click', shareScore);
   $('brand-home').addEventListener('click', () => { stopTimer(); ++loadToken; phase = 'start'; locked = true; AudioFX.tap(); showView('start'); });
   $('btn-speed').addEventListener('click', () => {
     speedMode = !speedMode; AudioFX.tap();
