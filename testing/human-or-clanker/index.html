@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Human or Clanker? — Hard Mode</title>
+<style>
+  :root {
+    --bg: #07090f;
+    --card: rgba(16, 20, 34, 0.84);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f5f7fc;
+    --muted: #939db8;
+    --human: #23e6c8;
+    --clanker: #ff4d6d;
+    --warn: #ffb703;
+    --radius: 20px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at 50% 25%, #000 32%, transparent 82%);
+  }
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(95px);
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-a { width: 380px; height: 380px; background: radial-gradient(circle, #23e6c8, transparent 70%); top: -120px; left: -100px; }
+  .orb-b { width: 420px; height: 420px; background: radial-gradient(circle, #ff4d6d, transparent 70%); bottom: -140px; right: -120px; }
+  #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  .app {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 720px;
+    min-height: 100dvh;
+    padding: 14px 16px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, rgba(35,230,200,0.24), rgba(255,77,109,0.24));
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .brand-name { font-size: 13px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }
+  .brand-mode { font-family: var(--font-mono); font-size: 10px; color: var(--clanker); letter-spacing: 0.1em; font-weight: 800; text-transform: uppercase; }
+  .icon-btn {
+    appearance: none;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    height: 34px;
+    padding: 0 12px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.12); }
+  .icon-btn.muted { color: var(--muted); opacity: 0.7; }
+  .view { display: none; flex-direction: column; flex: 1; }
+  .view.active { display: flex; }
+  /* Start View */
+  .hero {
+    margin: auto 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    border-radius: 26px;
+    padding: 26px 22px 24px;
+    text-align: center;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.52);
+  }
+  .hard-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255,77,109,0.14);
+    border: 1px solid rgba(255,77,109,0.42);
+    color: #ff9eb0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .preview-single {
+    position: relative;
+    max-width: 340px;
+    aspect-ratio: 4 / 3;
+    margin: 0 auto 18px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.42);
+  }
+  .preview-single img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .preview-badge {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(7,9,15,0.8);
+    border: 1px solid rgba(255,255,255,0.22);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+  h1.title {
+    margin: 0 0 8px;
+    font-size: clamp(32px, 7.2vw, 50px);
+    line-height: 0.98;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+  h1.title .t-human { color: var(--human); }
+  h1.title .t-or { color: var(--muted); font-size: 0.5em; margin: 0 8px; vertical-align: middle; }
+  h1.title .t-clanker { color: var(--clanker); text-shadow: 0 0 28px rgba(255,77,109,0.28); }
+  .lead {
+    margin: 0 auto 18px;
+    max-width: 400px;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .speed-toggle {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .speed-toggle.on { border-color: var(--warn); color: var(--warn); background: rgba(255,183,3,0.12); }
+  .cta-btn {
+    appearance: none;
+    width: 100%;
+    max-width: 340px;
+    border: none;
+    border-radius: 16px;
+    padding: 15px 24px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #061012;
+    background: linear-gradient(135deg, #23e6c8, #63f5b8);
+    box-shadow: 0 12px 30px rgba(35,230,200,0.28);
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .cta-btn:hover { filter: brightness(1.06); }
+  .cta-btn:active { transform: scale(0.97); }
+  .cta-btn.secondary {
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: none;
+  }
+  /* Game View */
+  .hud {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pills { display: flex; align-items: center; gap: 7px; }
+  .pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .pill.hot { border-color: var(--warn); color: var(--warn); background: rgba(255,183,3,0.14); }
+  .pill.topic { color: var(--human); border-color: rgba(35,230,200,0.35); background: rgba(35,230,200,0.08); text-transform: uppercase; letter-spacing: 0.08em; }
+  .timer-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+  }
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--human), #7c8cff);
+    transform-origin: left center;
+  }
+  .timer-fill.warn { background: linear-gradient(90deg, var(--warn), #ff8a00); }
+  .timer-fill.danger { background: linear-gradient(90deg, var(--clanker), #ff2a55); }
+  /* Single Stage Image */
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #0e121e;
+    border: 2.5px solid rgba(255,255,255,0.16);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    margin-bottom: 12px;
+    cursor: zoom-in;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .stage-wrap.zoomed { cursor: zoom-out; }
+  .stage-wrap.win { border-color: var(--human); box-shadow: 0 0 0 2px rgba(35,230,200,0.38), 0 20px 50px rgba(35,230,200,0.2); }
+  .stage-wrap.loss { border-color: var(--clanker); box-shadow: 0 0 0 2px rgba(255,77,109,0.4), 0 20px 50px rgba(255,77,109,0.22); animation: shake 0.34s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+  }
+  .stage-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.22s ease;
+    transform-origin: center center;
+  }
+  .stage-wrap.zoomed .stage-img { transform: scale(2); }
+  .zoom-hint {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(7,9,15,0.72);
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(8px);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    pointer-events: none;
+  }
+  .reveal-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px;
+    background: linear-gradient(to top, rgba(7,9,15,0.86) 0%, transparent 48%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+  .stage-wrap.revealed .reveal-overlay { opacity: 1; }
+  .reveal-stamp {
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+  }
+  .reveal-stamp.bot { background: rgba(255,77,109,0.26); border: 1.5px solid var(--clanker); color: #ffd1da; }
+  .reveal-stamp.hum { background: rgba(35,230,200,0.24); border: 1.5px solid var(--human); color: #ccfff6; }
+  /* Answer Buttons */
+  .vote-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .vote-btn {
+    appearance: none;
+    border-radius: 16px;
+    padding: 16px 14px;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s ease, filter 0.15s ease, opacity 0.18s ease;
+    border: 2px solid transparent;
+  }
+  .vote-btn:active:not(:disabled) { transform: scale(0.97); }
+  .vote-btn:disabled { opacity: 0.45; cursor: default; }
+  .vote-btn.hum {
+    background: rgba(35,230,200,0.14);
+    border-color: var(--human);
+    color: var(--human);
+  }
+  .vote-btn.hum:hover:not(:disabled) { background: rgba(35,230,200,0.24); }
+  .vote-btn.bot {
+    background: rgba(255,77,109,0.14);
+    border-color: var(--clanker);
+    color: #ff8fa3;
+  }
+  .vote-btn.bot:hover:not(:disabled) { background: rgba(255,77,109,0.24); }
+  .key-cap {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.12);
+    color: inherit;
+    opacity: 0.85;
+  }
+  /* Feedback Bar */
+  .fb-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(14, 18, 30, 0.94);
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(14px);
+  }
+  .fb-bar.show { display: flex; }
+  .fb-left { display: flex; flex-direction: column; gap: 3px; flex: 1 1 200px; }
+  .fb-title { font-size: 13px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+  .fb-title.win { color: var(--human); }
+  .fb-title.loss { color: var(--clanker); }
+  .fb-note { font-size: 13px; color: #d5dce9; line-height: 1.35; }
+  .fb-next {
+    appearance: none;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #061012;
+    background: linear-gradient(135deg, #23e6c8, #63f5b8);
+    cursor: pointer;
+  }
+  /* Result View */
+  .result-card {
+    margin: auto 0;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 26px;
+    padding: 28px 20px 24px;
+    text-align: center;
+    box-shadow: 0 28px 70px rgba(0,0,0,0.55);
+  }
+  .emblem { font-size: 50px; line-height: 1; margin-bottom: 10px; }
+  .res-title { margin: 0 0 6px; font-size: clamp(26px, 6vw, 38px); font-weight: 900; text-transform: uppercase; }
+  .res-sub { margin: 0 0 18px; font-size: 14px; color: var(--muted); }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 440px;
+    margin: 0 auto 16px;
+  }
+  .stat {
+    padding: 12px 8px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+  }
+  .stat-v { font-family: var(--font-mono); font-size: 21px; font-weight: 900; }
+  .stat-k { font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+  .grid-strip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    max-width: 300px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+  .res-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+  .res-actions .cta-btn { flex: 1 1 160px; max-width: none; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translate(-50%, 16px);
+    background: #14192b;
+    color: var(--text);
+    border: 1px solid rgba(35,230,200,0.5);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 80;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .foot-note {
+    margin-top: auto;
+    padding-top: 12px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: rgba(147,157,184,0.55);
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <canvas id="confetti-canvas"></canvas>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand" id="brand-home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="6" width="16" height="12" rx="4" stroke="#23e6c8" stroke-width="2"/>
+            <circle cx="9.5" cy="12" r="1.5" fill="#23e6c8"/>
+            <circle cx="14.5" cy="12" r="1.5" fill="#ff4d6d"/>
+            <path d="M12 3v3" stroke="#ff4d6d" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Human or Clanker</div>
+          <div class="brand-mode">Hard Mode · Single Image</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="btn-sound" type="button">
+        <span id="sound-icon">🔊</span><span id="sound-label">SFX</span>
+      </button>
+    </header>
+    <!-- START -->
+    <section class="view active" id="view-start">
+      <div class="hero">
+        <span class="hard-pill">⚠ Hard Mode · 18-Scene Vault</span>
+        <div class="preview-single" style="display:grid;place-items:center;background:radial-gradient(circle at 50% 45%, rgba(35,230,200,0.14), rgba(255,77,109,0.08) 55%, #0c101d 100%);">
+          <svg width="74" height="74" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M12 22V14a2 2 0 0 1 2-2h8M42 12h8a2 2 0 0 1 2 2v8M52 42v8a2 2 0 0 1-2 2h-8M22 52h-8a2 2 0 0 1-2-2v-8" stroke="#23e6c8" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="11" stroke="#ff4d6d" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <circle cx="32" cy="32" r="3" fill="#23e6c8"/>
+            <line x1="16" y1="32" x2="48" y2="32" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+          </svg>
+          <span class="preview-badge">10 UNIQUE SCENES PER RUN · NO REPEATS</span>
+        </div>
+        <h1 class="title"><span class="t-human">Human</span><span class="t-or">OR</span><span class="t-clanker">Clanker?</span></h1>
+        <p class="lead">Random 10-scene draw from 18 scenes—never repeated. Unknown mix. Tap to zoom.</p>
+        <div>
+          <button class="speed-toggle" id="btn-speed" type="button">⏱ Timer: 8s (Hard)</button>
+        </div>
+        <button class="cta-btn" id="btn-start" type="button">Play</button>
+      </div>
+    </section>
+    <!-- GAME -->
+    <section class="view" id="view-game">
+      <div class="hud">
+        <div class="hud-row">
+          <div class="pills">
+            <span class="pill" id="hud-round">1/10</span>
+            <span class="pill topic" id="hud-topic">COFFEE</span>
+            <span class="pill" id="hud-streak">🔥 0</span>
+          </div>
+          <div class="pills">
+            <span class="pill" id="hud-timer">8.0s</span>
+            <span class="pill" id="hud-score">0</span>
+          </div>
+        </div>
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+      </div>
+      <div class="stage-wrap" id="stage-wrap" title="Click or tap to zoom 2x">
+        <img class="stage-img" id="stage-img" alt="Inspect image" decoding="async" draggable="false" />
+        <button type="button" id="btn-retry" hidden style="position:absolute;inset:35% 15%;z-index:5">Image unavailable · Tap to retry</button>
+        <span class="zoom-hint" id="zoom-hint">🔍 TAP TO ZOOM</span>
+        <div class="reveal-overlay">
+          <span class="reveal-stamp" id="reveal-stamp"></span>
+        </div>
+      </div>
+      <div class="vote-row">
+        <button class="vote-btn hum" id="btn-human" type="button">
+          <span>✅ Human</span><span class="key-cap">A</span>
+        </button>
+        <button class="vote-btn bot" id="btn-clanker" type="button">
+          <span>🤖 Clanker</span><span class="key-cap">B</span>
+        </button>
+      </div>
+      <div class="fb-bar" id="fb-bar">
+        <div class="fb-left">
+          <span class="fb-title" id="fb-title">CLOCKED IT</span>
+          <span class="fb-note" id="fb-note"></span>
+        </div>
+        <button class="fb-next" id="btn-next" type="button">Next →</button>
+      </div>
+    </section>
+    <!-- RESULT -->
+    <section class="view" id="view-result">
+      <div class="result-card">
+        <div class="emblem" id="res-emblem">🛡️</div>
+        <h2 class="res-title" id="res-title">Human Certified</h2>
+        <p class="res-sub" id="res-sub">Not a single glitch slipped past you.</p>
+        <div class="stats-row">
+          <div class="stat"><div class="stat-v" id="res-acc">8/10</div><div class="stat-k">Caught</div></div>
+          <div class="stat"><div class="stat-v" id="res-score">1,850</div><div class="stat-k">Score</div></div>
+          <div class="stat"><div class="stat-v" id="res-streak">6</div><div class="stat-k">Streak</div></div>
+        </div>
+        <div class="grid-strip" id="res-grid"></div>
+        <div class="res-actions">
+          <button class="cta-btn" id="btn-copy" type="button">Copy Score</button>
+          <button class="cta-btn secondary" id="btn-replay" type="button">Shuffle Again</button>
+        </div>
+      </div>
+    </section>
+    <div class="foot-note">18-scene vault · 10 unique scenes per run · Uniform grain · Zero repeats</div>
+  </main>
+  <div class="toast" id="toast">Copied!</div>
+<script>
+(() => {
+  'use strict';
+  const RUN_LENGTH = 10;
+  const DECK = [
+    // 1. COFFEE
+    { topic: 'COFFEE', isBot: false, src: './images/01_coffee_human.jpg', tell: 'Clean straw alignment and intact spiral loops.' },
+    { topic: 'COFFEE', isBot: true,  src: './images/01_coffee_clanker.jpg', tell: 'Straw shifts sideways inside the cup + warped bottom coil.' },
+    // 2. PIZZA
+    { topic: 'PIZZA',  isBot: false, src: './images/02_pizza_human.jpg', tell: 'Separate round pepperonis and normal cardboard folds.' },
+    { topic: 'PIZZA',  isBot: true,  src: './images/02_pizza_clanker.jpg', tell: 'Two pepperonis fused into a weird figure-8 blob.' },
+    // 3. DOG
+    { topic: 'DOG',    isBot: false, src: './images/03_dog_human.jpg', tell: 'Normal paw pads and straight wooden sofa leg.' },
+    { topic: 'DOG',    isBot: true,  src: './images/03_dog_clanker.jpg', tell: 'Subtle warped claw detail on the raised back paw.' },
+    // 4. SNEAKERS
+    { topic: 'SNEAKERS', isBot: false, src: './images/04_sneakers_human.jpg', tell: 'Matching eyelet counts and clean lace ends.' },
+    { topic: 'SNEAKERS', isBot: true,  src: './images/04_sneakers_clanker.jpg', tell: 'Subtle mismatched eyelets & lace loop merge.' },
+    // 5. DESK
+    { topic: 'DESK',   isBot: false, src: './images/05_desk_human.jpg', tell: 'Charger cord rests naturally; lamp hinges line up.' },
+    { topic: 'DESK',   isBot: true,  src: './images/05_desk_clanker.jpg', tell: 'Extra misaligned strut on the desk lamp arm.' },
+    // 6. NIGHT LOT
+    { topic: 'NIGHT LOT', isBot: false, src: './images/06_night_lot_human.jpg', tell: 'Consistent wheel rims and natural bollard reflections.' },
+    { topic: 'NIGHT LOT', isBot: true,  src: './images/06_night_lot_clanker.jpg', tell: 'Yellow bollard reflection bends oddly on wet asphalt.' },
+    // 7. LOCKER
+    { topic: 'LOCKER', isBot: false, src: './images/07_locker_human.jpg', tell: 'Straight metal vent louvers and normal black dial.' },
+    { topic: 'LOCKER', isBot: true,  src: './images/07_locker_clanker.jpg', tell: 'Warped locker vent louver + mismatched red lock dial.' },
+    // 8. EARBUDS
+    { topic: 'EARBUDS', isBot: false, src: './images/08_earbuds_human.jpg', tell: 'Separate key blades and crisp earbud lid alignment.' },
+    { topic: 'EARBUDS', isBot: true,  src: './images/08_earbuds_clanker.jpg', tell: 'Subtle merged key teeth and slightly off-center hinge.' },
+    // 9. BURGER
+    { topic: 'BURGER', isBot: false, src: './images/09_burger_human.jpg', tell: 'Normal individual fries and cheese under the top bun.' },
+    { topic: 'BURGER', isBot: true,  src: './images/09_burger_clanker.jpg', tell: 'Forked Y-shaped fry + cheese clipping through the bun.' },
+    // 10. SINK
+    { topic: 'SINK',   isBot: false, src: './images/10_sink_human.jpg', tell: 'Matching mirror reflection and straight chrome handles.' },
+    { topic: 'SINK',   isBot: true,  src: './images/10_sink_clanker.jpg', tell: 'Subtly warped right chrome faucet handle curve.' },
+    // 11. BIKE
+    { topic: 'BIKE',   isBot: false, src: './images/11_bike_human.jpg', tell: 'Straight brick mortar lines and clean U-lock contact.' },
+    { topic: 'BIKE',   isBot: true,  src: './images/11_bike_clanker.jpg', tell: 'Wavy bent brick mortar lines right behind the bike seat.' },
+    // 12. CAT
+    { topic: 'CAT',    isBot: false, src: './images/12_cat_human.jpg', tell: 'Even rectangular basket slots and normal whiskers.' },
+    { topic: 'CAT',    isBot: true,  src: './images/12_cat_clanker.jpg', tell: 'Merged wide basket slot + curved loop whisker on left.' },
+    // 13. BUS STOP
+    { topic: 'BUS STOP', isBot: false, src: './images/13_bus_stop_human.jpg', tell: 'Straight vertical shelter frame and solid bench lines.' },
+    { topic: 'BUS STOP', isBot: true,  src: './images/13_bus_stop_clanker.jpg', tell: 'Wavy bent vertical support post behind the bench.' },
+    // 14. CEREAL
+    { topic: 'CEREAL', isBot: false, src: './images/14_cereal_human.jpg', tell: 'Separate oat rings and straight metal spoon handle.' },
+    { topic: 'CEREAL', isBot: true,  src: './images/14_cereal_clanker.jpg', tell: 'Fused figure-8 oat ring + kinked spoon handle.' },
+    // 15. CONTROLLER
+    { topic: 'CONTROLLER', isBot: false, src: './images/15_controller_human.jpg', tell: 'Four clean face buttons and crisp remote layout.' },
+    { topic: 'CONTROLLER', isBot: true,  src: './images/15_controller_clanker.jpg', tell: 'Extra awkwardly clustered face button on the controller.' },
+    // 16. BACKPACK
+    { topic: 'BACKPACK', isBot: false, src: './images/16_backpack_human.jpg', tell: 'Straight front pocket zipper and clean canvas seams.' },
+    { topic: 'BACKPACK', isBot: true,  src: './images/16_backpack_clanker.jpg', tell: 'Subtle wavy front pocket zipper seam distortion.' },
+    // 17. CAR DASH
+    { topic: 'CAR DASH', isBot: false, src: './images/17_car_dash_human.jpg', tell: 'Even vent slats and seated windshield wipers.' },
+    { topic: 'CAR DASH', isBot: true,  src: './images/17_car_dash_clanker.jpg', tell: 'Floating detached wiper blade + warped air vent slat.' },
+    // 18. BASKETBALL
+    { topic: 'BASKETBALL', isBot: false, src: './images/18_basketball_human.jpg', tell: 'Standard connecting rubber rib seams on the ball.' },
+    { topic: 'BASKETBALL', isBot: true,  src: './images/18_basketball_clanker.jpg', tell: 'Extra black rib seam dead-ending across the ball.' }
+  ];
+  const AudioFX = (() => {
+    let ctx = null, on = true;
+    function ensure() {
+      if (!on) return null;
+      if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { ctx = new AC(); } catch { return null; } }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(f, d, type='sine', v=0.1, slide=null, delay=0) {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(v, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02);
+    }
+    return {
+      toggle() { on = !on; if (on) tone(520, 0.08, 'triangle', 0.08); return on; },
+      tap() { tone(440, 0.05, 'sine', 0.06, 520); },
+      win(s) { const b = Math.min(440 + s * 30, 740); tone(b, 0.1, 'triangle', 0.1); tone(b*1.25, 0.14, 'triangle', 0.1, null, 0.06); tone(b*1.5, 0.2, 'sine', 0.09, null, 0.12); },
+      loss() { tone(185, 0.16, 'sawtooth', 0.08, 110); tone(145, 0.24, 'square', 0.05, 85, 0.08); },
+      tick() { tone(880, 0.035, 'sine', 0.035); },
+      done(ok) { ok ? [523,659,784,1046].forEach((f,i)=>tone(f,0.25,'triangle',0.09,null,i*0.07)) : tone(280,0.28,'triangle',0.08,190); }
+    };
+  })();
+  const Confetti = (() => {
+    const c = document.getElementById('confetti-canvas'), ctx = c.getContext('2d');
+    let p = [], raf = null;
+    const resize = () => { c.width = innerWidth; c.height = innerHeight; };
+    addEventListener('resize', resize); resize();
+    function burst() {
+      const cols = ['#23e6c8','#ff4d6d','#ffb703','#7c8cff','#fff'];
+      p = Array.from({length: 85}, (_, i) => ({
+        x: c.width * (0.25 + Math.random()*0.5), y: c.height * 0.35,
+        vx: (Math.random()-0.5)*11, vy: -Math.random()*10 - 3,
+        s: 5 + Math.random()*6, col: cols[i % cols.length],
+        r: Math.random()*6, vr: (Math.random()-0.5)*0.25, life: 1
+      }));
+      if (raf) cancelAnimationFrame(raf);
+      loop();
+    }
+    function loop() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      p.forEach(o => {
+        o.x += o.vx; o.y += o.vy; o.vy += 0.28; o.r += o.vr; o.life -= 0.012;
+        ctx.save(); ctx.globalAlpha = Math.max(0, o.life);
+        ctx.translate(o.x, o.y); ctx.rotate(o.r);
+        ctx.fillStyle = o.col; ctx.fillRect(-o.s/2, -o.s/2, o.s, o.s*0.6); ctx.restore();
+      });
+      p = p.filter(o => o.life > 0 && o.y < c.height + 20);
+      if (p.length) raf = requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height);
+    }
+    return { burst };
+  })();
+  function shuffle(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+  const $ = id => document.getElementById(id);
+  const views = { start: $('view-start'), game: $('view-game'), result: $('view-result') };
+  const showView = name => Object.entries(views).forEach(([k,el]) => el.classList.toggle('active', k === name));
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1900);
+  }
+  let speedMode = false, rounds = [], idx = 0, score = 0, streak = 0, maxStreak = 0, marks = [];
+  let phase = "start", loadToken = 0;
+  let locked = true, rafId = null, startT = 0, limit = 8, lastSec = null;
+  function resetZoom() {
+    $('stage-wrap').classList.remove('zoomed');
+    $('stage-img').style.transformOrigin = '50% 50%';
+    $('zoom-hint').textContent = '🔍 TAP TO ZOOM';
+  }
+  const LAST_KEY = 'pp_hoc_last_variants_v1';
+  function getLastVariants() {
+    try { const map = JSON.parse(localStorage.getItem(LAST_KEY)); return map && typeof map === "object" && !Array.isArray(map) ? map : {}; } catch { return {}; }
+  }
+  function saveLastVariants(map) {
+    try { localStorage.setItem(LAST_KEY, JSON.stringify(map)); } catch {}
+  }
+  function buildUniqueDeck() {
+    const byTopic = {};
+    DECK.forEach(item => {
+      if (!byTopic[item.topic]) byTopic[item.topic] = { human: null, bot: null };
+      if (item.isBot) byTopic[item.topic].bot = item;
+      else byTopic[item.topic].human = item;
+    });
+    const topics = shuffle(Object.keys(byTopic)).slice(0, RUN_LENGTH);
+    const prev = getLastVariants();
+
+    // Truly unfixed mix per run so players cannot count cards; flip each scene vs. last run when stored
+    const selected = topics.map(t => {
+      let pickBot;
+      if (prev[t] === 'bot') pickBot = Math.random() >= 0.72;
+      else if (prev[t] === 'human') pickBot = Math.random() < 0.72;
+      else pickBot = Math.random() < 0.5;
+
+      return pickBot ? byTopic[t].bot : byTopic[t].human;
+    });
+
+    return shuffle(selected);
+  }
+  function startGame() {
+    AudioFX.tap();
+    rounds = buildUniqueDeck();
+    idx = 0; score = 0; streak = 0; maxStreak = 0; marks = [];
+    limit = speedMode ? 5 : 8;
+    showView('game');
+    renderRound();
+  }
+  function stopTimer() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+  // Fetch only the current image and one selected image ahead; never the full vault.
+  const imageCache = new Map();
+  function loadImage(src) {
+    if (imageCache.has(src)) return imageCache.get(src);
+    const promise = new Promise((resolve, reject) => {
+      const image = new Image();
+      const timeout = setTimeout(() => { image.src = ''; reject(new Error('Image timeout')); }, 20000);
+      image.onload = () => { clearTimeout(timeout); resolve(image); };
+      image.onerror = () => { clearTimeout(timeout); reject(new Error('Image unavailable')); };
+      image.src = src;
+    });
+    imageCache.set(src, promise);
+    promise.catch(() => imageCache.delete(src));
+    return promise;
+  }
+  $('btn-retry').addEventListener('click', e => { e.stopPropagation(); renderRound(); });
+
+  function renderRound() {
+    stopTimer(); locked = true; phase = "loading"; lastSec = null;
+    const token = ++loadToken;
+    resetZoom();
+    const r = rounds[idx];
+    $('hud-round').textContent = `${idx + 1}/${rounds.length}`;
+    $('hud-topic').textContent = r.topic;
+    $('hud-score').textContent = score;
+    const st = $('hud-streak');
+    st.textContent = `🔥 ${streak}`;
+    st.classList.toggle('hot', streak >= 3);
+    $('stage-img').style.visibility = 'hidden';
+    $('btn-retry').hidden = true;
+    $('zoom-hint').textContent = 'LOADING…';
+    $('hud-timer').textContent = `${limit.toFixed(1)}s`;
+    $('timer-fill').style.transform = 'scaleX(1)';
+    $('timer-fill').className = 'timer-fill';
+    $('stage-wrap').className = 'stage-wrap';
+    $('reveal-stamp').textContent = '';
+    $('reveal-stamp').className = 'reveal-stamp';
+    $('btn-human').disabled = true;
+    $('btn-clanker').disabled = true;
+    $('fb-bar').classList.remove('show');
+    loadImage(r.src).then(() => {
+      if (token !== loadToken || phase !== 'loading') return;
+      const image = $('stage-img');
+      image.src = r.src;
+      return image.decode().then(() => {
+        // Two frames let the browser paint before starting the timed round.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (token !== loadToken || phase !== 'loading') return;
+          image.style.visibility = 'visible';
+          resetZoom();
+          const history = getLastVariants();
+          history[r.topic] = r.isBot ? 'bot' : 'human';
+          saveLastVariants(history);
+          phase = 'answering'; locked = false;
+          $('btn-human').disabled = $('btn-clanker').disabled = false;
+          startT = performance.now(); tick();
+          if (rounds[idx + 1]) loadImage(rounds[idx + 1].src).catch(() => {});
+        }));
+      });
+    }).catch(() => {
+      if (token !== loadToken || phase !== 'loading') return;
+      $('zoom-hint').textContent = 'DOWNLOAD FAILED';
+      $('btn-retry').hidden = false;
+    });
+  }
+  function tick() {
+    if (locked) return;
+    const elapsed = (performance.now() - startT) / 1000;
+    const rem = Math.max(0, limit - elapsed);
+    const pct = (rem / limit) * 100;
+    $('hud-timer').textContent = `${rem.toFixed(1)}s`;
+    const f = $('timer-fill');
+    f.style.transform = `scaleX(${pct / 100})`;
+    f.className = 'timer-fill' + (pct <= 25 ? ' danger' : pct <= 50 ? ' warn' : '');
+    const s = Math.ceil(rem);
+    if (s <= 3 && s >= 1 && s !== lastSec) { lastSec = s; AudioFX.tick(); }
+    if (rem <= 0) { guess(null); return; }
+    rafId = requestAnimationFrame(tick);
+  }
+  function guess(pickedBot) {
+    if (phase !== 'answering' || locked) return;
+    if (pickedBot !== null && performance.now() - startT >= limit * 1000) pickedBot = null;
+    phase = 'revealed'; locked = true; stopTimer();
+    const r = rounds[idx];
+    const elapsed = Math.min(limit, (performance.now() - startT) / 1000);
+    const ok = pickedBot !== null && pickedBot === r.isBot;
+    let pts = 0;
+    if (ok) {
+      streak++; maxStreak = Math.max(maxStreak, streak);
+      pts = 100 + Math.round(((limit - elapsed) / limit) * 100) + Math.min(streak - 1, 5) * 25;
+      score += pts;
+      AudioFX.win(streak);
+    } else {
+      streak = 0;
+      AudioFX.loss();
+    }
+    marks.push(ok ? '🟩' : (pickedBot === null ? '⏱️' : '🟥'));
+    $('hud-score').textContent = score;
+    const st = $('hud-streak');
+    st.textContent = `🔥 ${streak}`;
+    st.classList.toggle('hot', streak >= 3);
+    $('btn-human').disabled = true;
+    $('btn-clanker').disabled = true;
+    const sw = $('stage-wrap');
+    sw.classList.add('revealed', ok ? 'win' : 'loss');
+    const rs = $('reveal-stamp');
+    rs.textContent = r.isBot ? '🤖 CLANKER' : '✅ HUMAN';
+    rs.className = 'reveal-stamp ' + (r.isBot ? 'bot' : 'hum');
+    const t = $('fb-title');
+    if (ok) { t.textContent = `CLOCKED IT · +${pts}`; t.className = 'fb-title win'; }
+    else if (pickedBot === null) { t.textContent = 'COOKED · TIME UP'; t.className = 'fb-title loss'; }
+    else { t.textContent = r.isBot ? 'FOOLED BY CLANKER' : 'FALSE ALARM · IT WAS REAL'; t.className = 'fb-title loss'; }
+    $('fb-note').textContent = r.tell;
+    $('btn-next').textContent = idx + 1 >= rounds.length ? 'Results →' : 'Next →';
+    $('fb-bar').classList.add('show');
+  }
+  function next() {
+    if (phase !== "revealed") return;
+    phase = "transition";
+    AudioFX.tap();
+    if (idx + 1 >= rounds.length) finish();
+    else { idx++; renderRound(); }
+  }
+  function verdict(caught) {
+    if (caught >= 9) return { e: '🛡️', t: 'Human Certified', s: 'Eagle eyes. Almost zero glitches slipped past you.' };
+    if (caught >= 7) return { e: '🎯', t: 'Slop Detector', s: 'Seriously sharp radar.' };
+    if (caught >= 5) return { e: '⚠️', t: 'Mid Radar', s: 'The subtle edits tripped you up.' };
+    return { e: '🤖', t: 'Clanker Food', s: 'Respectable effort—those glitches are brutal.' };
+  }
+  function finish() {
+    phase = "result"; locked = true;
+    stopTimer();
+    const caught = marks.filter(m => m === '🟩').length;
+    const v = verdict(caught);
+    $('res-emblem').textContent = v.e;
+    $('res-title').textContent = v.t;
+    $('res-sub').textContent = v.s;
+    $('res-acc').textContent = `${caught}/${rounds.length}`;
+    $('res-score').textContent = score.toLocaleString();
+    $('res-streak').textContent = maxStreak;
+    $('res-grid').textContent = marks.join('');
+    showView('result');
+    AudioFX.done(caught >= 7);
+    if (caught >= 8) Confetti.burst();
+  }
+  function copyScore() {
+    const caught = marks.filter(m => m === '🟩').length;
+    const v = verdict(caught);
+    const txt = `Human or Clanker? (${limit === 5 ? 'Brutal' : 'Hard'} Mode) ${v.e} ${v.t}\n${caught}/${rounds.length} · ${score.toLocaleString()} pts\n${marks.join('')}`;
+    const done = () => toast('Score copied!');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => fallback(txt, done));
+    else fallback(txt, done);
+  }
+  function fallback(txt, cb) {
+    const a = document.createElement('textarea'); a.value = txt; a.style.position = 'fixed'; a.style.opacity = '0';
+    document.body.appendChild(a); a.select(); a.setSelectionRange(0, a.value.length); let copied = false; try { copied = document.execCommand('copy'); } catch {} document.body.removeChild(a); if (copied) cb(); else toast('Copy unavailable. Please try again.');
+  }
+  /* Tap-to-zoom inspector */
+  const sw = $('stage-wrap'), si = $('stage-img');
+  sw.addEventListener('click', e => {
+    if (phase !== 'answering' && phase !== 'revealed') return;
+    const rect = sw.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * 100;
+    const py = ((e.clientY - rect.top) / rect.height) * 100;
+    const zoomed = sw.classList.toggle('zoomed');
+    if (zoomed) {
+      si.style.transformOrigin = `${px.toFixed(1)}% ${py.toFixed(1)}%`;
+      $('zoom-hint').textContent = '🔍 ZOOMED 2X · TAP TO RESET';
+    } else {
+      resetZoom();
+    }
+  });
+  sw.addEventListener('mousemove', e => {
+    if (!sw.classList.contains('zoomed')) return;
+    const rect = sw.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * 100;
+    const py = ((e.clientY - rect.top) / rect.height) * 100;
+    si.style.transformOrigin = `${px.toFixed(1)}% ${py.toFixed(1)}%`;
+  });
+  $('btn-start').addEventListener('click', startGame);
+  $('btn-replay').addEventListener('click', startGame);
+  $('btn-human').addEventListener('click', () => guess(false));
+  $('btn-clanker').addEventListener('click', () => guess(true));
+  $('btn-next').addEventListener('click', next);
+  $('btn-copy').addEventListener('click', copyScore);
+  $('brand-home').addEventListener('click', () => { stopTimer(); ++loadToken; phase = 'start'; locked = true; AudioFX.tap(); showView('start'); });
+  $('btn-speed').addEventListener('click', () => {
+    speedMode = !speedMode; AudioFX.tap();
+    $('btn-speed').classList.toggle('on', speedMode);
+    $('btn-speed').textContent = speedMode ? '⚡ Timer: 5s (Brutal)' : '⏱ Timer: 8s (Hard)';
+  });
+  $('btn-sound').addEventListener('click', () => {
+    const on = AudioFX.toggle();
+    $('sound-icon').textContent = on ? '🔊' : '🔇';
+    $('sound-label').textContent = on ? 'SFX' : 'MUTE';
+    $('btn-sound').classList.toggle('muted', !on);
+  });
+  addEventListener('keydown', e => {
+    if (!views.game.classList.contains('active') || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (['a','h','b','c','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+    const k = e.key.toLowerCase();
+    if (!locked) {
+      if (k === 'a' || k === 'h' || e.key === 'ArrowLeft') guess(false);
+      else if (k === 'b' || k === 'c' || e.key === 'ArrowRight') guess(true);
+    } else if (phase === 'revealed' && (k === ' ' || k === 'enter')) { e.preventDefault(); next(); }
+  });
+})();
+</script>
+</body>
+</html>
