@@ -2048,6 +2048,10 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
 .status-bar.my-turn {box-shadow:0 0 0 1px var(--cyan),0 6px 24px #38bdf820;}
 @media(max-width:400px){.app{padding:8px}.card{padding:12px}.table-area{padding:10px}.hand-dock{flex-wrap:wrap;overflow:visible}.playing-card{width:60px;height:88px}.lobby-grid{grid-template-columns:1fr 1fr}.game-tile{padding:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.ck-sq {padding:0;min-width:0;min-height:0;}
+.ck-piece {height:auto;aspect-ratio:1;}
+.hand-dock {flex-wrap:wrap;overflow-x:visible;}
 </style>
 
 </head>
@@ -2278,6 +2282,7 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
 
       <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);">Your Wild card changes the active color.</p>
 
+      <button class="btn-secondary" id="btnCancelWild" style="margin-top:12px">Cancel</button>
       <div class="color-pick-grid">
 
         <button class="cp-btn" style="background:#e11d48;color:#fff;" data-wild="R">Red</button>
@@ -5374,6 +5379,7 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
             btn.className = "bs-cell radar" + (st === "hit" ? " hit" : st === "miss" ? " miss" : "");
 
             btn.textContent = st === "hit" ? "✖" : st === "miss" ? "•" : "";
+            btn.setAttribute("aria-label", `Radar row ${r+1}, column ${c+1}: ${st || "untried"}`);
 
             btn.disabled = !myTurn || !!st;
 
@@ -5677,7 +5683,7 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
             sq.className = "ck-sq " + (dark ? "dark" : "light") + (isSel ? " selected" : "") + (mv ? " hint" + (mv.cap ? " cap" : "") : "");
 
             const piece = g.board[r][c];
-
+            sq.setAttribute("aria-label", `Row ${r+1}, column ${c+1}: ${piece ? (piece.p===1 ? "red" : "black") + (piece.k?" king":" piece") : mv ? (mv.cap?"capture destination":"legal destination") : "empty"}`);
             if (piece) {
 
               const pd = document.createElement("div");
@@ -6368,7 +6374,8 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
 
         const canvas = $("qrWorkCanvas");
 
-        if (!qrStream || !vid || vid.readyState < 2) {
+        if (!qrStream) return;
+        if (!vid || vid.readyState < 2) {
 
           qrRaf = requestAnimationFrame(scanTick);
 
@@ -6424,6 +6431,7 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
 
       async function openQRScanner() {
         stopQRScanner(); const session = scannerSession;
+        setTimeout(()=>{if(session===scannerSession && !qrStream && $("qrScanModal").classList.contains("open")) $("qrScanStatus").textContent="Waiting for camera access. If no permission request appears, cancel and enter the room code.";},8000);
 
         $("qrScanStatus").textContent = "Point your camera at the host phone's QR code.";
 
@@ -6461,7 +6469,7 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
           vid.srcObject = qrStream;
 
           await vid.play();
-
+          if(session !== scannerSession || !qrStream) return;
           qrRaf = requestAnimationFrame(scanTick);
 
         } catch (err) {
@@ -6485,6 +6493,8 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--amber);outlin
       $("btnCloseQRScan").addEventListener("click", () => { sfx.tap(); stopQRScanner(); });
 
 
+
+      $("btnCancelWild").addEventListener("click",()=>{state.pendingWildCardIdx=null;$("wildModal").classList.remove("open");});
 
       // Prefill room code if opened via ?room=ABCD QR link
 
