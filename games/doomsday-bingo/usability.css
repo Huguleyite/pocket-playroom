@@ -14,6 +14,11 @@ body.dim{background:#030605!important}body.dim main{opacity:1}body.dim .square{b
 @media(max-width:600px){.grid,.letters{min-width:600px}.square{font-size:16px;overflow-wrap:anywhere}.square:nth-child(13){font-size:25px}}
 @media print{.swipe-hint{display:none!important}.grid,.letters{min-width:0!important}}
 .fit-hint{display:none}
+.square{isolation:isolate;overflow:hidden}.square-label{position:relative;z-index:1}
+.square.marked:not(:nth-child(13))::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(80%,120px);aspect-ratio:1;background-image:url('emblems.webp');background-size:300% 200%;background-position:var(--emblem-x) var(--emblem-y);opacity:.48;pointer-events:none;filter:drop-shadow(0 0 7px #b4ff6b66)}
+.square.marked .square-label{text-shadow:0 1px 3px #000,1px 0 3px #000,-1px 0 3px #000,0 0 8px #000}
+.square.marked:not(:nth-child(13))::after{z-index:2}
+@media print{.square::before{display:none!important}.square-label{color:black;text-shadow:none!important}}
 body.fit-card .grid,body.fit-card .letters{min-width:0;width:100%}
 body.fit-card .swipe-hint{display:none}
 body.fit-card .fit-hint{display:block;font:14px/1.4 Arial;padding:8px 10px;margin:0;background:#07140b;color:#d2e8c3}
