@@ -15,7 +15,7 @@ body.dim{background:#030605!important}body.dim main{opacity:1}body.dim .square{b
 @media print{.swipe-hint{display:none!important}.grid,.letters{min-width:0!important}}
 .fit-hint{display:none}
 .square{isolation:isolate;overflow:hidden}.square-label{position:relative;z-index:1}
-.square.marked:not(:nth-child(13))::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(80%,120px);aspect-ratio:1;background-image:url('emblems.webp');background-size:300% 200%;background-position:var(--emblem-x) var(--emblem-y);opacity:.48;pointer-events:none;filter:drop-shadow(0 0 7px #b4ff6b66)}
+.square.marked:not(:nth-child(13))::before{content:'';position:relative;left:auto;top:auto;transform:none;width:clamp(40px,7vw,90px);aspect-ratio:1;flex:0 0 auto;margin:0 auto 5px;background-image:url('emblems.webp');background-size:300% 200%;background-position:var(--emblem-x) var(--emblem-y);opacity:1;pointer-events:none;filter:brightness(1.15) drop-shadow(0 0 7px #b4ff6b99)}
 .square.marked .square-label{text-shadow:0 1px 3px #000,1px 0 3px #000,-1px 0 3px #000,0 0 8px #000}
 .square.marked:not(:nth-child(13))::after{z-index:2}
 @media print{.square::before{display:none!important}.square-label{color:black;text-shadow:none!important}}
@@ -28,4 +28,7 @@ body.fit-card .square:nth-child(13){font-size:clamp(18px,3vw,36px)}
 @media print{.fit-hint{display:none!important}}
 @media(max-width:600px){body.fit-card .square{font-family:Arial,sans-serif;font-size:clamp(10px,2.8vw,15px);padding-inline:2px}body.fit-card .square:nth-child(13){font-family:Georgia,serif}}
 @media(min-width:601px) and (max-width:1000px){main.reference-layout{padding-inline:20px}.playbar button{font-size:15px}.square{font-size:clamp(16px,2.3vw,22px);min-height:130px}body.fit-card .square{font-size:clamp(14px,2.1vw,22px);min-height:100px}.letters span{font-size:clamp(34px,5vw,50px)}}
+
+
+.square.marked:not(:nth-child(13)){display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 5px}.square.marked:not(:nth-child(13)) .square-label{display:block;width:100%;padding:4px;background:#030c08ed;border-radius:4px;color:#f0ffdf;line-height:1.2;text-shadow:0 1px 2px #000}.fit-card .square.marked:not(:nth-child(13))::before{width:clamp(38px,8vw,64px)}@media print{.square.marked .square-label{background:white!important;color:black!important}}
 
