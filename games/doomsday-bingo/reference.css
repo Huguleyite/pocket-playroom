@@ -1,0 +1,32 @@
+body{background:#03110b url('nebula.webp') center top/cover fixed no-repeat}
+main.reference-layout{max-width:1120px;padding:55px 34px 28px;display:flex;flex-direction:column}
+header{position:relative;order:0;padding-top:28px}
+header::before{content:'A';position:absolute;top:-58px;left:50%;transform:translateX(-50%) skew(-12deg);font:bold italic 190px Georgia,serif;color:#182d24aa;-webkit-text-stroke:2px #82978c66;z-index:-1}
+header h1{font-family:Impact,'Arial Black',Arial,sans-serif;font-style:italic;font-weight:1000;font-size:clamp(58px,13.3vw,155px);line-height:1;letter-spacing:-.045em;transform:scaleX(.98);margin:0 -10px;background:linear-gradient(115deg,#f8fff7 0%,#82938b 16%,#ecf5ee 27%,#66796e 40%,#fff 52%,#8a9e93 64%,#e6eee7 79%,#586c5e 95%);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(2px 3px 0 #18241c) drop-shadow(0 5px 2px #8cdf48);-webkit-text-stroke:1px #c4d2c7}
+header h2{color:#c0ff75;font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:clamp(19px,4.8vw,48px);letter-spacing:.19em;margin:12px 0 14px;text-shadow:0 0 18px #68c427}
+.disclaimer{display:inline-block;border-block:2px solid #a1e65a;background:#06130bc9;padding:7px 28px;font:italic bold clamp(12px,2.5vw,26px) Arial,sans-serif;color:#eee;letter-spacing:.06em;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%);margin-bottom:22px}
+.card{order:1;padding:0;border-radius:0;border:4px solid #b1bdb0;background:#09120c9c;box-shadow:0 0 0 1px #334d38,0 0 25px #3fbe2422}
+.letters{border-bottom:3px solid #a5b3a3;background:#06110bc9}
+.letters span{font:bold italic clamp(30px,6vw,66px) Georgia,serif;color:#b8ff70;line-height:1.1;padding:6px;border-right:2px solid #9aa995;text-shadow:0 0 12px #91f64b44}
+.letters span:last-child{border:0}
+.grid{gap:0}
+.square{aspect-ratio:1.39;min-height:0;border-radius:0;border:0;border-right:2px solid #a7b5a3;border-bottom:2px solid #a7b5a3;background:#020b07a6;color:#f5f7f0;font:bold clamp(13px,2.8vw,31px)/1.12 Georgia,'Times New Roman',serif;padding:10px 15px;text-shadow:0 2px 3px #000;box-shadow:inset 0 0 0 1px #c2d0bf33}
+.square:nth-child(5n){border-right:0}.square:nth-child(n+21){border-bottom:0}
+.square:hover{background:#15361dc9;box-shadow:inset 0 0 20px #8cfa4433}
+.square:nth-child(13){font:bold italic clamp(19px,3.8vw,43px)/1.04 Georgia,serif;color:#b9ff75;background:radial-gradient(ellipse,#193d0ac9,#05200dd9 65%);text-shadow:0 0 13px #72ff24;box-shadow:inset 0 0 25px #75f82388}
+.square.marked:not(:nth-child(13)){background:#254d20d9;color:#daffad;box-shadow:inset 0 0 0 3px #bbff6f;text-shadow:0 0 8px #90f64c}
+.square.win{background:#49781fcc!important;box-shadow:inset 0 0 0 4px #e4ffbd!important}
+.meta{margin:0;padding:9px 12px;background:#041009b8;font:12px Arial,sans-serif;letter-spacing:.06em}
+.motto{order:2;text-align:center;font:bold italic clamp(16px,3.7vw,38px) Georgia,serif;color:#baff73;border:2px solid #a1e65a;background:#06120bc9;padding:10px 4px;margin:40px -6px 0;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%);text-shadow:0 0 12px #7bda47}
+nav{order:4;margin:18px 0 8px}#status{order:3;margin:16px 0 4px;font-size:15px;background:#07170bc9;border-radius:5px;padding:8px}footer{order:5;margin-top:0}footer p{font-size:14px}button:not(.square){background:#07180de8;border-radius:4px}button.primary{background:#b7e77d}
+.card::after{border-radius:0;inset:-5px;padding:4px}
+@media(max-width:600px){main.reference-layout{padding:40px 10px 20px}header{padding-top:10px}header::before{font-size:120px;top:-35px}header h1{font-size:15vw}header h2{font-size:4.6vw}.disclaimer{padding:6px 13px;margin-bottom:16px}.square{padding:8px 4px;font-size:clamp(11px,2.85vw,17px);aspect-ratio:.93}.letters span{font-size:9vw}.motto{margin:24px 0 0;font-size:3.5vw}.card{border-width:2px}.meta{font-size:10px;padding:8px 5px}nav{gap:6px}nav button{font-size:14px;padding:10px}header h1{-webkit-text-stroke:.5px #c4d2c7}}
+@media print{body{background:#fff!important}main.reference-layout{padding:0}.motto{margin-top:10px}header::before{display:none}.card{break-inside:avoid}.square{font-size:17px}.meta{color:black}.disclaimer{color:#222}#status{display:none}}
+.square{font-size:clamp(13px,2.55vw,28px);padding-inline:8px;overflow-wrap:normal;border-right-width:3px;border-bottom-width:3px;border-color:#b9c5b2;box-shadow:inset 1px 1px 0 #eef4e04d,inset -1px -1px 0 #42553e}
+.square:nth-child(13){background:linear-gradient(#07210c55,#07210caa),url('nebula.webp') 50% 0%/500% auto;color:#c4ff83}
+.motto{font-size:clamp(14px,3vw,32px);white-space:nowrap;letter-spacing:.01em;clip-path:none;border:2px solid #a1e65a;transform:skew(-12deg);margin-inline:4px;box-shadow:0 0 12px #8cef3d55}
+.disclaimer{clip-path:none;border:2px solid #a1e65a;transform:skew(-12deg);box-shadow:0 0 10px #8cef3d33}
+@media(max-width:600px){.square{font-size:clamp(11px,2.8vw,17px);padding-inline:4px;border-right-width:2px;border-bottom-width:2px}.motto{font-size:3.2vw}.disclaimer{font-size:2.5vw}}
+header h1.image-title{background:none;filter:none;transform:none;margin:-35px -12px -8px;line-height:0;-webkit-text-stroke:0}header h1.image-title img{width:100%;height:auto;display:block}header{padding-top:0}header::before{top:-20px;font-size:210px}main.reference-layout{padding-top:15px}
+button:disabled{opacity:.4;cursor:default}button:disabled:hover{border-color:#45604f}
+@media(max-width:600px){header h1.image-title{margin:-5px -5px 0}header::before{top:0;font-size:100px}main.reference-layout{padding-top:12px}}

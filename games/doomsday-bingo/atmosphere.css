@@ -1,0 +1,13 @@
+body{isolation:isolate;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;inset:-25%;pointer-events:none;z-index:-1;filter:blur(45px);will-change:transform;background:radial-gradient(ellipse at 25% 35%,#27854966,transparent 34%),radial-gradient(ellipse at 78% 65%,#58a42f44,transparent 30%),radial-gradient(ellipse at 50% 80%,#14665266,transparent 38%);animation:nebula-drift 34s ease-in-out infinite alternate}
+body::after{opacity:.55;background:radial-gradient(ellipse at 65% 25%,#80bb3844,transparent 30%),radial-gradient(ellipse at 20% 75%,#15865e55,transparent 40%);animation-duration:47s;animation-direction:alternate-reverse}
+@keyframes nebula-drift{from{transform:translate(-3%,-2%) rotate(-8deg) scale(1)}to{transform:translate(5%,4%) rotate(9deg) scale(1.16)}}
+.card{position:relative;isolation:isolate}
+.card::after{content:"";position:absolute;inset:-2px;border-radius:16px;padding:3px;pointer-events:none;background:conic-gradient(from var(--energy-angle),transparent 0deg 255deg,#4fbb4533 280deg,#baff7e 310deg,#f1ffd5 316deg,transparent 322deg);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:energy-stream 12s linear infinite;opacity:0}
+@property --energy-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes energy-stream{0%,48%{opacity:0;--energy-angle:0deg}52%{opacity:1}80%{opacity:1;--energy-angle:720deg}86%,100%{opacity:0;--energy-angle:780deg}}
+body.dim::before,body.dim::after,body.dim .card::after{animation:none;opacity:0}
+@media(prefers-reduced-motion:reduce){body::before,body::after,.card::after{animation:none;will-change:auto}.card::after{display:none}}
+@media print{body::before,body::after,.card::after{display:none}}
+body::before{inset:-6%;background:url('nebula.webp') center center/cover no-repeat;filter:none;opacity:.38;mix-blend-mode:screen;animation-duration:40s}
+body::after{filter:blur(35px);opacity:.25}

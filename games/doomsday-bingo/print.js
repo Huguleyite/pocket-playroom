@@ -1,0 +1,3 @@
+'use strict';
+try{const card=JSON.parse(localStorage.getItem('doomsday-bingo-v1'));if(!card||!Array.isArray(card.cells)||card.cells.length!==25)throw Error();document.getElementById('print-grid').replaceChildren(...card.cells.map((text,i)=>{const cell=document.createElement('div');cell.className='cell'+(card.marks?.[i]?' checked':'');cell.textContent=String(text);return cell}));document.getElementById('print-meta').textContent='CARD '+card.id.toUpperCase()+' · '+(card.locked?'LOCKED':'DRAFT')+' · Unofficial fan game.'}catch{document.getElementById('print-meta').textContent='No saved card found. Return to the game and choose a card first.'}
+document.getElementById('print-now').onclick=()=>window.print();document.getElementById('back').onclick=()=>location.href='./';
