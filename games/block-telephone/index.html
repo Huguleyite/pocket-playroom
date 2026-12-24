@@ -3178,7 +3178,18 @@ function bindAvatarPicker(root) {
 const safeColor = c => COLORS.includes(c) ? c : COLORS[0];
 const decGrid = s => { const g = new Uint8Array(CELLS); if (validGrid(s)) for (let i = 0; i < CELLS; i++) g[i] = (s.charCodeAt(i) - 48) & 15; return g; };
 const countBlocks = g => { let n = 0; for (let i = 0; i < CELLS; i++) if (g[i]) n++; return n; };
-const similarity = (a, b) => { let i = 0, u = 0; for (let k = 0; k < CELLS; k++) { const x = a[k] > 0, y = b[k] > 0; if (x || y) { u++; if (x && y) i++; } } return u ? i / u : 1; };
+const matchScores = (a, b) => {
+  let overlap = 0, union = 0, same = 0;
+  for (let k = 0; k < CELLS; k++) {
+    if (a[k] || b[k]) union++;
+    if (a[k] && b[k]) { overlap++; if (a[k] === b[k]) same++; }
+  }
+  const shape = union ? overlap / union : 1;
+  const color = overlap ? same / overlap : (union ? 0 : 1);
+  return { shape, color, overall: .75 * shape + .25 * color };
+};
+const similarity = (a, b) => matchScores(a, b).overall;
+const scoreDetails = (a, b) => { const s = matchScores(a, b); return `Shape ${Math.round(s.shape * 100)}% · Color ${Math.round(s.color * 100)}%`; };
 const rand4 = () => { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
 const hexRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const RGB = COLORS.map(hexRGB);
@@ -3437,6 +3448,13 @@ function renderVoxels(ctx, W, H, grid, yaw, o = {}) {
     if (L > 0) plane(L, 0.12);
     for (const b of vox) if (b.y >= L) drawVox(b, b.y === L ? 1 : 0.16);
   }
+  const south = proj(0, 0, 5);
+  ctx.save(); ctx.globalAlpha = 1;
+  ctx.font = `800 ${Math.max(10, s * .38)}px system-ui`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const label = 'SOUTH ▼', tw = ctx.measureText(label).width;
+  ctx.fillStyle = '#ffda52'; ctx.fillRect(south[0] - tw / 2 - 5, south[1] - 9, tw + 10, 18);
+  ctx.fillStyle = '#151c32'; ctx.fillText(label, south[0], south[1]); ctx.restore();
 }
 
 /* animation registry */
@@ -3620,6 +3638,7 @@ class Phone {
     if (m.t === 'ROUND' && (!Number.isInteger(m.r) || !Number.isInteger(m.total) || m.r < 0 || m.total < 1 || m.total > MAX_PLAYERS || m.r >= m.total || !Number.isFinite(m.buildMs) || m.buildMs < 0 || m.buildMs > 3600000 || (m.look != null && !validGrid(m.look)) || (m.draft != null && !validGrid(m.draft)))) return;
     if (m.t === 'VOTE' && (!Array.isArray(m.chains) || m.chains.length > MAX_PLAYERS || m.chains.some(c => !c || !validGrid(c.final)))) return;
     switch (m.t) {
+      case 'RESET': this.mode = 'reset'; this.me = null; this.editor = null; this.setScreen('<div class="mid"><h1>New group</h1><p>This game has ended. New players can scan the TV code to join.</p></div>', 'pad'); break;
       case 'ERR': this.setScreen(`<div class="mid"><div class="big">🚧</div><p class="err">${esc(m.msg)}</p></div>`, 'pad'); break;
       case 'WELCOME': this.me = m.me; this.roster = m.players; this.showLobby(); break;
       case 'LOBBY': this.roster = m.players; if (this.mode === 'lobby') this.showLobby(); break;
@@ -3729,7 +3748,9 @@ class Phone {
       ctx.beginPath(); ctx.roundRect(dx * cs + pad, dz * cs + pad, cs - pad * 2, cs - pad * 2, cs * 0.14); ctx.fill();
     }
     ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = `800 ${Math.round(cs * 0.3)}px system-ui`; ctx.textAlign = 'center';
-    ctx.fillText('▼ front', W / 2, H - cs * 0.12);
+    const edge = [[W / 2, H - cs * .12], [cs * .2, H / 2], [W / 2, cs * .35], [W - cs * .2, H / 2]][ed.k & 3];
+    ctx.save(); ctx.translate(edge[0], edge[1]); ctx.rotate([0, Math.PI / 2, 0, -Math.PI / 2][ed.k & 3]);
+    ctx.fillStyle = '#ffda52'; ctx.fillText('SOUTH ▼', 0, 0); ctx.restore();
   }
   bindEditor() {
     const ed = this.editor, el = this.el;
@@ -3964,6 +3985,28 @@ class Host {
     announcer.say('The results are in! Look at the TV.');
     this.phase = 'results'; this.broadcast({ t: 'RESULT' }); this.renderResults();
   }
+  newGroup() {
+    if (!confirm('End this game and remove all players?')) return;
+    announcer.stop(); music.stop('play');
+    const previous = this.players;
+    this.players = []; this.chains = []; this.votes = { faithful: {}, wrong: {} };
+    this.phase = 'lobby'; this.rv = null; this.round = 0; this.N = 0;
+    for (const p of previous) {
+      p.ch.send({ t: 'RESET' });
+      if (p.ch.conn) { p.ch.conn._pl = null; }
+    }
+    this.renderLobby();
+  }
+  addNewGroup() {
+    let button = document.getElementById('new-group');
+    if (!button) {
+      button = document.createElement('button'); button.id = 'new-group';
+      button.className = 'btn alt'; button.textContent = 'New group';
+      button.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:90;font-size:14px;padding:8px 12px';
+      document.body.appendChild(button);
+    }
+    button.onclick = () => this.newGroup();
+  }
   toLobby() {
     announcer.stop();
     this.phase = 'lobby'; this.players = this.players.filter(p => p.connected || this.local);
@@ -4008,6 +4051,7 @@ class Host {
   /* ---- TV screens ---- */
   joinUrl() { return location.href.split('#')[0].split('?')[0] + '?room=' + this.roomId; }
   renderLobby() {
+    this.addNewGroup();
     this.phase = 'lobby'; music.play('setup');
     const isFile = location.protocol === 'file:';
     this.tv.innerHTML = `
@@ -4045,6 +4089,7 @@ class Host {
     this.tv.querySelector('#need').textContent = ok ? '' : `Need at least ${MIN_PLAYERS} players. Scan the code with your phone!`;
   }
   renderRound() {
+    this.addNewGroup();
     sfx.go();
     this.tv.innerHTML = `
       <div class="rvhead"><div class="logo">BLOCK TELEPHONE</div><div class="sub">Round ${this.round + 1} of ${this.N}</div></div>
@@ -4058,6 +4103,7 @@ class Host {
     s.innerHTML = this.players.map(p => `<div class="pcard ${p.submitted ? 'done' : ''} ${p.connected ? '' : 'off'}" style="--bc:${p.color}"><div class="av"><span class="badge">${avatarHTML(p.avatar)}</span></div><div class="nm">${esc(p.name)}</div><div class="st">${!p.connected ? '📵 offline' : p.submitted ? '✔ done' : (this.round > 0 && performance.now() - this.rStart < this.settings.lookMs ? '👀 looking' : '🔨 building')}</div></div>`).join('');
   }
   renderReveal() {
+    this.addNewGroup();
     const rv = this.rv, c = this.chains[rv.chain], N = this.N;
     const first = decGrid(c.builds[0]), last = decGrid(c.builds[N - 1]);
     let tiles = '';
@@ -4066,9 +4112,9 @@ class Host {
       const label = who ? avatarHTML(who.avatar) + ' ' + esc(who.name) : '';
       let sm = '', pct = -1;
       if (shown && k === 0) sm = 'the original';
-      if (shown && k > 0) { pct = Math.round(similarity(decGrid(c.builds[k - 1]), decGrid(c.builds[k])) * 100); sm = `${pct}% match`; }
+      if (shown && k > 0) { pct = Math.round(similarity(decGrid(c.builds[k - 1]), decGrid(c.builds[k])) * 100); sm = `${pct}% match`;  }
       const fresh = rv.step === k + 1 && rv.fresh;
-      tiles += `<div class="tile ${shown ? '' : 'ghost'} ${fresh ? 'pop' : ''}" ${who && shown ? `style="--bc:${who.color}"` : ''}><div class="cv" data-k="${k}">${shown ? '' : '?'}</div><div class="lb">${shown ? label : '&nbsp;'}</div><div class="sm" ${pct >= 0 ? `data-pct="${pct}"` : ''}>${fresh && pct >= 0 ? '0% match' : (sm || '&nbsp;')}</div></div>`;
+      tiles += `<div class="tile ${shown ? '' : 'ghost'} ${fresh ? 'pop' : ''}" ${who && shown ? `style="--bc:${who.color}"` : ''}><div class="cv" data-k="${k}">${shown ? '' : '?'}</div><div class="lb">${shown ? label : '&nbsp;'}</div><div class="sm" ${pct >= 0 ? `data-pct="${pct}"` : ''}>${fresh && pct >= 0 ? '0% match' : (sm || '&nbsp;')}</div>${shown && k > 0 ? '<div class="sm">' + scoreDetails(decGrid(c.builds[k - 1]), decGrid(c.builds[k])) + '</div>' : ''}</div>`;
     }
     const drift = Math.round(similarity(first, last) * 100);
     const verdict = drift >= 80 ? 'Nailed it!' : drift >= 50 ? 'Pretty close!' : drift >= 25 ? 'Wobbly!' : 'Total telephone chaos!';
@@ -4076,7 +4122,7 @@ class Host {
       <div class="rvhead"><div class="logo">THE REVEAL</div><div class="sub">Chain ${rv.chain + 1} of ${N}</div></div>
       <div class="prompt">${rv.step >= 1 ? '“' + esc(c.prompt) + '”' : 'What was the prompt?'}</div>
       <div class="strip" style="--n:${N}">${tiles}</div>
-      <div class="driftline">${rv.step >= N + 1 ? `<span class="vd">${verdict}</span> <span class="dn" data-pct="${drift}" style="color:var(--accent)">${rv.fresh ? 0 : drift}%</span> of the original survived.` : '&nbsp;'}</div>
+      <div class="driftline">${rv.step >= N + 1 ? `<span class="vd">${verdict}</span> <span class="dn" data-pct="${drift}" style="color:var(--accent)">${rv.fresh ? 0 : drift}%</span> overall match. ${scoreDetails(first, last)} · 75% shape + 25% color.` : '&nbsp;'}</div>
       <div class="drift ${rv.step >= N + 1 ? 'on' : ''}"><i class="${drift >= 66 ? 'g' : drift >= 33 ? 'y' : 'r'}" style="--w:${drift}%"></i><span>telephone drift</span></div>
       <div class="tvbtns"><button class="btn" id="nx">${rv.step >= N + 1 ? (rv.chain < N - 1 ? 'Next chain ▶' : 'Vote! ▶') : 'Next ▶'}</button>
         <button class="btn alt" id="au">Auto: ${this.autoReveal ? 'on' : 'off'}</button><span class="sub">Space also advances</span></div>`;
@@ -4109,6 +4155,7 @@ class Host {
     root.querySelectorAll('.cv[data-g]').forEach(cv => { const k = parseInt(cv.dataset.g, 10), isF = cv.dataset.g.endsWith('f'); const ch = this.chains[k]; cv.appendChild(spinCanvas(decGrid(isF ? ch.builds[this.N - 1] : ch.builds[0]), { fit: 11.6 })); });
   }
   renderVote() {
+    this.addNewGroup();
     this.tv.innerHTML = `
       <div class="rvhead"><div class="logo">VOTE TIME</div><div class="sub" id="vn">${this.voteCount()}</div></div>
       <h2 style="margin-top:.2em">Pick two chains on your phone</h2>
@@ -4119,6 +4166,7 @@ class Host {
     this.tv.querySelector('#sr').onclick = () => this.showResults();
   }
   renderResults() {
+    this.addNewGroup();
     const tally = cat => { const t = new Array(this.N).fill(0); Object.values(this.votes[cat]).forEach(c => { t[c]++; }); const mx = Math.max(...t); return { t, mx, win: mx > 0 ? t.map((v, i) => v === mx ? i : -1).filter(i => i >= 0) : [] }; };
     const f = tally('faithful'), w = tally('wrong');
     const card = (title, tl) => {
@@ -4130,7 +4178,7 @@ class Host {
     // biggest drift
     let worst = 0, wv = 2; this.chains.forEach((c, k) => { const s = similarity(decGrid(c.builds[0]), decGrid(c.builds[this.N - 1])); if (s < wv) { wv = s; worst = k; } });
     this.tv.innerHTML = `
-      <div class="rvhead"><div class="logo">RESULTS</div><div class="sub">Biggest drift: “${esc(this.chains[worst].prompt)}” kept only ${Math.round(wv * 100)}% of its shape</div></div>
+      <div class="rvhead"><div class="logo">RESULTS</div><div class="sub">Biggest drift: “${esc(this.chains[worst].prompt)}” kept only ${Math.round(wv * 100)}% overall match</div></div>
       <div class="winners">${card('🎯 Most Faithful', f)}${card('🤪 Most Wonderfully Wrong', w)}</div>
       <div class="tvbtns"><button class="btn" id="again">Play again (same players)</button><button class="btn alt" id="lob">Back to lobby</button></div>`;
     this.mountPairs(this.tv);
