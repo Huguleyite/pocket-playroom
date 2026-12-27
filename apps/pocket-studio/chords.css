@@ -40,3 +40,41 @@
 #phase2-cards .phase2-card strong{overflow:hidden;text-overflow:ellipsis}
 #phase2-tools button:focus-visible,#phase2-cards button:focus-visible{outline:2px solid #4fd1c5;outline-offset:2px}
 #chord-section:has(+ #kbcard:not(.keyboard-collapsed)){border-radius:12px;margin-bottom:14px;border-bottom:1px solid #44516a}
+
+/* The editor uses the available screen instead of a narrow bottom sheet. */
+#phase2-sheet{width:min(1200px,calc(100% - 32px));max-width:none;height:auto;max-height:calc(100dvh - 32px);margin:auto;padding:20px;border-radius:16px;box-shadow:0 16px 60px #000b;font-size:16px}
+.phase2-sheet-head{margin-bottom:16px;gap:16px}
+.phase2-sheet-head h2{font-size:24px}
+#phase2-sheet button,#phase2-sheet select{min-height:44px;font-size:16px}
+#phase2-tabs{gap:10px;margin-bottom:16px;padding-bottom:16px}
+#phase2-tabs button{font-size:16px;padding:8px 12px}
+.phase2-chord-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #46516a}
+.phase2-chord-toolbar>.r{margin:0!important;gap:8px}
+.phase2-chord-toolbar #loopmsg:empty{display:none}
+.phase2-chord-toolbar #loopmsg:not(:empty){flex-basis:100%}
+#phase2-sheet #len{max-width:110px}
+.phase2-chord-workspace{min-width:0}
+#phase2-sheet #chord-editor{padding-top:0;border-top:0;margin-top:20px;min-width:0}
+#phase2-sheet #chord-editor #name{font-size:28px!important}
+#phase2-sheet #chord-editor :is(#state,#notes,#alt),#phase2-sheet .note{font-size:14px!important}
+#phase2-sheet #chord-voicing{font-size:16px;margin-top:20px}
+#phase2-sheet #vrow{gap:8px;margin-top:14px!important}
+#phase2-sheet #vrow{display:flex}
+#phase2-sheet #picker{margin-top:20px;padding-top:16px}
+#phase2-sheet .pl,#phase2-sheet .sub{font-size:14px}
+#phase2-sheet .tiles{gap:10px}
+#phase2-sheet .tile{min-height:60px;padding:8px}
+#phase2-sheet .tile small{font-size:14px}
+#phase2-sheet #pickwrap{min-width:0}
+@media(min-width:900px){
+ #phase2-sheet .phase2-chord-workspace:has(#picker:not([hidden])){display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.8fr);gap:24px;padding-top:20px}
+ #phase2-sheet .phase2-chord-workspace:has(#picker:not([hidden])) #chord-editor{margin:0}
+ #phase2-sheet .phase2-chord-workspace:has(#picker:not([hidden])) #pickwrap{border-left:1px solid #46516a;padding-left:24px}
+ #phase2-sheet #picker{border-top:0;margin:0;padding:0}
+ #phase2-sheet .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:599px){
+ #phase2-sheet{width:calc(100% - 16px);max-height:calc(100dvh - 16px);padding:16px 12px;border-radius:12px}
+ #phase2-tabs{gap:6px}#phase2-tabs button{padding:8px 4px;font-size:14px}
+ #phase2-sheet .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

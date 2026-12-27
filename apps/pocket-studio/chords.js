@@ -18,6 +18,12 @@
   }
   const keyboardLabel=chord.querySelector('#keyboard-toggle').closest('label');
   panels.Keyboard.prepend(keyboardLabel);
+  // Reuse the live controls in a roomy toolbar and responsive two-column workspace.
+  const toolbar=document.createElement('div');toolbar.className='phase2-chord-toolbar';
+  toolbar.append(chord.querySelector('#len').closest('.r'),chord.querySelector('#pick').parentElement,chord.querySelector('#loopmsg'));
+  const workspace=document.createElement('div');workspace.className='phase2-chord-workspace';
+  workspace.append(chord.querySelector('#chord-editor'),chord.querySelector('#pickwrap'));
+  chord.append(toolbar,workspace);
   for(const [name,panel]of Object.entries(panels)){
     sheet.append(panel);panel.hidden=true;
     const button=document.createElement('button');button.type='button';button.textContent=name;
