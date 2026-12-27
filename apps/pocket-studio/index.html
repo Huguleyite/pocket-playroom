@@ -1354,7 +1354,7 @@ beatmaker = createChordiallyBeatmaker({
   start:()=>{if(!play)startPlay();},
   stop:stopPlay,
   changed:()=>{renderFile();dispatchEvent(new CustomEvent('chordially:changed',{detail:{source:'beat'}}));},
-  preset:i=>{S.style=i; S.mute={kick:false,snare:false,hat:false,bass:false};save();},
+  preset:i=>{S.style=i; S.styles[i]=structuredClone(defaults().styles[i]);S.mute={kick:false,snare:false,hat:false,bass:false};save();},
   editBass:()=>{if(window.pocketChords)pocketChords.open('Sound');if($('studio-sound-design'))$('studio-sound-design').open=true;S.shapePart='bass';renderShape();(window.pocketChords?$('studio-sound-design'):$('sounds-section')).scrollIntoView({block:'nearest'});},
   legacy:()=>({bass:rowSteps('bass'),kick:rowSteps('kick'),snare:rowSteps('snare'),hat:rowSteps('hat'),mute:S.mute})
 });
