@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shady Business | Pocket Playroom</title>
+<meta name="description" content="Slide the gold block to the star, but anything in a building's shadow is locked. A free browser puzzle game with 120 levels and a new daily puzzle.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#5a28b4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@900&family=DM+Sans:wght@500;700&display=swap">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<meta property="og:image" content="https://pocketplayroom.com/games/shady-business/cover.png">
+<link rel="stylesheet" href="site.css">
+<script src="../../daily-clock.js"></script>
+<script src="site.js" defer></script>
+<style>
+:root{color-scheme:dark;--a:#8a55e6;--b:#5a28b4;--c:#3a1684;--ink:#fff;--btn:#fff;--btnk:#4a1f9c;--gold:#ffd23f}
+:root.night{--a:#22326f;--b:#111a42;--c:#0b1130;--btn:#30448f;--btnk:#eaf6ff}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:radial-gradient(100% 75% at 15% 25%,var(--a),var(--b) 55%,var(--c));background-attachment:fixed;color:var(--ink);font:500 17px/1.4 "DM Sans",system-ui,sans-serif}
+main{min-height:100%;max-width:980px;margin:auto;padding:14px 12px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+header{display:flex;align-items:center;gap:12px}header svg{width:46px;height:46px}
+h1{font:900 clamp(30px,8vw,44px)/1.05 Outfit,"Trebuchet MS",sans-serif;letter-spacing:-.03em;margin:0}
+#say{margin:0;min-height:50px;display:grid;place-items:center;text-align:center;font-size:18px;max-width:34em}
+canvas{display:block;width:min(100%,calc((100svh - 350px)*1.136));min-width:min(100%,300px);aspect-ratio:1500/1320;touch-action:none;cursor:grab;filter:drop-shadow(0 14px 18px #0007)}
+canvas:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:12px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--btn);color:var(--btnk);font:700 16px "DM Sans",system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#fx{position:fixed;inset:0;width:100%;height:100%;min-width:0;aspect-ratio:auto;pointer-events:none;filter:none;z-index:2}
+#stage{position:relative;width:100%;display:flex;justify-content:center}
+#ban{position:absolute;z-index:3;top:40%;left:50%;width:max-content;max-width:96%;text-align:center;pointer-events:none;opacity:0;font:900 clamp(34px,10vw,68px)/1 Outfit,"Trebuchet MS",sans-serif;letter-spacing:-.03em;color:#ffd23f;-webkit-text-stroke:.2em #2a1259;paint-order:stroke fill;transform:translate(-50%,-50%)}
+.night #ban{color:#fff;-webkit-text-stroke-color:#0b1130}
+#ban.on{animation:ban 3.2s .35s both}
+@keyframes ban{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-6deg)}9%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(-3deg)}15%,80%{opacity:1;transform:translate(-50%,-50%) rotate(-3deg)}100%{opacity:0;transform:translate(-50%,-90%) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){@keyframes ban{0%,85%{opacity:1}100%{opacity:0}}}
+#snd{width:48px;padding:0;display:grid;place-items:center}#snd svg{width:24px;height:24px}#snd[aria-pressed=false] .w,#snd[aria-pressed=true] .m{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(100%,560px)}
+.top b{font:900 20px/1 Outfit,sans-serif;letter-spacing:-.01em}.top span{font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+#say .st{display:flex;justify-content:center;gap:4px;margin-bottom:2px}.star{width:30px;height:30px;fill:#0004;stroke:#fff6;stroke-width:1.2}.star.on{fill:var(--gold);stroke:#c77400}
+#say .star.on{animation:pop .45s cubic-bezier(.3,1.7,.5,1) both}@keyframes pop{0%{transform:scale(0) rotate(-40deg)}}
+button.go{background:var(--gold);color:#3a1684}.night button.go{color:#111a42}
+[hidden]{display:none!important}
+.bar button{padding:0 14px}
+#map{width:100%;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#day{width:100%;max-width:520px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:16px;background:#ffffff24;box-shadow:inset 0 0 0 2px var(--gold)}#day b{font:900 20px/1.15 Outfit,sans-serif;letter-spacing:-.01em}#map #day p{text-align:left;font-size:16px;line-height:1.35;margin-top:3px}#day button{flex:none}
+#map h2{font:900 26px/1.1 Outfit,sans-serif;letter-spacing:-.02em;margin:0;text-align:center}#map p{margin:0;text-align:center}
+#city{width:100%}#city h2{margin:14px 0 10px}#city ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
+@media(min-width:640px){#city ol{grid-template-columns:repeat(5,1fr);gap:16px 14px}}
+#city button{width:100%;padding:0 0 8px;background:linear-gradient(#0000 46%,#ffffff1f 46%);border-radius:14px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+#city img{width:78%;max-width:104px;aspect-ratio:.86;object-fit:contain;object-position:bottom;filter:brightness(.3) saturate(.35);transition:filter .5s}
+#city .lit img{filter:drop-shadow(0 0 10px #ffd23f99)}#city .open img{filter:brightness(.62) saturate(.7)}
+#city .next{outline:3px solid var(--gold);outline-offset:0}
+#city i{font:900 18px/1 Outfit,sans-serif}#city .star{width:17px;height:17px}#city li div{display:flex;height:17px}
+#city button:disabled{cursor:default}#city .pad{height:17px;width:17px;fill:none;stroke:#fff9;stroke-width:2.4}
+@media(prefers-reduced-motion:reduce){#say .star.on{animation:none}}
+#say{height:78px}
+@media(max-width:480px){main{gap:6px;padding:10px 12px 14px}.bar{gap:8px}#say{font-size:17px;line-height:1.3;height:70px}}
+@media(max-width:380px){.bar button{padding:0 11px;font-size:15px}#snd{width:44px!important}}
+</style></head><body><main>
+<nav class="site-nav" aria-label="Pocket Playroom navigation"><a href="../../">Back to Pocket Playroom</a><a href="../../testing/">Testing</a><button id="site-help" aria-haspopup="dialog">Instructions</button></nav>
+<header><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="11" fill="#ffc24a"/><g stroke="#ffc24a" stroke-width="3.500" stroke-linecap="round"><path d="M24 4V8M24 40V44M4 24H8M40 24H44M10 10L13 13M35 35L38 38M10 38L13 35M35 13L38 10"/></g></svg><h1>Shady Business</h1></header>
+<section id="map" hidden aria-label="Level map"><div id="day"><div><b id="dayT"></b><p id="dayS"></p></div><button id="dayGo" class="go">Play</button></div><p id="tally"></p><div id="city"></div><button id="resume" class="go">Keep playing</button></section>
+<div id="play" style="display:contents"><div class="top"><button id="tomap">Map</button><b id="lv"></b><span id="cnt"></span></div>
+<p id="say" role="status"></p>
+<div id="stage"><canvas id="c" width="1500" height="1320" tabindex="0" role="img" aria-label="Puzzle board. Press Space to choose a piece, then the arrow keys to slide it."></canvas><div id="ban" aria-hidden="true"></div></div>
+<div class="bar" id="won" hidden><button id="again">Play again</button><button id="next" class="go">Next level</button></div>
+<div class="bar" id="tools"><button id="undo">Undo</button><button id="reset">Start over</button><button id="hint">Hint</button></div>
+</div><div class="bar"><button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500V14.500H7.500L12 18.500V5.500L7.500 9.500Z" fill="currentColor"/><path class="w" d="M15.500 9.200A4 4 0 0 1 15.500 14.800M18.200 6.500A8 8 0 0 1 18.200 17.500"/><path class="m" d="M16 9.500L21 14.500M21 9.500L16 14.500"/></svg></button><button id="swap">Swap buildings</button><button id="night" aria-pressed="false">Night Play: Off</button></div>
+<footer class="site-footer"><p>Progress stays in this browser. <button id="site-privacy" aria-haspopup="dialog">Progress &amp; privacy</button></p><p id="site-completion" role="status" hidden></p></footer>
+</main>
+<dialog id="site-instructions" aria-labelledby="site-instructions-title"><h2 id="site-instructions-title">How to play Shady Business</h2><ul><li>Slide the gold block to the star.</li><li>Buildings cast shadows to the right. A piece in the shade is locked.</li><li>Move the building to free it.</li><li>Use the fewest slides to earn three stars.</li></ul><button id="site-instructions-close">Got it — Play</button></dialog>
+<dialog id="site-privacy-dialog" aria-labelledby="site-privacy-title"><h2 id="site-privacy-title">Your progress &amp; privacy</h2><p>Progress, stars, daily streaks, Night Play and sound preferences stay in this browser. Clearing this site’s browser data removes them. Another browser or device has separate saves.</p><p>Fonts load from Google Fonts, which receives your IP address and browser request information. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s Privacy Policy</a>.</p><p>The daily puzzle changes at midnight Eastern time.</p><button id="site-privacy-close">Back to game</button></dialog>
+<canvas id="fx" aria-hidden="true"></canvas><script src="levels.js"></script><script src="daily.js"></script><script>
+{
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),N=4,U=312.5,D=.78,ASK='Slide the gold block to the star.',ask=()=>L.stars.length>1?'Slide a gold block to each star.':ASK;
+// Rules. H = how many squares to its right a building shades. A shaded piece is locked, unless its square is lit.
+const H={s:1,t:2,l:3,m:2},MARKS=['cityhall','museum','station','observatory'],LV=SHADY_CHAPTERS.flatMap(c=>c.levels),SAVE='shady-progress';
+let lv=0,L=LV[0],prog={},hinted=false,tip=null,drop=0;try{prog=JSON.parse(localStorage.getItem(SAVE))||{}}catch{}
+// Daily puzzle: use Pocket Playroom's Eastern calendar date.
+const dayNo=()=>{const [year,month,date]=PocketDay.today().split('-').map(Number);return Date.UTC(year,month-1,date)/864e5};
+const DAY0=Date.UTC(2026,11,21)/864e5; // a Monday
+let day=null,streak={};try{streak=JSON.parse(localStorage.getItem('shady-daily'))||{}}catch{}
+const sd=()=>day??lv;
+const dailyOf=n=>{const c=SHADY_DAILY.length,[b,st,lit,best]=SHADY_DAILY[((n-DAY0)%c+c)%c].split('|'),q={board:[0,4,8,12].map(i=>b.slice(i,i+4)),stars:st.split(',').map(Number),best:+best};
+  if(lit)q.lit=lit.split(',').map(Number);
+  q.tip=b.includes('m')?'Landmarks never move, and pieces in their shade are stuck for good.':lit?'Pieces on the glowing square never lock, even in the shade.':'';return q};
+const alive=()=>streak.last>=dayNo()-1?streak.run||0:0;
+const parse=l=>l.board.flatMap((q,r)=>[...q].flatMap((p,c)=>p==='.'?[]:[[p,r,c]]));
+const solved=(q=s)=>L.stars.every(n=>q.some(p=>p[0]==='G'&&p[1]*N+p[2]===n));
+const rate=n=>{const v=n<=L.best?3:n<=L.best+Math.max(2,Math.ceil(L.best*.4))?2:1;return hinted?Math.min(2,v):v};
+const SETS=[['hotel','garden','clock'],['deco','glass','quarter']];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let s=parse(L),past=[],won=false,set=0,sel=0,g=null,shake=null,winT=0,raf=0,night=false;
+try{night=localStorage.getItem('shady-night')==='1'}catch{}
+let pos=s.map(p=>[p[1],p[2]]),dark=s.map(()=>0),thin=[];const I={},T={};
+const isB=k=>s[k][0]in H,art=k=>s[k][0]==='m'?MARKS[(sd()+k)%4]:s[k][0]==='s'?'diner':s[k][0]==='l'?'tower':isB(k)?SETS[(set+(sd()/3|0))%2][(s.slice(0,k).filter(p=>p[0]in H).length+sd())%3]:s[k][0]==='G'?'gold':'piece';
+const by=(k,q=s)=>L.lit?.includes(q[k][1]*N+q[k][2])?-1:q.findIndex((p,i)=>i!==k&&p[0]in H&&p[1]===q[k][1]&&q[k][2]>p[2]&&q[k][2]-p[2]<=H[p[0]]);
+// a landmark never moves, so whatever sits in its shade can never be freed
+const markOf=(k,q=s)=>L.lit?.includes(q[k][1]*N+q[k][2])?-1:q.findIndex((p,i)=>i!==k&&p[0]==='m'&&p[1]===q[k][1]&&q[k][2]>p[2]&&q[k][2]-p[2]<=H.m);
+const at=(r,c)=>s.findIndex(p=>p[1]===r&&p[2]===c);
+const range=(k,a)=>{const o=[0,0];[-1,1].forEach((d,i)=>{for(let n=1;n<N;n++){const q=[s[k][1],s[k][2]];q[a]+=d*n;if(q[a]<0||q[a]>=N||at(...q)>=0)break;o[i]=d*n}});return o};
+const X=c=>750+(c-1.5)*U,Y=r=>680+(r-1.5)*U*D;
+function rect(k){const[r,c]=pos[k],n=art(k),im=I[n],cx=X(c),cy=Y(r);
+  if(s[k][0]==='m'){const w=.98*U,h=w*im.height/im.width;return[cx-w/2,cy+.49*U*D-h,w,h]}
+  if(isB(k)){const w=.93*U,h=w*im.height/im.width;return[cx-w/2,cy+.45*U*D-h,w,h]}
+  const w=.96*U;return[cx-w/2,cy-w*(n==='gold'?.575:.55),w,w]}
+const say=t=>{$('say').textContent=t};
+const load=n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{I[n]=i;const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#2b1d4a';q.fillRect(0,0,i.width,i.height);T[n]=c;ok()};i.onerror=no;i.src=n+'.webp'});
+function stuck(cx,cy){x.fillStyle='#d3263f';x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.arc(cx,cy,32,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.beginPath();x.roundRect(cx-18,cy-6,36,12,3);x.fill()}
+function lock(cx,cy){x.fillStyle='#1c1433e0';x.beginPath();x.arc(cx,cy,33,0,7);x.fill();x.strokeStyle=x.fillStyle='#fff';x.lineWidth=6;x.beginPath();x.moveTo(cx-10,cy);x.lineTo(cx-10,cy-8);x.arc(cx,cy-8,10,Math.PI,0);x.lineTo(cx+10,cy);x.stroke();x.beginPath();x.roundRect(cx-17,cy-3,34,23,4);x.fill()}
+function frame(t){raf=0;let busy=false;
+  s.forEach((p,k)=>{if(!(g&&g.k===k))for(const a of[0,1]){const d=p[a+1]-pos[k][a];if(Math.abs(d)>.003){pos[k][a]+=still?d:d*.3;busy=true}else pos[k][a]=p[a+1]}});
+  const live=s.map((p,k)=>[p[0],Math.round(pos[k][0]),Math.round(pos[k][1])]);
+  s.forEach((p,k)=>{const v=by(k,live)>=0&&!(won&&p[0]==='G')?1:0,d=v-dark[k];if(Math.abs(d)>.01){dark[k]+=still?d:d*.25;busy=true}else dark[k]=v});
+  x.clearRect(0,0,1500,1320);x.drawImage(I[night?'board-night':'board-day'],0,60);
+  x.save();x.beginPath();x.rect(124,192,1252,975);x.clip();
+  s.forEach((p,k)=>{if(p[0]in H){const[r,c]=pos[k],q=I[night?'shadow-night':'shadow-day'];x.drawImage(q,X(c)+.36*U-30,Y(r)-.44*U*D-30,60+(q.width-60)*H[p[0]]/2,q.height)}});x.restore();
+  // street lights: a glow a little wider than the square, so it still shows under a piece
+  for(const n of L.lit||[]){const a=X(n%N),b=Y(n/N|0),z=still?1:1+Math.sin(t/620)*.05;x.save();x.translate(a,b);x.scale(z,z*D);const q=x.createRadialGradient(0,0,U*.3,0,0,U*.78);q.addColorStop(0,'rgba(255,214,90,.95)');q.addColorStop(.55,'rgba(255,206,80,.5)');q.addColorStop(1,'rgba(255,200,70,0)');x.fillStyle=q;x.fillRect(-U,-U,2*U,2*U);x.restore();x.drawImage(I.light,a-200,b-200);if(!still&&!$('play').hidden)busy=true}
+  // stars are drawn over the shadows so they stay bright
+  for(const n of L.stars)x.drawImage(I.star,X(n%N)-200,Y(n/N|0)-200);
+  const e=shake?(t-shake.t)/420:2;if(shake){if(e>=1)shake=null;busy=true}
+  s.map((_,k)=>k).sort((a,b)=>pos[a][0]-pos[b][0]||pos[a][1]-pos[b][1]).forEach(k=>{
+    let[a,b,w,h]=rect(k);if(e<1&&shake?.k===k)a+=Math.sin(e*19)*12*(1-e);
+    if(e<1&&shake?.w===k){const z=1+Math.sin(e*Math.PI)*.07;a-=w*(z-1)/2;b-=h*(z-1);w*=z;h*=z}
+    if(won&&s[k][0]==='G'&&winT){const q=(t-winT)/900;if(q<1){b-=Math.abs(Math.sin(q*Math.PI*2))*70*(1-q);busy=true}}
+    else if(won&&winT&&!still){const q=(t-winT-260-Math.hypot(pos[k][0]-(L.stars[0]/N|0),pos[k][1]-L.stars[0]%N)*110)/480;if(q<1){busy=true;if(q>0)b-=Math.sin(q*Math.PI)*(s[k][0]==='m'?0:44)}}
+    if(g?.k===k)b-=10;
+    if(drop&&s[k][0]!=='m'){const q=Math.min(1,Math.max(0,(t-drop-(pos[k][0]*4+pos[k][1])*22)/260));if(q<1){busy=true;b-=(1-q)**2*150;x.globalAlpha=q}}
+    if(s[k][0]==='l'){const[r,c]=pos[k],near=(y,z)=>Math.abs(y-r+1)<.5&&Math.abs(z-c)<.5,v=!won&&(s.some((p,i)=>near(...pos[i]))||[...L.stars,...L.lit||[]].some(n=>near(n/N|0,n%N)))?1:0,d=v-(thin[k]||0);if(Math.abs(d)>.01){thin[k]=(thin[k]||0)+(still?d:d*.2);busy=true}else thin[k]=v;x.globalAlpha*=1-.35*thin[k]}
+    x.drawImage(I[art(k)],a,b,w,h);x.globalAlpha=1;if(dark[k]>.01&&!(drop&&t-drop<600)){x.globalAlpha=dark[k]*(s[k][0]==='G'?.3:.5);x.drawImage(T[art(k)],a,b,w,h);x.globalAlpha=1}});
+  if(L.stars.length>1&&!won&&!drop)s.forEach((p,k)=>{if(p[0]!=='G'||g?.k===k||!L.stars.includes(p[1]*N+p[2]))return;const[a,b,w]=rect(k),u=a+w*.83,v=b+w*.27;x.fillStyle='#17a34a';x.strokeStyle='#fff';x.lineWidth=7;x.lineCap=x.lineJoin='round';x.beginPath();x.arc(u,v,34,0,7);x.fill();x.stroke();x.lineWidth=10;x.beginPath();x.moveTo(u-15,v+1);x.lineTo(u-4,v+12);x.lineTo(u+16,v-11);x.stroke()});
+  s.forEach((p,k)=>{if(p[0]!=='m'&&dark[k]>.6&&!(drop&&t-drop<600)){const[a,b,w]=rect(k);(g?.k!==k&&markOf(k)>=0?stuck:lock)(a+w/2,p[0]in H?b+44:p[0]==='G'?b+95:b+w*.37)}});
+  if(drop&&t-drop>=600)drop=0;else if(drop)busy=true;
+  if(tip){const[k,r,c]=tip,z=still?0:Math.sin(t/170)*8,[a,b]=[X(pos[k][1]),Y(pos[k][0])-(isB(k)?70:20)],[u,v]=[X(c),Y(r)-10],n=Math.atan2(v-b,u-a);
+    x.strokeStyle='#1c1433';x.fillStyle='#39f0ff';x.lineCap=x.lineJoin='round';
+    const arrow=()=>{x.beginPath();x.moveTo(a,b);x.lineTo(u-Math.cos(n)*50,v-Math.sin(n)*50);x.stroke();x.beginPath();x.moveTo(u,v);x.lineTo(u-Math.cos(n-.5)*(74+z),v-Math.sin(n-.5)*(74+z));x.lineTo(u-Math.cos(n+.5)*(74+z),v-Math.sin(n+.5)*(74+z));x.closePath();x.stroke();x.fill()};
+    x.lineWidth=40;arrow();x.strokeStyle='#39f0ff';x.lineWidth=20;arrow();if(!still)busy=true}
+  if(busy)kick()}
+const kick=()=>{if(!raf&&I['board-night'])raf=requestAnimationFrame(frame)};
+function move(k,a,n){const was=s.map(p=>[...p]);past.push(was);tip=null;s[k][a+1]+=n;const p=s[k];won=solved();play('land',isB(k)?'T':p[0]);if(won){winT=performance.now();party();finish()}else{if(L.lit?.includes(p[1]*N+p[2]))play('sunny');else shadeSound(was,s);const p0=p[0]==='G'&&!L.stars.includes(p[1]*N+p[2])&&markOf(k)>=0;say(p0?"The gold is stuck in a landmark's shade. Undo to get it back.":ask())}count();kick()}
+function finish(){const n=past.length,v=rate(n);
+  if(day!==null){if(!(streak.last>=day)){streak.run=streak.last===day-1?(streak.run||0)+1:1;streak.last=day;streak.stars=0}
+    if(streak.last===day)streak.stars=Math.max(streak.stars||0,v);streak.top=Math.max(streak.top||0,streak.run);try{localStorage.setItem('shady-daily',JSON.stringify(streak))}catch{}}
+  else{const old=prog[lv]||{};prog[lv]={stars:Math.max(v,old.stars||0),slides:Math.min(n,old.slides||99)};save()}
+  $('say').innerHTML='<span><span class="st">'+starRow(v)+'</span>'+(n<=L.best?`${n} slides. That is the fewest possible!`:`${n} slides. It can be done in ${L.best}.`)+(day===null&&hinted&&n<=L.best?' No hints next time for 3 stars.':'')+'</span>';
+  [...$('say').querySelectorAll('.on')].forEach((e,i)=>e.style.animationDelay=.5+i*.22+'s');
+  if(day!==null)$('say').querySelector('span').append(` Streak: ${streak.run} day${streak.run===1?'':'s'}.`);
+  $('next').textContent=day!==null?'Back to the map':lv+1===LV.length?'See your city':lv+1===chOf(lv).to?'Next: '+CH[CH.indexOf(chOf(lv))+1].name:'Next level';$('won').hidden=false;$('tools').hidden=true;window.ShadySite?.complete({day,level:lv,stars:v,slides:n,streak:day!==null?streak.run:0})}
+const starRow=v=>[1,2,3].map(i=>`<svg class="star${i<=v?' on':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.800L15 8.600L22.400 9.300L16.800 14.200L18.500 21.500L12 17.600L5.500 21.500L7.200 14.200L1.600 9.300L9 8.600Z"/></svg>`).join('');
+const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(prog))}catch{}};
+const count=()=>{$('lv').textContent=day!==null?'Daily puzzle':'Level '+(lv+1);$('cnt').textContent=past.length+(past.length===1?' slide':' slides')};
+// Hint: search every position from the current board and return the first slide of a shortest solution.
+function solve(){const code=q=>{const b=Array(16).fill(0);q.forEach(p=>b[p[1]*N+p[2]]='Gcstlm'.indexOf(p[0])+1);let n=0;for(const v of b)n=n*7+v;return n};
+  const seen=new Set([code(s)]);let fr=[[s,null]],n=0;while(fr.length&&seen.size<6e5){const nx=[];for(const[q,first]of fr){const occ=new Set(q.map(p=>p[1]*N+p[2]));for(let k=0;k<q.length;k++){if(q[k][0]==='m'||by(k,q)>=0)continue;for(const[dr,dc]of[[0,1],[0,-1],[1,0],[-1,0]]){let r=q[k][1]+dr,c=q[k][2]+dc;for(;r>=0&&c>=0&&r<N&&c<N&&!occ.has(r*N+c);r+=dr,c+=dc){const w=q.slice();w[k]=[q[k][0],r,c];const h=code(w);if(seen.has(h))continue;seen.add(h);const f=first||[k,r,c];if(solved(w))return f;nx.push([w,f])}}}}fr=nx}return null}
+function no(k){tip=null;const m=s[k][0]==='m',f=markOf(k);play(m?'clunk':'locked');shake=still||m?null:{k,w:f>=0?f:by(k),t:performance.now()};
+  say(m?'That landmark is here to stay. Work around it.':f>=0?"That one is stuck. A landmark's shade never moves.":'That one is in the shade. Move the building that is blocking its sun.');kick()}
+// ---- sound: everything is synthesized, no audio files ----
+let AC=null,out,bus,hum,humG,quiet=false,goldN=0;try{quiet=localStorage.getItem('shady-quiet')==='1'}catch{}
+const wake=()=>{if(quiet)return;if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(!K)return;AC=new K();out=AC.createGain();out.gain.value=.8;const z=AC.createDynamicsCompressor();z.threshold.value=-14;z.ratio.value=5;out.connect(z).connect(AC.destination);
+    const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AC.nz=b;
+    hum=AC.createBufferSource();hum.buffer=b;hum.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.8;humG=AC.createGain();humG.gain.value=0;hum.connect(f).connect(humG).connect(out);hum.start();newBus()}
+  if(AC.state!=='running')AC.resume().catch(()=>{})};
+const newBus=()=>{bus=AC.createGain();bus.connect(out)};
+const tone=(f,at=0,len=.2,v=.2,type='sine',to=f,o=out)=>{const t=AC.currentTime+at,n=AC.createOscillator(),e=AC.createGain();n.type=type;n.frequency.setValueAtTime(f,t);if(to!==f)n.frequency.exponentialRampToValueAtTime(to,t+len);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.006);e.gain.exponentialRampToValueAtTime(.0006,t+len);n.connect(e).connect(o);n.start(t);n.stop(t+len+.03)};
+const puff=(f,at=0,len=.08,v=.2,type='lowpass',o=out)=>{const t=AC.currentTime+at,n=AC.createBufferSource(),q=AC.createBiquadFilter(),e=AC.createGain();n.buffer=AC.nz;q.type=type;q.frequency.value=f;e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0006,t+len);n.connect(q).connect(e).connect(o);n.start(t,Math.random());n.stop(t+len+.03)};
+const bell=(f,at=0,len=.7,v=.16,o=out)=>{tone(f,at,len,v,'sine',f,o);tone(f*2,at,len*.6,v*.35,'sine',f*2,o);tone(f*4.02,at,len*.25,v*.18,'sine',f*4.02,o)};
+const SFX={
+  pick(){tone(620,0,.05,.09,'triangle',760)},
+  land(p){if(p==='T'){tone(150,0,.2,.5,'sine',62);puff(420,0,.09,.3)}else if(p==='G'){bell([659,784,880,1047][goldN++%4],0,.8,.2);tone(240,0,.07,.2,'triangle',150)}else{tone(392,0,.11,.3,'triangle',330);tone(1180,0,.04,.1);puff(1500,0,.03,.12)}},
+  edge(){tone(210,0,.05,.13,'triangle',160)},
+  sunny(){bell(1175,.13,.4,.09);bell(1568,.21,.55,.09)},
+  shady(){tone(330,.13,.24,.1,'triangle',233)},
+  clunk(){tone(96,0,.16,.5,'sine',58);puff(240,0,.07,.3);tone(310,0,.05,.12,'triangle',240)},
+  locked(){tone(150,0,.09,.38,'triangle',110);tone(128,.11,.13,.38,'triangle',92);puff(300,0,.05,.18);puff(300,.11,.05,.18)},
+  undo(){tone(520,0,.11,.16,'triangle',300)},
+  reset(){[660,550,440].forEach((f,i)=>tone(f,i*.055,.1,.14,'triangle',f*.9))},
+  swap(){tone(300,0,.09,.2,'sine',620);tone(420,.08,.1,.18,'sine',840)},
+  night(){(night?[784,587,440]:[440,587,784]).forEach((f,i)=>bell(f,i*.09,.6,.1))},
+  win(){const o=bus;[523,659,784,1047].forEach((f,i)=>{bell(f,.2+i*.1,.6,.2,o);tone(f/2,.2+i*.1,.16,.12,'triangle',f/2,o)});
+    [523,659,784,1047,1319].forEach(f=>bell(f,.66,1.9,.12,o));[131,196,262].forEach(f=>tone(f,.66,1.5,.16,'triangle',f,o));puff(5000,.66,.7,.09,'highpass',o);
+    if(!night)[1568,1760,2093,2349,2637,2093,2637,3136].forEach((f,i)=>bell(f,1.05+i*.11,.4,.045,o))},
+  pop(){puff(2600,0,.13,.28,'bandpass',bus);tone(260,0,.1,.22,'sine',90,bus)},
+  rise(){tone(520,0,.5,.025,'sine',1500,bus)},
+  boom(){tone(120,0,.45,.42,'sine',38,bus);puff(700,0,.5,.26,'lowpass',bus);for(let i=0;i<9;i++)puff(5200,.16+Math.random()*.55,.03,.07,'highpass',bus)}
+};
+const play=(n,...a)=>{if(!quiet&&AC&&!document.hidden&&(AC.state==='running'||n!=='pick'))SFX[n](...a)};
+const glide=v=>{if(AC&&humG)humG.gain.setTargetAtTime(quiet?0:Math.min(.16,v),AC.currentTime,v?.02:.05)};
+let glideT;
+for(const n of['pointerdown','pointerup','keydown','click'])addEventListener(n,wake,true);
+document.addEventListener('visibilitychange',()=>{if(AC&&document.hidden){glide(0);AC.suspend()}});
+// what changed between two boards: did a piece come into the sun, or fall into shade?
+const shadeSound=(a,b)=>{let sun=0,sh=0;b.forEach((_,k)=>{const x=by(k,a)>=0,y=by(k,b)>=0;if(x&&!y)sun++;if(!x&&y)sh++});if(sun)play('sunny');else if(sh)play('shady')};
+// ---- the win: confetti and sunrays by day, fireworks by night ----
+const fx=$('fx'),fc=fx.getContext('2d'),ban=$('ban');let bits=[],cues=[],fxRaf=0,fx0=0,fxL=0,sunAt=null;
+const R=(a,b)=>a+Math.random()*(b-a),COL=['#ffd23f','#ffffff','#b690ff','#39d6ee','#ff7ac6','#7cf29a'];
+const stopParty=()=>{bits=[];cues=[];sunAt=null;ban.className='';cancelAnimationFrame(fxRaf);fxRaf=0;fc.clearRect(0,0,fx.width,fx.height);if(AC&&bus){const b=bus;b.gain.setTargetAtTime(0,AC.currentTime,.04);setTimeout(()=>b.disconnect(),400);newBus()}};
+const starXY=(n=L.stars[0])=>{const b=cv.getBoundingClientRect(),z=b.width/1500;return[b.left+X(n%N)*z,b.top+(Y(n/N|0)-40)*z]};
+const toss=(n,px,py,ang,spread,lo,hi)=>{for(let i=0;i<n;i++){const a=ang+R(-spread,spread),v=R(lo,hi);bits.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:620,dr:1.5,r:R(0,6),vr:R(-7,7),w:R(6,11),c:COL[i%6],k:i%9===0?'pp':i%4===0?'star':'chip',life:R(2.2,3.4),t:0,ph:R(0,6)})}};
+const burst=(px,py)=>{const c=COL[Math.random()*6|0],c2=COL[Math.random()*6|0];for(let i=0;i<54;i++){const a=i/54*Math.PI*2+R(-.05,.05),v=R(110,300);bits.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:95,dr:1.7,c:i%3?c:c2,k:'spark',life:R(.9,1.6),t:0})}play('boom')};
+const PUN=[['Made in the shade!','Right place, bright time!','Sunny side up!','Throwing shade!','Bright idea!'],['Moonlighting pays!','Nailed the night shift!','Star quality!','Lights, please!','Neon genius!']];
+const party=()=>{stopParty();ban.textContent=PUN[+night][sd()%5];void ban.offsetWidth;ban.className='on';play('win');if(still)return;
+  const W=innerWidth,H=innerHeight,z=Math.min(devicePixelRatio||1,2);fx.width=W*z;fx.height=H*z;fc.setTransform(z,0,0,z,0,0);const[sx,sy]=starXY();
+  if(night){cues=[.45,.85,1.25,1.7,2.05,2.4,2.55].map((t,i)=>[t,()=>{const px=W*[.25,.76,.5,.16,.84,.38,.64][i],py=H*R(.1,.34);bits.push({x:px+R(-30,30),y:H,tx:px,ty:py,k:'rocket',t:0,life:.5,sx0:px,c:'#ffe9a8'});play('rise')}])
+    for(const n of L.stars)toss(26,...starXY(n),-Math.PI/2,1.5,160,420)}
+  else{sunAt=[sx,sy];cues=[[.18,()=>{for(const n of L.stars)toss(60/L.stars.length,...starXY(n),-Math.PI/2,1.7,200,560);play('pop')}],[.7,()=>{toss(46,0,H*.8,-1.05,.3,520,980);play('pop')}],[.95,()=>{toss(46,W,H*.8,-Math.PI+1.05,.3,520,980);play('pop')}]]}
+  fx0=fxL=performance.now();fxRaf=requestAnimationFrame(fxFrame)};
+const starPath=(r)=>{fc.beginPath();for(let i=0;i<10;i++){const q=i%2?r*.45:r,n=i*Math.PI/5-Math.PI/2;fc.lineTo(Math.cos(n)*q,Math.sin(n)*q)}fc.closePath();fc.fill()};
+function fxFrame(now){const T0=(now-fx0)/1000,dt=Math.min(.04,Math.max(0,(now-fxL)/1000));fxL=now;fc.clearRect(0,0,innerWidth,innerHeight);
+  while(cues.length&&cues[0][0]<=T0)cues.shift()[1]();
+  if(sunAt&&T0<2.8){const a=Math.min(1,T0/.3)*Math.min(1,(2.8-T0)/.9)*.3,r=Math.max(innerWidth,innerHeight)*.55,gr=fc.createRadialGradient(...sunAt,10,...sunAt,r);gr.addColorStop(0,`rgba(255,226,120,${a})`);gr.addColorStop(1,'rgba(255,226,120,0)');fc.fillStyle=gr;for(let i=0;i<12;i++){const n=i*Math.PI/6+T0*.35;fc.beginPath();fc.moveTo(...sunAt);fc.arc(...sunAt,r,n,n+.24);fc.fill()}}
+  const add=[];
+  bits=bits.filter(p=>{p.t+=dt;if(p.t>=p.life){if(p.k==='rocket')add.push(p);return false}
+    if(p.k==='rocket'){const q=1-(1-p.t/p.life)**2,ox=p.x,Y0=innerHeight,y=Y0+(p.ty-Y0)*q,y2=y+34*(1-p.t/p.life)+8;fc.strokeStyle=p.c;fc.lineWidth=3;fc.lineCap='round';fc.globalAlpha=.9;fc.beginPath();fc.moveTo(p.tx,y2);fc.lineTo(p.tx,y);fc.stroke();fc.globalAlpha=1;return true}
+    const f=Math.exp(-p.dr*dt);p.vx*=f;p.vy=p.vy*f+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const u=p.t/p.life;
+    if(p.k==='spark'){fc.globalAlpha=(1-u)**1.2;fc.strokeStyle=p.c;fc.lineWidth=3.4;fc.lineCap='round';fc.beginPath();fc.moveTo(p.x,p.y);fc.lineTo(p.x-p.vx*.055,p.y-p.vy*.055);fc.stroke()}
+    else{p.r+=p.vr*dt;fc.globalAlpha=Math.min(1,(1-u)*4);fc.save();fc.translate(p.x+Math.sin(p.t*4+p.ph)*5,p.y);fc.rotate(p.r);fc.fillStyle=p.c;if(p.k==='pp')fc.drawImage(I.piece,-13,-13,26,26);else if(p.k==='star'){fc.fillStyle='#ffd23f';starPath(p.w)}else{fc.scale(1,Math.cos(p.t*7+p.ph));fc.fillRect(-p.w/2,-p.w*.35,p.w,p.w*.7)}fc.restore()}
+    fc.globalAlpha=1;return p.y<innerHeight+60});
+  add.forEach(p=>burst(p.tx,p.ty));
+  if(bits.length||cues.length||(sunAt&&T0<2.8))fxRaf=requestAnimationFrame(fxFrame);else{fxRaf=0;fc.clearRect(0,0,innerWidth,innerHeight)}}
+addEventListener('resize',()=>{if(fxRaf)stopParty()});
+const pt=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*1500/b.width,(e.clientY-b.top)*1320/b.height]};
+cv.onpointerdown=e=>{if(won||!I['board-night'])return;const[a,b]=pt(e),k=s.map((_,k)=>k).sort((i,j)=>s[j][1]-s[i][1]).find(k=>{const[l,t,w,h]=rect(k),i=isB(k)?0:w*.05,o=s[k][0]==='l'&&at(s[k][1]-1,s[k][2])>=0?h-.95*U*D:isB(k)?0:w*.17;return a>l+i&&a<l+w-i&&b>t+o&&b<t+h-o});
+  if(k===undefined)return;sel=k;if(s[k][0]==='m'||by(k)>=0)return no(k);g={k,a,b,ax:-1,n:0,px:e.clientX,py:e.clientY};play('pick');try{cv.setPointerCapture(e.pointerId)}catch{}kick()};
+cv.onpointermove=e=>{if(!g)return;const[a,b]=pt(e),d=[(b-g.b)/(U*D),(a-g.a)/U];if(g.ax<0){if(Math.hypot(e.clientX-g.px,e.clientY-g.py)<7)return;g.ax=Math.abs(d[1])>Math.abs(d[0])?1:0;g.r=range(g.k,g.ax)}
+  const was=g.n;g.n=Math.max(g.r[0],Math.min(g.r[1],d[g.ax]));const v=Math.abs(g.n-was);if(v>.002){glide(.05+v*.9);clearTimeout(glideT);glideT=setTimeout(glide,70,0)}if(v&&g.n&&(g.n===g.r[0]||g.n===g.r[1]))play('edge');
+  pos[g.k]=[s[g.k][1],s[g.k][2]];pos[g.k][g.ax]+=g.n;kick()};
+const end=()=>{if(!g)return;glide(0);const q=g;g=null;const n=Math.round(q.n);if(n)return move(q.k,q.ax,n);if(q.ax<0){const o=[];[0,1].forEach(a=>range(q.k,a).forEach(r=>r&&o.push([a,r])));if(o.length===1)return move(q.k,...o[0]);say(o.length?'Drag it the way you want it to go.':'No room to slide that one yet.')}kick()};
+cv.onpointerup=end;cv.onpointercancel=end;
+cv.onkeydown=e=>{if(e.key===' '){e.preventDefault();sel=(sel+1)%s.length;say(`${{G:'Gold block',c:'White piece',m:'Landmark'}[s[sel][0]]||'Building'} chosen, row ${s[sel][1]+1}, column ${s[sel][2]+1}${by(sel)>=0?', in the shade':''}.`)}
+  const d={ArrowUp:[0,0],ArrowDown:[0,1],ArrowLeft:[1,0],ArrowRight:[1,1]}[e.key];if(!d||won)return;e.preventDefault();if(s[sel][0]==='m'||by(sel)>=0)return no(sel);const r=range(sel,d[0])[d[1]];if(r)move(sel,d[0],Math.sign(r))};
+$('undo').onclick=()=>{if(past.length){s=past.pop();won=false;tip=null;stopParty();play('undo');say(ask());count();kick()}else say('Nothing to undo yet. '+ASK)};
+const fresh=()=>{s=parse(L);past=[];won=false;tip=null;goldN=0;stopParty();$('won').hidden=true;$('tools').hidden=false;say(L.tip||ask());count();kick()};
+$('reset').onclick=$('again').onclick=()=>{fresh();hinted=false;play('reset')};
+const open=n=>{day=null;lv=n;try{localStorage.setItem('shady-at',n)}catch{}L=LV[n];begin()};
+const openDaily=()=>{day=dayNo();L=dailyOf(day);begin()};
+const begin=()=>{window.ShadySite?.begin();s=parse(L);thin=[];pos=s.map(p=>[p[1],p[2]]);dark=s.map((_,k)=>+(by(k)>=0));sel=s.findIndex(p=>p[0]==='G');hinted=false;g=null;drop=still?0:performance.now();$('map').hidden=true;$('play').hidden=$('swap').hidden=false;fresh();scrollTo(0,0)};
+const CH=[];SHADY_CHAPTERS.reduce((a,c)=>(CH.push({name:c.name,from:a,to:a+c.levels.length}),a+c.levels.length),0);
+const chOf=i=>CH.find(c=>i<c.to);
+const upTo=(c=chOf(lv))=>{for(let i=c.from;i<c.to;i++)if(!prog[i])return i;return c.to};
+const openLv=i=>i<=upTo(chOf(i))+2;
+// where Keep playing goes: the next dark building in this chapter, then anywhere, then the start
+const goOn=()=>{const n=upTo();if(n<chOf(lv).to)return n;const m=LV.findIndex((_,i)=>!prog[i]);return m<0?0:m};
+function today(){const n=dayNo(),done=streak.last>=n,a=alive();$('dayT').textContent='Daily puzzle: '+new Date(n*864e5).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'});
+  $('dayS').textContent=done?`Done, ${streak.stars||1} of 3 stars. Streak: ${a} day${a===1?'':'s'}. New puzzle at midnight Eastern.`:a?`Streak: ${a} day${a===1?'':'s'}. Play today to keep it going.`:'One new board every day.';$('dayGo').textContent=done?'Play again':'Play'}
+function city(){today();stopParty();const u=goOn(),done=Object.keys(prog).length,st=Object.values(prog).reduce((a,p)=>a+p.stars,0),all=SETS.flat();
+  $('tally').textContent=done===LV.length?`The whole city is lit up! ${st} of ${LV.length*3} stars.`:done?`${done} of ${LV.length} buildings lit. ${st} of ${LV.length*3} stars.`:'Clear a level to turn on its lights.';
+  $('city').innerHTML=CH.map((c,n)=>`<h2>${c.name}</h2><ol>`+LV.slice(c.from,c.to).map((_,j)=>{const i=c.from+j,p=prog[i],o=openLv(i),im=n===5?[MARKS[0],all[1],MARKS[1],'diner',MARKS[2],all[4],MARKS[3],'tower']:n?[...all.slice(0,3),'diner',...all.slice(3),'tower']:all;return`<li><button data-i="${i}" class="${p?'lit':o?'open':''}${i===u?' next':''}" ${o||p?'':'disabled'} aria-label="Level ${i+1}, ${p?p.stars+' stars':o?'not cleared yet':'locked'}"><img src="${im[j%im.length]}.webp" alt=""><i>${i+1}</i>${p||o?`<div>${starRow(p?.stars||0)}</div>`:'<svg class="pad" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8A4 4 0 0 1 16 8V11"/></svg>'}</button></li>`}).join('')+'</ol>').join('');
+  $('play').hidden=$('swap').hidden=true;$('map').hidden=false;$('resume').textContent=done===LV.length?'Play from the top':done?'Keep playing':'Start';scrollTo(0,0);if(day===null&&chOf(lv).from)$('city').querySelectorAll('h2')[CH.indexOf(chOf(lv))].scrollIntoView()}
+$('city').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){play('swap');open(+b.dataset.i)}};
+$('resume').onclick=()=>{play('swap');open(goOn())};
+$('tomap').onclick=()=>{play('undo');city()};
+$('dayGo').onclick=()=>{play('swap');openDaily()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('map').hidden)today()});
+$('next').onclick=()=>{play('swap');day===null&&lv+1<LV.length?open(lv+1):city()};
+$('hint').onclick=()=>{if(won)return;const f=solve();if(!f)return say('No way through from here. Undo a slide or start over.');hinted=true;tip=f;sel=f[0];play('sunny');say('Try the arrow. Hints cap this try at 2 stars.');kick()};
+$('swap').onclick=()=>{set=1-set;play('swap');kick()};
+const mode=()=>{document.documentElement.classList.toggle('night',night);$('night').textContent='Night Play: '+(night?'On':'Off');$('night').setAttribute('aria-pressed',night);kick()};
+$('night').onclick=()=>{night=!night;play('night');try{localStorage.setItem('shady-night',night?1:0)}catch{}mode();window.ShadySite?.publishNight(night)};
+const sndUI=()=>$('snd').setAttribute('aria-pressed',!quiet);
+$('snd').onclick=()=>{quiet=!quiet;try{localStorage.setItem('shady-quiet',quiet?1:0)}catch{}if(quiet){glide(0);if(out)out.gain.value=0}else{wake();if(out)out.gain.value=.8;play('swap')}sndUI()};sndUI();
+try{lv=Math.min(LV.length-1,+localStorage.getItem('shady-at')||0)}catch{}
+open(goOn());
+mode();
+addEventListener('shady:site-ready',()=>window.ShadySite.connectNight(value=>{night=value;try{localStorage.setItem('shady-night',night?1:0)}catch{}mode()},night),{once:true});
+Promise.all(['board-day','board-night','shadow-day','shadow-night','gold','piece','star','light','diner','tower',...MARKS,...SETS.flat()].map(load)).then(kick,()=>say('The artwork did not load. Please reload the page.'));
+}
+</script></body></html>

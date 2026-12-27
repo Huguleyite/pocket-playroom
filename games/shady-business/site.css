@@ -1,0 +1,14 @@
+/* Site navigation only: the approved game, board and controls retain their styles. */
+.site-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;width:100%;font-size:14px}
+.site-nav a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:3px}
+.site-nav button{font-size:14px;min-height:44px;padding:0 12px}
+.site-footer{width:100%;text-align:center;font-size:14px}
+.site-footer p{margin:0}
+.site-footer button{font:inherit;color:inherit;background:transparent;padding:0 4px;text-decoration:underline;min-height:44px}
+.site-nav a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+dialog{width:min(480px,calc(100% - 24px));max-height:calc(100svh - 32px);overflow:auto;padding:24px;border:0;border-radius:16px;background:#fff;color:#302040;box-shadow:0 16px 64px #0006;font:500 17px/1.5 "DM Sans",system-ui,sans-serif}
+dialog::backdrop{background:#100523b3}
+dialog h2{font:900 27px/1.1 Outfit,system-ui,sans-serif;margin:0 0 16px}
+dialog ul{padding-left:22px}dialog li+li{margin-top:10px}
+dialog button{background:#5a28b4;color:#fff}
+dialog a{color:#4a1f9c}
