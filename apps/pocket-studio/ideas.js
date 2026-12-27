@@ -9,7 +9,7 @@
  const modal=document.createElement('dialog');modal.id='ideas-dialog';modal.setAttribute('aria-labelledby','ideas-dialog-title');document.body.append(modal);
  let db=null,busy=false,activeId=null,rows=[],selectedId='',modified=false,baseline='',checkTimer=0,checkTicket=0;
  const projectBar=document.createElement('section');projectBar.id='studio-project-bar';projectBar.className='c';projectBar.innerHTML='<div><strong id="studio-project-title">Untitled project</strong><span id="studio-project-state" role="status"></span></div><div class="r"><button id="project-save" type="button">Save project</button><button id="project-save-as" type="button">Save as…</button><button id="project-new" type="button">New project</button></div>';
- by('workspace').before(projectBar);
+ projectBar.classList.remove('c');by('transport-section').append(projectBar);
  const main=document.querySelector('main');
  function say(message){by('ideas-status').textContent=message;}
  const request=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error||Error('Ideas storage could not be read.'));});
