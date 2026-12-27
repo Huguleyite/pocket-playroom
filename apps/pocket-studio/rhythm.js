@@ -12,15 +12,25 @@
     }else{
       S.chords=[mk([57,60,64,67,71],1,{r:9,q:'m9'}),mk([50,53,57,60,64],1,{r:2,q:'m9'}),mk([57,60,64,67,71],1,{r:9,q:'m9'}),mk([53,57,60,64,67],1,{r:5,q:'maj9'})];S.cur=0;S.key=9;S.mode='minor';spellForKey();doc=C.fresh();
     }
+    if(doc.version===1&&doc.mode==='rhythm'){
+      if(!localStorage.getItem('chordially-rhythm-before-flex-v2'))localStorage.setItem('chordially-rhythm-before-flex-v2',JSON.stringify(doc));
+      doc=C.upgrade(doc);
+    }
     localStorage.setItem(KEY,JSON.stringify(doc));
   }catch(error){storageFailed=true;doc={version:1,mode:'legacy',historical:true,lengthSteps:S.chords.reduce((n,c)=>n+Math.round(c.bars*16),0),signature:C.signature(),references:C.clone(S.chords),reason:'Legacy playback preserved. Rhythm save could not be loaded safely; keep this page and its saved data.'};}
   function state(){doc=C.reconcile(doc);if(typeof bars!=='undefined')bars=doc.bars||[];return doc;}
+  function backupBeforeConversion(){try{if(storageFailed)throw Error('Recovery unavailable');if(!localStorage.getItem('chordially-rhythm-before-flex-v2'))localStorage.setItem('chordially-rhythm-before-flex-v2',JSON.stringify(doc));return true;}catch{const message='A recovery copy could not be saved. Export a project file before converting this loop.';if(doc.mode==='legacy')$('legacy').textContent=message;else say(message);return false;}}
   function flush(){
     if(storageFailed){dispatchEvent(new CustomEvent('chordially:saved',{detail:{source:'rhythm',ok:false}}));return false;}
     try{localStorage.setItem(KEY,JSON.stringify(state()));dispatchEvent(new CustomEvent('chordially:saved',{detail:{source:'rhythm',ok:true}}));return true;}
     catch(error){dispatchEvent(new CustomEvent('chordially:saved',{detail:{source:'rhythm',ok:false}}));return false;}
   }
-  function targetChord(step){if(!doc.historical)return Math.min(Math.floor(step/16),S.chords.length-1);const sp=buildLegacyLoop().spans.find(s=>step/4>=s.start&&step/4<s.start+s.len);return sp?.index??S.cur;}
+  function targetChord(step){const slots=C.positions(),total=slots.reduce((n,s)=>n+s.len,0)||16;return slots.find(s=>step%total>=s.at&&step%total<s.at+s.len)?.index??S.cur;}
+  function chordHits(start,len,rowBar,extra={}){
+    const result=[],slots=C.positions(),total=slots.reduce((n,s)=>n+s.len,0)||16;let step=start;
+    while(step<start+len){const at=(rowBar*16+step)%total,slot=slots.find(s=>at>=s.at&&at<s.at+s.len),length=Math.min(start+len-step,slot?slot.at+slot.len-at:16-step);result.push(C.hit(step,length,slot?.index??S.cur,extra));step+=length;}
+    return result;
+  }
   function breakTie(h){if(h.tieId){const id=h.tieId;doc.bars=bars=bars.map(list=>list.filter(item=>item===h||item.tieId!==id));delete h.tieId;delete h.continuation;h.holdToNext=false;say('This held chord now ends in the selected bar. Hold to next can extend it again.');}delete h.legacy;}
   function changed(){doc.edited=true;doc.signature=C.signature();doc.references=C.clone(S.chords);save();render();}
   let bar=0,selected=0,gesture=null,bars=doc.bars||[];
@@ -32,6 +42,7 @@
   function drawLegacyStyles(){
     legacyStyles.replaceChildren();
     const hint=document.createElement('p');hint.className='rhythm-note';hint.textContent='Choose Block, Arp or Strum for each chord across the full loop. Original uses your existing sound settings. Timing stays unchanged.';legacyStyles.append(hint);
+    const enable=document.createElement('button');enable.type='button';enable.textContent='Enable full rhythm editing';enable.onclick=()=>{if(!backupBeforeConversion())return;pocketStudio.checkpoint();stopPlay();doc=C.fromLegacy(doc);bars=doc.bars;render();save();};legacyStyles.append(enable);
     let at=0;
     S.chords.forEach((c,index)=>{
       const row=document.createElement('div');row.className='legacy-style-row';
@@ -102,14 +113,14 @@
           const step=Math.max(0,Math.min(15,Math.floor((e.clientX-g.box.left)/g.box.width*16)));
           bar=g.bar;let edited=false;
           if(g.index!==null){selected=g.index;S.cur=hit().chordIndex;if(hit().continuation){const id=hit().tieId;bar=bars.findIndex(list=>list.some(h=>h.tieId===id&&!h.continuation));selected=bars[bar].findIndex(h=>h.tieId===id&&!h.continuation);draw();say('Editing the start of this held chord.');return;}if(Math.abs(dx)>8){const h=hit(),next=dragPlacement(g,e.clientX);if(next.start!==h.start||next.len!==h.len){breakTie(h);h.start=next.start;h.len=next.len;bars[bar].sort((a,b)=>a.start-b.start);selected=bars[bar].indexOf(h);edited=true;}else say(g.resize?'No room to resize this hit.':'No free span fits this hit. Shorten it or move a neighboring hit.');}}
-          else if(Math.abs(dx)<8&&Math.abs(dy)<8){const existing=bars[bar].findIndex(h=>step>=h.start&&step<h.start+h.len);if(existing>=0)selected=existing;else{const next=bars[bar].find(h=>h.start>step);const added=C.hit(step,Math.min(2,(next?next.start:16)-step),S.cur);bars[bar].push(added);bars[bar].sort((a,b)=>a.start-b.start);selected=bars[bar].indexOf(added);}}
+          else if(Math.abs(dx)<8&&Math.abs(dy)<8){const existing=bars[bar].findIndex(h=>step>=h.start&&step<h.start+h.len);if(existing>=0)selected=existing;else{const next=bars[bar].find(h=>h.start>step);const added=C.hit(step,Math.min(2,(next?next.start:16)-step),targetChord(bar*16+step));bars[bar].push(added);bars[bar].sort((a,b)=>a.start-b.start);selected=bars[bar].indexOf(added);S.cur=added.chordIndex;}}
           if(g.index===null||edited)changed();else{render();save();}
         };
       }
       row.append(track);$('lanes').append(row);
     }
     $('overview').replaceChildren();bars.forEach((list,i)=>{const button=document.createElement('button');button.type='button';button.classList.toggle('on',i===bar);button.setAttribute('aria-label','Go to bar '+(i+1));button.textContent='Bar '+(i+1);const mini=document.createElement('div');mini.className='rhythm-mini';list.forEach(h=>{const mark=document.createElement('span');position(mark,h.start,h.len);mini.append(mark);});button.append(mini);button.onclick=()=>selectBar(i);$('overview').append(button);});
-    const h=hit();$('selected').textContent=h?'Bar '+(bar+1)+' · '+chordLabel(cur())+' · steps '+(h.start+1)+'–'+(h.start+h.len):'Tap an empty step to add a hit';
+    const h=hit();$('selected').textContent=h?'Bar '+(bar+1)+' · '+chordLabel(S.chords[h.chordIndex])+' · steps '+(h.start+1)+'–'+(h.start+h.len)+' (hit length; chord duration is set above)':'Tap an empty step to add a hit';
     $('start').value=h?h.start+1:'—';$('length').value=h?h.len:'—';$('hold').checked=!!h?.holdToNext;$('ghost').checked=!!h?.ghost;
     for(const id of ['start-down','start-up','length-down','length-up','hold','ghost','delete'])$(id).disabled=!h;
     $('styles').replaceChildren();for(const style of ['block','arp','strum']){const button=document.createElement('button');button.type='button';button.textContent=style[0].toUpperCase()+style.slice(1);button.classList.toggle('on',h?.style===style);button.disabled=!h;button.onclick=()=>edit(h=>h.style=style);$('styles').append(button);}
@@ -118,14 +129,14 @@
   $('start-down').onclick=()=>changeStart(-1);$('start-up').onclick=()=>changeStart(1);$('length-down').onclick=()=>changeLength(-1);$('length-up').onclick=()=>changeLength(1);
   $('hold').onchange=e=>edit(h=>h.holdToNext=e.target.checked);$('ghost').onchange=e=>edit(h=>h.ghost=e.target.checked);
   $('delete').onclick=()=>{if(!hit())return;breakTie(hit());bars[bar].splice(selected,1);selected=Math.min(selected,bars[bar].length-1);changed();};
-  $('copy').onclick=()=>{const template=C.clone(bars[bar]);for(let i=0;i<bars.length;i++)bars[i]=template.map(h=>C.hit(h.start,h.len,targetChord(i*16+h.start),{ghost:h.ghost,style:h.style,holdToNext:h.holdToNext}));changed();say('Rhythm copied. Chord notes are unchanged.');};
+  $('copy').onclick=()=>{const template=C.clone(bars[bar]);for(let i=0;i<bars.length;i++)bars[i]=template.flatMap(h=>chordHits(h.start,h.len,i,{ghost:h.ghost,style:h.style,holdToNext:h.holdToNext}));changed();say('Rhythm copied. Chord changes follow their durations.');};
   $('starting').onclick=()=>{$('feels').hidden=!$('feels').hidden;$('starting').setAttribute('aria-expanded',!$('feels').hidden);};
   function preparePreset(){for(const h of [...bars[bar]])if(h.tieId){const root=bars.flat().find(n=>n.tieId===h.tieId&&!n.continuation);if(root)breakTie(root);}}
-  $('hold-preset').onclick=()=>{preparePreset();bars[bar]=[C.hit(0,16,S.cur)];selected=0;changed();say('Hold starting rhythm loaded.');};
-  $('stabs-preset').onclick=()=>{preparePreset();bars[bar]=[C.hit(0,2,S.cur),C.hit(3,2,S.cur),C.hit(6,2,S.cur),C.hit(10,3,S.cur)];selected=0;changed();say('Syncopated starting rhythm loaded.');};
+  $('hold-preset').onclick=()=>{preparePreset();bars[bar]=chordHits(0,16,bar);selected=0;changed();say('Hold starting rhythm loaded. Chord changes follow their durations.');};
+  $('stabs-preset').onclick=()=>{preparePreset();bars[bar]=[[0,2],[3,2],[6,2],[10,3]].flatMap(([start,len])=>chordHits(start,len,bar));selected=0;changed();say('Syncopated starting rhythm loaded.');};
   addEventListener('chordially:selection',e=>{state();if(!bars.length)return;const found=bars.findIndex(list=>list.some(h=>h.chordIndex===e.detail.index));bar=found>=0?found:Math.min(e.detail.index,bars.length-1);selected=bars[bar].findIndex(h=>h.chordIndex===e.detail.index);draw();});
   const oldRender=render;render=()=>{oldRender();draw();};
-  window.pocketRhythm={beforeStructureChange:()=>{state();if(doc.mode==='rhythm'&&doc.historical&&doc.edited&&!confirm('Changing chord slots rebuilds this older loop’s rhythm. Your current rhythm is retained in Undo and a saved recovery copy. Continue?'))return false;pocketStudio.checkpoint();return true;},active:()=>state().mode==='rhythm',buildLoop:()=>C.build(state()),snapshot:()=>C.clone(state()),restoreSnapshot:next=>{if(next&&C.valid(next)){doc=C.clone(next);bars=doc.bars||[];bar=0;selected=0;draw();}},flush,inspect:()=>({...C.clone(state()),bar,selected,storageFailed}),chordLimit:()=>state().historical?8:4,paint:beat=>{
+  window.pocketRhythm={beforeStructureChange:()=>{state();pocketStudio.checkpoint();return true;},structureChanged:(prior,mapping)=>{doc=prior.mode==='legacy'?C.reconcile(prior):C.reflow(C.upgrade(prior),mapping);bars=doc.bars||[];},setDuration:(index,duration)=>{if(!LENGTHS.includes(duration))return;pocketStudio.checkpoint();stopPlay();const prior=state();if(prior.mode==='legacy'){if(!backupBeforeConversion())return;doc=C.fromLegacy(prior);}S.chords[index].bars=duration;doc=C.reflow(doc);bars=doc.bars;render();save();},active:()=>state().mode==='rhythm',buildLoop:()=>C.build(state()),snapshot:()=>C.clone(state()),restoreSnapshot:next=>{if(next&&C.valid(next)){doc=C.upgrade(next);bars=doc.bars||[];bar=0;selected=0;draw();}},flush,inspect:()=>({...C.clone(state()),bar,selected,storageFailed}),chordLimit:()=>8,paint:beat=>{
     if(doc.mode!=='rhythm')return;const relative=beat===null?-1:((beat*4%doc.lengthSteps)+doc.lengthSteps)%doc.lengthSteps,playing=Math.floor(relative/16);
     for(const track of document.querySelectorAll('#rhythm-preview .rhythm-track')){let line=track.querySelector('.rhythm-playhead');if(!line){line=document.createElement('span');line.className='rhythm-playhead';track.append(line);}line.hidden=playing!==+track.dataset.rhythmBar||relative<0;line.style.left=(relative%16/16*100)+'%';}
     for(const row of $('lanes').children)row.classList.toggle('rhythm-playing',+row.dataset.rhythmBar===playing&&relative>=0);

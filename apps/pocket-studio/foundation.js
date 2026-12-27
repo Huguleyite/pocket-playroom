@@ -11,10 +11,11 @@
   function savedStatus() {
     const states = Object.values(persistence);
     const failed = states.includes('failed');
-    const text = !ready ? 'Loading' : failed ? 'Save failed' : states.includes('saving') ? 'Saving…' : 'Saved';
+    const named=window.pocketIdeas?.status();
+    const text = !ready ? 'Loading' : failed ? 'Recovery failed' : states.includes('saving') ? 'Recovering draft…' : named?.activeId?(named.modified?'Unsaved changes · draft recovered':'Saved to Ideas'):'Draft recovered automatically';
     $('studio-save').textContent = text;
     $('studio-save').dataset.state = failed ? 'failed' : 'saved';
-    $('studio-save').title = failed ? 'Browser save failed. Keep this page open and save a beat project backup.' : 'Music saves automatically on this device.';
+    $('studio-save').title = failed ? 'Draft recovery failed. Keep this page open and export a project-file backup.' : 'Automatic recovery keeps your working draft on this device. Save project stores a named copy in Ideas.';
   }
   function paint() {
     $('studio-key').textContent = TONICS[S.mode][S.key] + (S.mode === 'minor' ? 'm' : '');
@@ -115,6 +116,7 @@
   $('studio-undo').onclick = pocketStudio.undo;
   $('studio-redo').onclick = pocketStudio.redo;
   addEventListener('chordially:changed', changed);
+  addEventListener('chordially:project-status',savedStatus);
   addEventListener('chordially:saved', event => {
     persistence[event.detail.source] = event.detail.ok ? 'saved' : 'failed'; savedStatus();
   });

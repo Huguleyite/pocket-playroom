@@ -95,8 +95,8 @@ h1{font-size:18px;font-weight:600;margin:0}
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="foundation.css">
 <link rel="stylesheet" href="materials.css">
-<link rel="stylesheet" href="chords.css?v=wide-editor-1">
-<link rel="stylesheet" href="rhythm.css?v=legacy-styles-1">
+<link rel="stylesheet" href="chords.css?v=flex-preview-1">
+<link rel="stylesheet" href="rhythm.css?v=flex-preview-1">
 <link rel="canonical" href="https://pocketplayroom.com/apps/pocket-studio/">
 </head>
 <body>
@@ -1320,17 +1320,20 @@ function build() {
   $('pattern').addEventListener('change', e => { S.pattern = e.target.value; renderChord(); save(); });
   ['speed','octaves'].forEach(id => $(id).addEventListener('change', e => { S[id] = e.target.value; save(); }));
   ['notelen','strum'].forEach(id => $(id).addEventListener('input', e => { S[id] = +e.target.value; save(); }));
-  $('len').addEventListener('change', e => { cur().bars = +e.target.value; renderLane(); renderFile(); save(); });
-  const move = d => { const j = S.cur + d; if (j < 0 || j >= S.chords.length) return; [S.chords[S.cur], S.chords[j]] = [S.chords[j], S.chords[S.cur]]; S.cur = j; render(); save(); };
+  $('len').addEventListener('change', e => { if(window.pocketRhythm){pocketRhythm.setDuration(S.cur,+e.target.value);return;}cur().bars = +e.target.value; render(); save(); });
+  const move = d => { const j = S.cur + d; if (j < 0 || j >= S.chords.length) return;if(window.pocketChords){pocketChords.move(S.cur,j);return;} [S.chords[S.cur], S.chords[j]] = [S.chords[j], S.chords[S.cur]]; S.cur = j; render(); save(); };
   $('left').addEventListener('click', () => move(-1)); $('right').addEventListener('click', () => move(1));
   $('copy').addEventListener('click', () => {
     if (S.chords.length >= (window.pocketRhythm?.chordLimit()||8)) { $('loopmsg').textContent = 'The loop is full. Remove a chord first.'; return; }
     if(window.pocketRhythm&&!pocketRhythm.beforeStructureChange())return;
-    S.chords.splice(S.cur + 1, 0, mk([...cur().notes], cur().bars, cur().def, cur())); S.cur++; render(); save();
+    const prior=window.pocketRhythm?.snapshot(),mapping=S.chords.map((_,i)=>i);mapping.splice(S.cur+1,0,S.cur);
+    stopPlay();S.chords.splice(S.cur + 1, 0, mk([...cur().notes], cur().bars, cur().def, cur())); S.cur++;if(prior)pocketRhythm.structureChanged(prior,mapping);render(); save();
   });
   $('del').addEventListener('click', () => {
     if(S.chords.length>1&&window.pocketRhythm&&!pocketRhythm.beforeStructureChange())return;
+    const prior=window.pocketRhythm?.snapshot(),mapping=S.chords.map((_,i)=>i);mapping.splice(S.cur,1);stopPlay();
     if (S.chords.length > 1) { S.chords.splice(S.cur, 1); S.cur = Math.min(S.cur, S.chords.length - 1); } else { cur().notes = []; delete cur().def; delete cur().home; delete cur().closed; }
+    if(prior)pocketRhythm.structureChanged(prior,mapping);
     $('loopmsg').textContent = ''; render(); save();
   });
   $('clear').addEventListener('click', () => { delete shown().def; delete shown().home; delete shown().closed; shown().notes = []; render(); save(); });
@@ -1363,13 +1366,13 @@ $('half').addEventListener('click',()=>beatmaker.half(S.half));
 </script>
 <script src="workspace.js?v=phase13-1"></script>
 <script src="appearance.js"></script>
-<script src="foundation.js?v=chords-undo-1"></script>
-<script src="chords.js?v=wide-editor-1"></script>
-<script src="rhythm-engine.js?v=fourth-slot-1"></script>
-<script src="rhythm.js?v=legacy-styles-1"></script>
+<script src="foundation.js?v=flex-preview-1"></script>
+<script src="chords.js?v=flex-preview-1"></script>
+<script src="rhythm-engine.js?v=flex-preview-1"></script>
+<script src="rhythm.js?v=flex-preview-1"></script>
 <script src="beat-studio.js?v=review-fixes-1"></script>
-<script src="studio-tools.js?v=direct-wav-1"></script>
-<script src="ideas.js?v=ideas-1"></script>
+<script src="studio-tools.js?v=flex-preview-1"></script>
+<script src="ideas.js?v=flex-preview-1"></script>
 <link rel="stylesheet" href="tool-screens.css?v=phase12-1">
 <script src="tool-screens.js?v=phase12-1"></script>
 <link rel="stylesheet" href="wide-workspace.css?v=review-fixes-1">

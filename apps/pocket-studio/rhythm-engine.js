@@ -17,15 +17,59 @@
     });
     return {...base,mode:'rhythm',bars};
   }
-  function fresh(chords=S.chords){return {version:1,historical:false,mode:'rhythm',lengthSteps:64,bars:Array.from({length:4},(_,i)=>[hit(0,16,i)]),signature:JSON.stringify(chords),references:clone(chords)};}
+  function positions(chords=S.chords){let at=0;return chords.map((c,index)=>{const slot={index,at,len:Math.round(c.bars*16)};at+=slot.len;return slot;});}
+  function period(chords=S.chords){const total=positions(chords).reduce((n,s)=>n+s.len,0)||16;return total*16/gcd(total,16);}
+  function splitHits(hits,lengthSteps){
+    const bars=Array.from({length:lengthSteps/16},()=>[]);let group=0;
+    for(const h of hits){let at=h.at,remaining=Math.min(h.len,lengthSteps-at),continuation=false;const tieId='flow-'+group++;
+      while(remaining>0){const len=Math.min(remaining,16-at%16),part={...h,start:at%16,len};delete part.at;delete part.tieId;delete part.continuation;
+        if(h.len>len||continuation)Object.assign(part,{tieId,continuation,holdToNext:remaining>len});
+        bars[Math.floor(at/16)].push(part);at+=len;remaining-=len;continuation=true;
+      }
+    }
+    for(const list of bars)list.sort((a,b)=>a.start-b.start);
+    return bars;
+  }
+  function fresh(chords=S.chords){
+    const slots=positions(chords),total=slots.reduce((n,s)=>n+s.len,0)||16,lengthSteps=period(chords),hits=[];
+    for(let cycle=0;cycle<lengthSteps;cycle+=total)for(const s of slots)if(chords[s.index].notes.length)hits.push({...hit(0,s.len,s.index),at:cycle+s.at});
+    return {version:2,historical:false,mode:'rhythm',lengthSteps,bars:splitHits(hits,lengthSteps),signature:JSON.stringify(chords),references:clone(chords)};
+  }
+  function upgrade(doc){if(doc.version!==1||doc.mode==='legacy')return clone(doc);const next=clone(doc);next.version=2;next.historical=false;next.previousRhythm=clone(doc);delete next.previousRhythm.previousRhythm;return next;}
+  function fromLegacy(doc){
+    const next=fresh();
+    for(const list of next.bars)for(const h of list){const c=S.chords[h.chordIndex];h.style=c.playStyle||(partSounds('arp').length?'arp':'block');if(c.playStyle!=='block')h.legacy=true;}
+    next.previousRhythm=clone(doc);delete next.previousRhythm.previousRhythm;return next;
+  }
+  // Reflow rhythm hits by their offset inside each chord, rather than by bar number.
+  function reflow(doc,mapping){
+    if(doc.mode==='legacy')return reconcile(doc);
+    const old=positions(doc.references),next=positions(),oldTotal=old.reduce((n,s)=>n+s.len,0)||16,total=next.reduce((n,s)=>n+s.len,0)||16,lengthSteps=period(),hits=[];
+    const source=logicalHits(doc);
+    for(let cycle=0;cycle<lengthSteps;cycle+=total)for(const slot of next){
+      if(!S.chords[slot.index].notes.length)continue;
+      const oldIndex=mapping?mapping[slot.index]:slot.index,prior=old[oldIndex];
+      if(!prior||!doc.references[oldIndex]?.notes.length){hits.push({...hit(0,slot.len,slot.index),at:cycle+slot.at});continue;}
+      for(const h of source.filter(h=>h.at>=prior.at&&h.at<prior.at+prior.len&&h.at<oldTotal)){
+        const offset=h.at-prior.at;if(offset<0||offset>=slot.len)continue;
+        const len=offset===0&&h.len===prior.len?slot.len:Math.min(h.len,slot.len-offset);
+        const played=h.chordIndex===oldIndex?slot.index:mapping?mapping.indexOf(h.chordIndex):h.chordIndex;
+        if(played>=0&&played<S.chords.length)hits.push({...h,at:cycle+slot.at+offset,len,chordIndex:played,holdToNext:!h.tieId&&h.holdToNext});
+      }
+    }
+    const nextDoc={...clone(doc),version:2,historical:false,lengthSteps,bars:splitHits(hits,lengthSteps),signature:signature(),references:clone(S.chords)};
+    nextDoc.previousRhythm=clone(doc);delete nextDoc.previousRhythm.previousRhythm;
+    return nextDoc;
+  }
   function valid(doc,chords=S.chords){
-    if(!doc||doc.version!==1||!['legacy','rhythm'].includes(doc.mode)||!Number.isInteger(doc.lengthSteps)||doc.lengthSteps<1||doc.lengthSteps>4096)return false;
+    if(!doc||![1,2].includes(doc.version)||!['legacy','rhythm'].includes(doc.mode)||!Number.isInteger(doc.lengthSteps)||doc.lengthSteps<1||doc.lengthSteps>4096)return false;
     if(doc.mode==='legacy')return true;
-    if(typeof doc.historical!=='boolean'||(!doc.historical&&doc.lengthSteps!==64)||!Array.isArray(doc.references))return false;
-    if(doc.lengthSteps>64||doc.lengthSteps%16||!Array.isArray(doc.bars)||doc.bars.length!==doc.lengthSteps/16)return false;
+    if(typeof doc.historical!=='boolean'||(doc.version===1&&!doc.historical&&doc.lengthSteps!==64)||!Array.isArray(doc.references))return false;
+    if(doc.lengthSteps>(doc.version===1?64:4096)||doc.lengthSteps%16||!Array.isArray(doc.bars)||doc.bars.length!==doc.lengthSteps/16)return false;
     return doc.bars.every(list=>Array.isArray(list)&&list.length<=16&&list.every((h,i)=>Number.isInteger(h.start)&&h.start>=0&&Number.isInteger(h.len)&&h.len>=1&&h.start+h.len<=16&&Number.isInteger(h.chordIndex)&&h.chordIndex>=0&&h.chordIndex<chords.length&&typeof h.ghost==='boolean'&&typeof h.holdToNext==='boolean'&&['block','arp','strum'].includes(h.style)&&(i===0||list[i-1].start+list[i-1].len<=h.start)));
   }
   function fillVacantSlots(doc){
+    if(doc.version===2&&doc.mode==='rhythm')return reconcile(doc);
     if(doc.mode!=='rhythm')return doc;
     let at=0;
     const missing=S.chords.map((c,i)=>{const outside=doc.historical&&at>=doc.lengthSteps;if(c.notes.length)at+=Math.round(c.bars*16);return c.notes.length&&(!doc.references?.[i]?.notes.length||outside)&&!doc.bars.some(list=>list.some(h=>h.chordIndex===i))?i:-1;}).filter(i=>i>=0);
@@ -42,6 +86,11 @@
     proposed.previousRhythm=previous;return proposed;
   }
   function reconcile(doc){
+    if(doc.version===2&&doc.mode==='rhythm'){
+      if(doc.signature===signature())return doc;
+      if(doc.references.length!==S.chords.length||doc.references.some((c,i)=>c.bars!==S.chords[i].bars||!!c.notes.length!==!!S.chords[i].notes.length))return reflow(doc);
+      doc.signature=signature();doc.references=clone(S.chords);return doc;
+    }
     doc=fillVacantSlots(doc);
     if(doc.signature===signature())return doc;
     if(doc.mode==='legacy'){
@@ -75,7 +124,7 @@
     const period=doc.lengthSteps/4,events=[],spans=[];
     if(doc.historical){
       const old=buildLegacyLoop();for(let offset=0;offset<L;offset+=old.L)for(const sp of old.spans)if(offset+sp.start<L)spans.push({...sp,start:offset+sp.start});
-    }else for(let offset=0;offset<L;offset+=period)for(let i=0;i<S.chords.length&&i<4;i++)if(S.chords[i].notes.length)spans.push({index:i,chord:S.chords[i],start:offset+i*4,len:4});
+    }else{const slots=positions(),total=slots.reduce((n,s)=>n+s.len,0)||16;for(let at=0;at<L*4;at+=total)for(const s of slots)if(S.chords[s.index].notes.length)spans.push({index:s.index,chord:S.chords[s.index],start:(at+s.at)/4,len:s.len/4});}
     for(let offset=0;offset<L;offset+=period)for(const h of logicalHits(doc)){
       const c=S.chords[h.chordIndex];if(!c?.notes.length)continue;
       const raw=offset+h.at/4,rawEnd=raw+h.len/4;
@@ -105,5 +154,5 @@
     }
     events.sort((a,b)=>a.t-b.t);return {L,events,spans};
   }
-  window.PocketRhythmCore={clone,signature,hit,migrate,fresh,valid,reconcile,build,fillVacantSlots};
+  window.PocketRhythmCore={clone,signature,hit,migrate,fresh,valid,reconcile,build,fillVacantSlots,positions,upgrade,reflow,logicalHits,fromLegacy};
 })();
