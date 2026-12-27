@@ -96,7 +96,7 @@ h1{font-size:18px;font-weight:600;margin:0}
 <link rel="stylesheet" href="foundation.css">
 <link rel="stylesheet" href="materials.css">
 <link rel="stylesheet" href="chords.css?v=wide-editor-1">
-<link rel="stylesheet" href="rhythm.css?v=stacked-1">
+<link rel="stylesheet" href="rhythm.css?v=legacy-styles-1">
 <link rel="canonical" href="https://pocketplayroom.com/apps/pocket-studio/">
 </head>
 <body>
@@ -284,6 +284,7 @@ function chordLabel(chord) {
 const mk = (notes, bars, def, from) => {
   const c = def ? {notes, bars, def:{...def}} : {notes, bars};
   for (const k of ['home','closed']) if (from && goodNotes(from[k])) c[k] = [...from[k]];
+  if (['block','arp','strum'].includes(from?.playStyle)) c.playStyle=from.playStyle;
   return c;
 };
 const goodNotes = a => Array.isArray(a) && a.length > 0 && a.length <= 16 && a.every(m => Number.isInteger(m) && m >= 36 && m <= 71);
@@ -375,7 +376,7 @@ function buildPatternTest(chord){
   const rhythm=window.pocketRhythm?.snapshot(),original=S.chords;
   try{
     patternTestRhythm=rhythm;
-    S.chords=original.map((c,i)=>i===S.cur?mk([...chord.notes],c.bars,chord.def,chord):c);
+    S.chords=original.map((c,i)=>i===S.cur?mk([...chord.notes],c.bars,chord.def,{...chord,playStyle:c.playStyle}):c);
     if(rhythm)patternTestRhythm=PocketRhythmCore.fillVacantSlots(rhythm);
     return buildLoop();
   }finally{S.chords=original;patternTestRhythm=null;}
@@ -397,8 +398,10 @@ function buildLegacyLoop() {
   const holdChords = S.fullChord || !partSounds('arp').length; // the arpeggio stands alone unless asked otherwise
   for (const sp of spans) {
     const end = sp.start + sp.len;
-    if (holdChords) [...sp.chord.notes].sort((a,b) => a - b).forEach((midi, k) =>
-      events.push({part:'chords', t:sp.start, end, midi, offset:k * S.strum / 100 * 0.08, vel:1}));
+    const style=sp.chord.playStyle;
+    if (style==='block'||style==='strum'||holdChords) [...sp.chord.notes].sort((a,b) => a - b).forEach((midi, k) =>
+      events.push({part:'chords', t:sp.start, end, midi, offset:style==='block'?0:k * S.strum / 100 * 0.08, vel:1}));
+    if(style==='block'||style==='strum')continue;
     const seq = arpOrder(sp.chord), rand = rng(9001 + sp.index * 131 + sp.chord.notes.reduce((a,m) => a * 31 + m, 7));
     let prev = -1;
     for (let k = 0; k * step < sp.len - 1e-6; k++) {
@@ -1232,7 +1235,7 @@ function keepNextChord(){
   if(!append)window.pocketStudio?.checkpoint();
   stopPlay();
   const kept=S.cur;
-  if(candidate){S.chords[kept]=mk([...candidate.notes],cur().bars,candidate.def,candidate);remember(candidate);}
+  if(candidate){S.chords[kept]=mk([...candidate.notes],cur().bars,candidate.def,{...candidate,playStyle:cur().playStyle});remember(candidate);}
   if(append)S.chords.push(mk([],historical?+$('len').value:1));
   if(S.cur+1<S.chords.length)S.cur++;
   preview=null;picking=true;$('picker').hidden=false;$('pick').textContent='Close chord picker';$('pick').setAttribute('aria-expanded','true');
@@ -1245,7 +1248,7 @@ function usePreview(replace) {
   if(!replace&&cur().notes.length&&S.chords.length>=(window.pocketRhythm?.chordLimit()||8)){$('pvmsg').textContent='The loop is full. Use Replace, or remove a chord.';return;}
   if(!replace&&cur().notes.length&&window.pocketRhythm&&!pocketRhythm.beforeStructureChange())return;
   const chord = preview;
-  if (replace || !cur().notes.length) S.chords[S.cur] = mk([...chord.notes], cur().bars, chord.def, chord);
+  if (replace || !cur().notes.length) S.chords[S.cur] = mk([...chord.notes], cur().bars, chord.def, {...chord,playStyle:cur().playStyle});
   else {
     if (S.chords.length >= (window.pocketRhythm?.chordLimit()||8)) { $('pvmsg').textContent = 'The loop is full. Use Replace, or remove one.'; return; }
     S.chords.push(mk([...chord.notes], +$('len').value, chord.def, chord)); S.cur = S.chords.length - 1;
@@ -1363,7 +1366,7 @@ $('half').addEventListener('click',()=>beatmaker.half(S.half));
 <script src="foundation.js?v=chords-undo-1"></script>
 <script src="chords.js?v=wide-editor-1"></script>
 <script src="rhythm-engine.js?v=fourth-slot-1"></script>
-<script src="rhythm.js?v=phase13-1"></script>
+<script src="rhythm.js?v=legacy-styles-1"></script>
 <script src="beat-studio.js?v=review-fixes-1"></script>
 <script src="studio-tools.js?v=direct-wav-1"></script>
 <script src="ideas.js?v=ideas-1"></script>

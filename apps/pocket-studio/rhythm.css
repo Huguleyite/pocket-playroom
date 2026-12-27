@@ -33,3 +33,10 @@
 #rhythm-lanes .rhythm-hit{top:3px;height:29px}
 
 #rhythm-lanes .rhythm-row.rhythm-playing{outline:none}#rhythm-lanes .rhythm-row.rhythm-playing .rhythm-label{color:#8ce9dc}
+
+#rhythm-legacy-styles .rhythm-note{font-size:14px;line-height:1.5;margin-bottom:12px}
+.legacy-style-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #46526a}
+.legacy-style-label{font-size:16px;color:#ffce88}
+#rhythm-legacy-styles .rhythm-actions{margin:0;gap:8px}
+#rhythm-legacy-styles button{min-height:44px;font-size:14px;padding:8px 12px}
+@media(max-width:480px){.legacy-style-row{display:block}#rhythm-legacy-styles .rhythm-actions{margin-top:10px}}

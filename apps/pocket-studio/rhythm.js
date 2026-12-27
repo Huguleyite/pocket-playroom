@@ -28,6 +28,25 @@
   section.innerHTML=`<div id="rhythm-head"><h2 class="h">Rhythm</h2><div id="rhythm-pager"><button type="button" id="rhythm-prev" aria-label="Previous bar">‹</button><span id="rhythm-bar"></span><button type="button" id="rhythm-next" aria-label="Next bar">›</button></div></div><p id="rhythm-legacy" class="rhythm-note" hidden></p><div id="rhythm-content"><div class="rhythm-count" id="rhythm-count"></div><div id="rhythm-lanes"></div><div id="rhythm-overview" role="group" aria-label="Four-bar overview"></div><p class="rhythm-note">Tap to place or select. Drag a hit to move it; drag its edge to resize.</p><div id="rhythm-editor"><div id="rhythm-selected"></div><div class="rhythm-exact"><label>Start <span class="rhythm-stepper"><button id="rhythm-start-down" type="button" aria-label="Earlier start">−</button><output id="rhythm-start"></output><button id="rhythm-start-up" type="button" aria-label="Later start">+</button></span></label><label>Length <span class="rhythm-stepper"><button id="rhythm-length-down" type="button" aria-label="Shorter hit">−</button><output id="rhythm-length"></output><button id="rhythm-length-up" type="button" aria-label="Longer hit">+</button></span></label></div><div class="rhythm-actions" id="rhythm-styles"></div><div class="rhythm-checks"><label><input type="checkbox" id="rhythm-hold"> Hold to next hit</label><label><input type="checkbox" id="rhythm-ghost"> Ghost</label></div><div class="rhythm-actions"><button id="rhythm-delete" type="button">Delete hit</button><button id="rhythm-copy" type="button">Copy rhythm to all bars</button><button id="rhythm-starting" type="button" aria-expanded="false">Starting rhythms</button><button id="rhythm-feel" type="button" disabled title="Progression auditions are outside this rhythm preview">Audition feel</button></div><div id="rhythm-feels" hidden><button type="button" id="rhythm-hold-preset">Hold</button><button type="button" id="rhythm-stabs-preset">Syncopated hits</button></div><div id="rhythm-status" role="status"></div></div></div>`;
   document.getElementById('chord-section').after(section);
   const $=id=>document.getElementById('rhythm-'+id),hit=()=>bars[bar][selected];
+  const legacyStyles=document.createElement('div');legacyStyles.id='rhythm-legacy-styles';legacyStyles.hidden=true;$('legacy').after(legacyStyles);
+  function drawLegacyStyles(){
+    legacyStyles.replaceChildren();
+    const hint=document.createElement('p');hint.className='rhythm-note';hint.textContent='Choose Block, Arp or Strum for each chord across the full loop. Original uses your existing sound settings. Timing stays unchanged.';legacyStyles.append(hint);
+    let at=0;
+    S.chords.forEach((c,index)=>{
+      const row=document.createElement('div');row.className='legacy-style-row';
+      const label=document.createElement('span');label.className='legacy-style-label';
+      label.textContent=`${chordLabel(c)} · ${Number.isInteger(at)?'bar '+(at+1):'slot '+(index+1)}`;at+=c.notes.length?c.bars:0;
+      const controls=document.createElement('div');controls.className='rhythm-actions';controls.setAttribute('role','group');controls.setAttribute('aria-label',`Chord ${index+1} playback style`);
+      for(const [value,text] of [['','Original'],['block','Block'],['arp','Arp'],['strum','Strum']]){
+        const button=document.createElement('button');button.type='button';button.textContent=text;button.disabled=!c.notes.length;button.dataset.legacyStyle=value||'original';button.dataset.chordIndex=index;
+        button.setAttribute('aria-pressed',(c.playStyle||'')===value);button.classList.toggle('on',(c.playStyle||'')===value);
+        button.onclick=()=>{pocketStudio.checkpoint();stopPlay();S.cur=index;preview=null;if(value)c.playStyle=value;else delete c.playStyle;render();save();legacyStyles.querySelector(`[data-chord-index="${index}"][data-legacy-style="${value||'original'}"]`)?.focus({preventScroll:true});};
+        controls.append(button);
+      }
+      row.append(label,controls);legacyStyles.append(row);
+    });
+  }
   function say(text){$('status').textContent=text;}
   function selectBar(index){state();if(!bars.length)return;bar=(index+bars.length)%bars.length;selected=0;S.cur=bars[bar][0]?.chordIndex??Math.min(bar,S.chords.length-1);preview=null;render();save();draw();}
   function cells(track){for(let i=0;i<16;i++){const cell=document.createElement('span');cell.className='rhythm-cell'+(i%4===0?' quarter':'');track.append(cell);}}
@@ -53,7 +72,8 @@
     if(gesture?.dragging)return;
     state();$('legacy').hidden=doc.mode!=='legacy';$('content').hidden=doc.mode==='legacy';document.body.classList.toggle('rhythm-native',doc.mode==='rhythm');
     section.querySelector('h2').textContent=doc.mode==='legacy'?'Legacy loop':'Rhythm';$('prev').disabled=$('next').disabled=doc.mode==='legacy';
-    if(doc.mode==='legacy'){$('legacy').textContent=doc.reason||'Legacy loop: original length and playback preserved.';$('bar').textContent=(doc.lengthSteps/16)+' bars';return;}
+    legacyStyles.hidden=doc.mode!=='legacy';
+    if(doc.mode==='legacy'){$('legacy').textContent=doc.reason||'Legacy loop: original length and playback preserved.';$('bar').textContent=(doc.lengthSteps/16)+' bars';drawLegacyStyles();return;}
     bar=Math.max(0,Math.min(bar,bars.length-1));selected=Math.min(selected,bars[bar].length-1);
     $('bar').textContent=bars.length+' bars';$('count').innerHTML='<span></span>'+Array.from({length:16},(_,i)=>'<span>'+(i%4===0?i/4+1:['','e','&','a'][i%4])+'</span>').join('');
     $('lanes').replaceChildren();
