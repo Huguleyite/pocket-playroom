@@ -109,7 +109,7 @@
         const pick=E('select',{ariaLabel:'Song step '+(i+1)+' pattern'}),repeat=E('input',{type:'text',inputMode:'numeric',pattern:'[0-9]+',ariaLabel:'Song step '+(i+1)+' repeats',style:'width:70px'});
         repeat.setAttribute('role','spinbutton');repeat.setAttribute('aria-valuemin','1');repeat.setAttribute('aria-valuemax','16');
         pick.append(...IDS.map(id=>E('option',{value:id,textContent:'Pattern '+id})));
-        pick.onchange=()=>change(()=>{songSteps()[i].pattern=pick.value;});
+        pick.onchange=()=>{const pattern=pick.value;change(()=>{songSteps()[i].pattern=pattern;});};
         repeat.oninput=()=>{repeat.dataset.draft=repeat.value;if(/^\d+$/.test(repeat.value))repeat.setAttribute('aria-valuenow',String(+repeat.value));else repeat.removeAttribute('aria-valuenow');};
         const commitRepeat=()=>{if(!('draft' in repeat.dataset)&&repeat.value===repeat.dataset.modelValue)return;const value=clamp(+repeat.value||1,1,16);delete repeat.dataset.draft;change(()=>{songSteps()[i].repeats=value;});};
         repeat.onchange=commitRepeat;repeat.onblur=commitRepeat;

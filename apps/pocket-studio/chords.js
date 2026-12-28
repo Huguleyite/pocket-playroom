@@ -91,9 +91,9 @@
       card.append(button);
       const handle=document.createElement('button');handle.type='button';handle.className='phase2-move-handle';handle.textContent='⠿ Move';handle.setAttribute('aria-label','Drag chord '+(i+1)+' to reorder');
       let drag=null,moved=false;
-      handle.onpointerdown=e=>{if(e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};moved=false;};
-      handle.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){drag=null;return;}if(Math.abs(dx)>8){moved=true;e.preventDefault();handle.setPointerCapture(e.pointerId);card.classList.add('phase2-moving');}};
-      handle.onpointerup=e=>{if(!drag)return;drag=null;card.classList.remove('phase2-moving');if(!moved)return;const cards=[...root.children];let target=0,distance=Infinity;cards.forEach((c,index)=>{const r=c.getBoundingClientRect(),d=Math.abs(e.clientX-r.left-r.width/2);if(d<distance){target=index;distance=d;}});moveChord(i,target);};
+      handle.onpointerdown=e=>{if(e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};moved=false;handle.setPointerCapture(e.pointerId);};
+      handle.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>8){moved=true;e.preventDefault();card.classList.add('phase2-moving');}};
+      handle.onpointerup=e=>{if(!drag)return;drag=null;card.classList.remove('phase2-moving');if(!moved)return;const cards=[...root.children];let target=0,distance=Infinity;cards.forEach((c,index)=>{const r=c.getBoundingClientRect(),dx=Math.max(r.left-e.clientX,0,e.clientX-r.right),dy=Math.max(r.top-e.clientY,0,e.clientY-r.bottom),d=Math.hypot(dx,dy);if(d<distance){target=index;distance=d;}});moveChord(i,target);};
       handle.onpointercancel=()=>{drag=null;moved=false;card.classList.remove('phase2-moving');};
       handle.onclick=()=>{if(!moved)select(i,true);moved=false;};
       handle.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveChord(i,i+(e.key==='ArrowLeft'?-1:1));}};
@@ -123,7 +123,7 @@
   for(const [label,id,action]of actions){const button=document.createElement('button');button.type='button';button.id=id;button.textContent=label;button.onclick=action;$('phase2-tools').append(button);}
   for(const [label,id,delta]of [['Move ←','phase2-left',-1],['Move →','phase2-right',1]]){const button=document.createElement('button');button.type='button';button.id=id;button.textContent=label;button.setAttribute('aria-label',delta<0?'Move selected chord left':'Move selected chord right');button.onclick=()=>moveChord(S.cur,S.cur+delta);$('phase2-tools').append(button);}
   $('phase2-undo').disabled=$('studio-undo').disabled;
-  $('phase2-close').onclick=()=>sheet.close();
+  $('phase2-close').onclick=()=>{if(play?.testLoop)stopPlay();sheet.close();};
   sheet.addEventListener('close',()=>{if(play?.testLoop)stopPlay();if(picking||preview)openPicker(false);returnFocus?.isConnected&&returnFocus.focus({preventScroll:true});});
   window.pocketChords={open:show,move:moveChord,close:()=>{if(sheet.open)sheet.close();},paint:index=>{playing=index;for(const card of $('phase2-cards').children)card.classList.toggle('playing',+card.dataset.chordCard===index);},inspect:()=>({open:sheet.open,panel:activePanel,selected:S.cur,count:S.chords.length})};
   draw();

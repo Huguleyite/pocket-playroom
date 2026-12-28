@@ -2,7 +2,7 @@
 .phase2-duration{display:flex;flex-direction:column;gap:5px;margin:10px 2px 4px;font-size:13px;color:#bcc6d7}
 .phase2-duration select{width:100%;min-width:0;min-height:40px;font-size:14px;padding:6px 24px 6px 8px}
 @media(max-width:599px){#phase2-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.phase2-card>.phase2-move-handle{font-size:10px;min-height:30px;padding:2px;width:100%;color:#aebdce;touch-action:pan-y;cursor:grab}
+.phase2-card>.phase2-move-handle{font-size:10px;min-height:30px;padding:2px;width:100%;color:#aebdce;touch-action:none;cursor:grab}
 .phase2-card.phase2-moving{outline:2px solid #4fd1c5}
 .phase2-card{background:linear-gradient(#343f53,#1c2638);border:1px solid #54637d;border-bottom-color:#111a29;border-radius:8px;padding:4px;box-shadow:inset 0 1px 1px #ffffff40,0 3px 5px #000b;min-width:0}
 .phase2-card.selected{border-color:#ffc778;background:linear-gradient(#6a4821,#32230f);box-shadow:inset 0 1px 1px #ffe2a966,0 0 10px #ffb34728,0 3px 5px #0009}

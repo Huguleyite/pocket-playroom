@@ -95,7 +95,7 @@ h1{font-size:18px;font-weight:600;margin:0}
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="foundation.css">
 <link rel="stylesheet" href="materials.css">
-<link rel="stylesheet" href="chords.css?v=flex-preview-1">
+<link rel="stylesheet" href="chords.css?v=synth-live-1">
 <link rel="stylesheet" href="rhythm.css?v=flex-preview-1">
 <link rel="canonical" href="https://pocketplayroom.com/apps/pocket-studio/">
 </head>
@@ -480,7 +480,7 @@ function createGraph(ctx, destination, level) {
   }
   const drums = gainNode(ctx, 0.8, master), snare = gainNode(ctx, 1, drums);
   snare.connect(gainNode(ctx, 0.12, reverb));
-  const graph = {ctx, master, delay, buses, drums, snare, noise:noiseBuffer(ctx)};
+  const graph = {ctx, master, delay, reverb, delayIn, buses, drums, snare, noise:noiseBuffer(ctx)};
   applyParams(graph, true);
   return graph;
 }
@@ -953,6 +953,7 @@ function renderGrid() {
 function renderShape() {
   document.querySelectorAll('.pt').forEach(b => b.classList.toggle('on', b.dataset.part === S.shapePart));
   SHAPES.forEach(([id]) => $('sh-' + id).value = S.parts[S.shapePart].shape[id]);
+  window.pocketSynthPanel?.sync();
 }
 /* ---------- chord picker ---------- */
 const SCALES = {major:[0,2,4,5,7,9,11], minor:[0,2,3,5,7,8,10]};
@@ -1291,6 +1292,7 @@ function build() {
   PARTS.forEach(([id, label]) => {
     const options = ['None', ...SOUNDS].map(x => `<option>${x}</option>`).join('');
     $('parts').insertAdjacentHTML('beforeend', `<div class="r" style="margin-bottom:6px;flex-wrap:nowrap;align-items:flex-end"><span style="font-size:13px;width:70px;padding-bottom:6px">${label}</span><label class="l">Sound<select id="snd-${id}">${options}</select></label><label class="l">Layer<select id="lay-${id}">${options}</select></label></div>`);
+    window.pocketSynthPanel?.menus();
     $('snd-' + id).value = S.parts[id].sound; $('lay-' + id).value = S.parts[id].layer;
     $('snd-' + id).addEventListener('change', e => { S.parts[id].sound = e.target.value; save(); });
     $('lay-' + id).addEventListener('change', e => { S.parts[id].layer = e.target.value; save(); });
@@ -1366,18 +1368,22 @@ $('half').addEventListener('click',()=>beatmaker.half(S.half));
 </script>
 <script src="workspace.js?v=phase13-1"></script>
 <script src="appearance.js"></script>
-<script src="foundation.js?v=flex-preview-1"></script>
-<script src="chords.js?v=flex-preview-1"></script>
+<script src="foundation.js?v=synth-live-1"></script>
+<script src="chords.js?v=synth-live-1"></script>
 <script src="rhythm-engine.js?v=flex-preview-1"></script>
 <script src="rhythm.js?v=flex-preview-1"></script>
-<script src="beat-studio.js?v=review-fixes-1"></script>
-<script src="studio-tools.js?v=flex-preview-1"></script>
+<script src="beat-studio.js?v=synth-live-1"></script>
+<script src="studio-tools.js?v=synth-live-1"></script>
 <script src="ideas.js?v=header-save-1"></script>
 <link rel="stylesheet" href="tool-screens.css?v=phase12-1">
-<script src="tool-screens.js?v=phase12-1"></script>
+<script src="tool-screens.js?v=synth-live-1"></script>
 <link rel="stylesheet" href="wide-workspace.css?v=header-save-1">
 <script src="wide-workspace.js?v=review-fixes-1"></script>
 <link rel="stylesheet" href="metronome.css?v=metro-1">
 <script src="metronome.js?v=metro-1"></script>
+<script src="synth-engine.js?v=synth-1"></script>
+<script src="synth-glue.js?v=synth-1"></script>
+<link rel="stylesheet" href="synth-panel.css?v=synth-panel-1">
+<script src="synth-panel.js?v=synth-panel-1"></script>
 </body>
 </html>

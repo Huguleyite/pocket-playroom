@@ -5,7 +5,7 @@
   const clone = value => JSON.parse(JSON.stringify(value));
   const past = [], future = [];
   const persistence = {chords:'saved', beat:'saved'};
-  let ready = false, restoring = false, last = '', pending = 0;
+  let ready = false, restoring = false, last = '', pending = 0, editDepth = 0;
   const snapshot = () => JSON.stringify({chords:S, beat:beatmaker.snapshot(),rhythm:window.pocketRhythm?.snapshot()||null});
 
   function savedStatus() {
@@ -29,7 +29,7 @@
   }
   function commit() {
     clearTimeout(pending); pending = 0;
-    if (!ready || restoring) return;
+    if (!ready || restoring || editDepth) return;
     const next = snapshot();
     if (next !== last) {
       past.push(last); if (past.length > 60) past.shift();
@@ -46,6 +46,7 @@
   function syncControls() {
     for (const id of ['bpm','swing','rep','pattern','speed','octaves','notelen','strum']) $(id).value = S[id];
     $('fullchord').checked = !!S.fullChord;
+    window.pocketSynthPanel?.menus();
     for (const [id] of PARTS) {
       $('snd-' + id).value = S.parts[id].sound;
       $('lay-' + id).value = S.parts[id].layer;
@@ -53,7 +54,7 @@
     for (const [id] of STEMS) $('ex-' + id).checked = !!S.stems[id];
     $('key').innerHTML = TONICS[S.mode].map((name,i) => `<option value="${i}">${name}</option>`).join('');
     $('key').value = S.key; $('mode').value = S.mode;
-    spellForKey(); renderPicker(); renderGrid(); renderShape(); render(); refreshParams(); paint();
+    spellForKey(); renderPicker(); renderGrid(); renderShape(); render(); refreshParams(); paint(); window.pocketSynthPanel?.sync();
   }
   function travel(from, to) {
     if (!ready) return;
@@ -102,6 +103,8 @@
   window.pocketStudio = {
     refresh:syncControls,
     checkpoint:commit,
+    beginEdit:()=>{if(!editDepth)commit();editDepth++;},
+    endEdit:()=>{editDepth=Math.max(0,editDepth-1);if(!editDepth)commit();},
     resetHistory:()=>{clearTimeout(pending);past.length=0;future.length=0;last=snapshot();paint();},
     transpose,
     setKey:(root, mode) => transpose(((root - S.key + 18) % 12) - 6, root, mode),
@@ -121,9 +124,9 @@
     persistence[event.detail.source] = event.detail.ok ? 'saved' : 'failed'; savedStatus();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { commit(); writeState(); beatmaker.flush(); }
+    if (document.hidden) { editDepth=0;commit(); writeState(); beatmaker.flush(); }
   });
-  addEventListener('pagehide', () => { commit(); writeState(); beatmaker.flush(); });
+  addEventListener('pagehide', () => { editDepth=0;commit(); writeState(); beatmaker.flush(); });
   beatmaker.ready.then(() => {
     persistence.beat = beatmaker.inspect().storageFailed ? 'failed' : 'saved';
     ready = true; last = snapshot(); paint();
