@@ -44,6 +44,35 @@
   const privacy = document.getElementById('site-privacy-dialog');
   document.getElementById('site-privacy').onclick = () => privacy.showModal();
   document.getElementById('site-privacy-close').onclick = () => privacy.close();
+  // Measure the actual visible UI instead of subtracting a fixed amount from screen height.
+  // This handles wrapped controls, win messages, font loading, browser bars and rotation.
+  const main = document.querySelector('body > main'), board = document.getElementById('c');
+  let fitFrame = 0;
+  const fitBoard = () => {
+    fitFrame = 0;
+    const height = Math.floor(Math.min(innerHeight, window.visualViewport?.height || innerHeight));
+    main.style.setProperty('--shady-viewport-height', height + 'px');
+    if (document.getElementById('play').hidden) return;
+    const style = getComputedStyle(main);
+    const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const landscape = matchMedia('(min-width:650px) and (max-height:600px) and (orientation:landscape)').matches;
+    const items = [...main.children].flatMap(element => element.id === 'play' ? [...element.children] : [element])
+      .filter(element => element.getClientRects().length && element.id !== 'stage');
+    const chrome = items.reduce((sum, element) => sum + element.getBoundingClientRect().height, 0);
+    const gaps = (parseFloat(style.rowGap) || 0) * items.length;
+    const availableHeight = Math.max(0, height - padding - (landscape ? 0 : chrome + gaps) - 2);
+    const width = Math.max(0, Math.min(800, document.getElementById('stage').clientWidth, availableHeight * 1500 / 1320));
+    const value = Math.floor(width) + 'px';
+    if (main.style.getPropertyValue('--shady-board-width') !== value) main.style.setProperty('--shady-board-width', value);
+  };
+  const queueFit = () => { if (!fitFrame) fitFrame = requestAnimationFrame(fitBoard); };
+  addEventListener('resize', queueFit, {passive:true});
+  window.visualViewport?.addEventListener('resize', queueFit, {passive:true});
+  const observer = new ResizeObserver(queueFit);
+  for (const element of [main.querySelector('header'), main.querySelector('.site-nav'), main.querySelector('.top'), document.getElementById('say'), document.getElementById('tools'), document.getElementById('won'), document.getElementById('preferences'), main.querySelector('.site-footer')]) observer.observe(element);
+  new MutationObserver(queueFit).observe(main, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['hidden']});
+  document.fonts?.ready.then(queueFit);
+  fitBoard();
   dispatchEvent(new Event('shady:site-ready'));
   if (!read(instructionsKey)) instructions.showModal();
 })();

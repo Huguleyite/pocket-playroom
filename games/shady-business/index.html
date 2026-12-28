@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shady Business | Pocket Playroom</title>
 <meta name="description" content="Slide the gold block to the star, but anything in a building's shadow is locked. A free browser puzzle game with 120 levels and a new daily puzzle.">
 <link rel="canonical" href="https://pocketplayroom.com/games/shady-business/">
@@ -7,9 +7,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@900&family=DM+Sans:wght@500;700&display=swap">
 <link rel="icon" href="../../favicon.ico" sizes="any">
 <meta property="og:image" content="https://pocketplayroom.com/games/shady-business/cover.png">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=responsive2">
 <script src="../../daily-clock.js"></script>
-<script src="site.js" defer></script>
+<script src="site.js?v=responsive2" defer></script>
 <style>
 :root{color-scheme:dark;--a:#8a55e6;--b:#5a28b4;--c:#3a1684;--ink:#fff;--btn:#fff;--btnk:#4a1f9c;--gold:#ffd23f}
 :root.night{--a:#22326f;--b:#111a42;--c:#0b1130;--btn:#30448f;--btnk:#eaf6ff}
@@ -63,7 +63,7 @@ button.go{background:var(--gold);color:#3a1684}.night button.go{color:#111a42}
 <div id="stage"><canvas id="c" width="1500" height="1320" tabindex="0" role="img" aria-label="Puzzle board. Press Space to choose a piece, then the arrow keys to slide it."></canvas><div id="ban" aria-hidden="true"></div></div>
 <div class="bar" id="won" hidden><button id="again">Play again</button><button id="next" class="go">Next level</button></div>
 <div class="bar" id="tools"><button id="undo">Undo</button><button id="reset">Start over</button><button id="hint">Hint</button></div>
-</div><div class="bar"><button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500V14.500H7.500L12 18.500V5.500L7.500 9.500Z" fill="currentColor"/><path class="w" d="M15.500 9.200A4 4 0 0 1 15.500 14.800M18.200 6.500A8 8 0 0 1 18.200 17.500"/><path class="m" d="M16 9.500L21 14.500M21 9.500L16 14.500"/></svg></button><button id="swap">Swap buildings</button><button id="night" aria-pressed="false">Night Play: Off</button></div>
+</div><div class="bar" id="preferences"><button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500V14.500H7.500L12 18.500V5.500L7.500 9.500Z" fill="currentColor"/><path class="w" d="M15.500 9.200A4 4 0 0 1 15.500 14.800M18.200 6.500A8 8 0 0 1 18.200 17.500"/><path class="m" d="M16 9.500L21 14.500M21 9.500L16 14.500"/></svg></button><button id="swap">Swap buildings</button><button id="night" aria-pressed="false">Night Play: Off</button></div>
 <footer class="site-footer"><p>Progress stays in this browser. <button id="site-privacy" aria-haspopup="dialog">Progress &amp; privacy</button></p><p id="site-completion" role="status" hidden></p></footer>
 </main>
 <dialog id="site-instructions" aria-labelledby="site-instructions-title"><h2 id="site-instructions-title">How to play Shady Business</h2><ul><li>Slide the gold block to the star.</li><li>Buildings cast shadows to the right. A piece in the shade is locked.</li><li>Move the building to free it.</li><li>Use the fewest slides to earn three stars.</li></ul><button id="site-instructions-close">Got it — Play</button></dialog>
