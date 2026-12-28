@@ -8,8 +8,10 @@ body.home-page .home-feature-shady p{font-size:clamp(15px,1.3vw,19px);color:#f2e
 body.home-page .home-feature-shady .home-feature-kicker{color:#ffe783;letter-spacing:1px;font-size:12px}
 body.home-page .home-feature-shady .home-feature-new-badge{background:#ffd23f;color:#331356;border-color:#fff0a4}
 body.home-page .home-feature-shady .home-feature-play{background:linear-gradient(110deg,#ffe27b,#ffc936);color:#35144e;border-color:#fff0b0;box-shadow:0 5px 22px #f6bd2444;font-size:16px;padding:0 20px}
-.shady-card-art{display:block;aspect-ratio:1731/909;overflow:hidden;background:#270548}
-.shady-card-art img{display:block;width:100%;height:100%;object-fit:contain}
+.shady-card-art{display:block;aspect-ratio:1.24/1;overflow:hidden;background:#270548}
+.shady-card-art img{display:block;width:100%;height:100%;object-fit:cover}
+body.home-page .home-pocket-card.shady-card .shady-card-art{aspect-ratio:1.1/1}
+@media(max-width:600px){body.home-page .home-pocket-card.shady-card .shady-card-art{aspect-ratio:1.24/1}}
 @media(min-width:601px) and (max-width:900px){body.home-page .home-feature-shady .home-feature-copy{left:60px;max-width:45%}body.home-page .home-feature-shady h1{font-size:40px}body.home-page .home-feature-shady .home-feature-kicker{font-size:10px}body.home-page .home-feature-shady .home-feature-play{font-size:14px;padding:0 14px}}
 @media(max-width:600px){
 body.home-page .home-feature-shady{height:530px;min-height:530px}
