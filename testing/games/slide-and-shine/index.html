@@ -1258,6 +1258,7 @@
       <form method="dialog"><button autofocus>Let’s play</button></form>
     </div>
   </dialog>
+  <audio id="background-music" src="sustained-pad.mp3" preload="none" loop hidden></audio>
   <canvas id="fx-canvas"></canvas>
 
   <main class="app">
@@ -1393,48 +1394,23 @@
       let audioCtx = null;
       let muted = false;
       let musicEnabled = false;
-      let musicTimer = null;
-      let musicBus = null;
       let soundBus = null;
-      let musicStep = 0;
       let audioUnlocked = false;
+      const backgroundMusic = document.getElementById('background-music');
+      backgroundMusic.volume = 0.3;
 
       function stopMusic() {
-        clearInterval(musicTimer);
-        musicTimer = null;
-        if (musicBus && audioCtx) {
-          musicBus.gain.cancelScheduledValues(audioCtx.currentTime);
-          musicBus.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
-        }
+        backgroundMusic.pause();
       }
 
-      // Original, quiet accompaniment using the game's existing Web Audio engine.
       function updateMusic() {
         if (!musicEnabled || !audioUnlocked || document.hidden) { stopMusic(); return; }
-        ensureAudio();
-        if (!audioCtx || musicTimer) return;
-        if (!musicBus) { musicBus = audioCtx.createGain(); musicBus.connect(audioCtx.destination); }
-        musicBus.gain.cancelScheduledValues(audioCtx.currentTime);
-        musicBus.gain.setTargetAtTime(0.12, audioCtx.currentTime, 0.05);
-        const chords = [[48,55,60,64], [45,52,57,60], [53,57,60,65], [43,50,55,62]];
-        const tick = () => {
-          const chord = chords[Math.floor(musicStep / 8) % chords.length];
-          const note = chord[[0,2,1,3,2,1,3,1][musicStep % 8]] + 12;
-          const osc = audioCtx.createOscillator();
-          const envelope = audioCtx.createGain();
-          const now = audioCtx.currentTime;
-          osc.type = 'sine';
-          osc.frequency.value = 440 * Math.pow(2, (note - 69) / 12);
-          envelope.gain.setValueAtTime(0, now);
-          envelope.gain.linearRampToValueAtTime(0.3, now + 0.025);
-          envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
-          osc.connect(envelope); envelope.connect(musicBus);
-          osc.start(now); osc.stop(now + 0.7);
-          osc.onended = () => { osc.disconnect(); envelope.disconnect(); };
-          musicStep++;
-        };
-        tick();
-        musicTimer = setInterval(tick, 375);
+        if (!backgroundMusic.paused) return;
+        backgroundMusic.play().catch(error => {
+          if (error.name === 'AbortError') return;
+          // A later gesture can retry if the browser blocks autoplay.
+          document.getElementById('live').textContent = 'Music could not start. Toggle Music to try again.';
+        });
       }
       function unlockAudio() {
         audioUnlocked = true;
