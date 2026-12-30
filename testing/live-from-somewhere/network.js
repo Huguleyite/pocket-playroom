@@ -23,7 +23,7 @@
       peer.on('disconnected',()=>{if(opened&&!peer.destroyed)try{peer.reconnect();}catch{}});
     });
   }
-  function saveRoom() { if(room)try{sessionStorage.setItem(snapshotKey,JSON.stringify(room));}catch{} }
+  function saveRoom() { if(room)try{room.savedAt=Date.now();sessionStorage.setItem(snapshotKey,JSON.stringify(room));}catch{} }
   function response(id,body,status=200) { return {id,status,body:clone(body)}; }
   function serve(connection,message) {
     const id=message?.id;
@@ -81,7 +81,18 @@
     E.assert(saved&&saved.code===data.code&&saved.hostToken===data.token,'That host room is no longer available. Create a new room.',401);
     hostPeer=await openPeer(prefix+saved.code);room=saved;
     // Refreshing the TV pauses an active round so performers do not lose their place.
-    if(room.phase>=0&&room.phase<7){room.remaining=Math.max(5,Math.ceil((room.deadline-Date.now())/1000));room.paused=true;room.pausedAt=Date.now();}
+    if(room.phase>=0&&room.phase<7){
+      if(room.paused){
+        // Paused seconds and the original pause instant survive a TV reload.
+        room.remaining=Math.max(0,Number(room.remaining)||0);
+        room.pausedAt=room.pausedAt||room.savedAt||Date.now();
+      }else{
+        // Freeze at the last snapshot, rather than charging performers for downtime.
+        const savedAt=room.savedAt||Date.now();
+        room.remaining=Math.max(0,Math.ceil((room.deadline-savedAt)/1000));
+        room.paused=true;room.pausedAt=savedAt;
+      }
+    }
     E.rooms.set(room.code,room);bindHost(hostPeer);saveRoom();
   }
   async function connect(code) {
@@ -111,7 +122,13 @@
     try{return await connecting;}finally{connecting=null;}
   }
   async function remote(endpoint,data) {
-    const connection=await connect(data.code);
+    let connection;
+    try{connection=await connect(data.code);}catch(error){
+      // During host refresh PeerServer briefly reports a missing peer. Existing
+      // controllers must keep their credentials and retry, rather than rejoin.
+      if(endpoint!=='join'&&error.status===404)throw fail('The TV is reconnecting. Keep this controller open.',503);
+      throw error;
+    }
     return new Promise((resolve,reject)=>{
       const id=++serial;
       const timer=setTimeout(()=>{pending.delete(id);reject(fail('The TV is not responding. Keep its browser tab open.'));},6000);
