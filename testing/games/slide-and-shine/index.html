@@ -1231,6 +1231,11 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
       .anim-steam, .anim-pulse, .anim-twinkle, .anim-wave, .anim-glow, .anim-bob, .anim-sway, .anim-spin, .anim-flicker, .photo-live .photo-img, .photo-live::after { animation: none !important; }
     }
+      html:fullscreen, html.expanded-play { background: var(--bg); overflow-y: auto; }
+    html:fullscreen #pocket-bar, html.expanded-play #pocket-bar { display: none; }
+    html:fullscreen, html.expanded-play { --site-bar: 0px !important; }
+    #fullscreen-btn { flex-shrink: 0; min-width: 40px; font-size: 1.25rem; }
+    .top-actions { display: flex; gap: 6px; align-items: center; }
   </style>
 </head>
 <body data-theme="enamel">
@@ -1264,6 +1269,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button id="fullscreen-btn" class="icon-btn" type="button" aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">⛶</button>
         <button id="options-btn" class="icon-btn" type="button" aria-haspopup="dialog"></button>
       </div>
     </header>
@@ -1346,7 +1352,10 @@
           <button class="seg-btn active" type="button" data-theme-choice="enamel">📌 Enamel Pin</button>
           <button class="seg-btn" type="button" data-theme-choice="neon">⚡ Midnight Neon</button>
         </div></div>
-      <button id="mute-btn" class="action-btn" type="button"></button>
+      <div><h3>Audio</h3><div class="segmented grow">
+        <button id="music-btn" class="action-btn" type="button" aria-pressed="false">♫ Music off</button>
+        <button id="mute-btn" class="action-btn" type="button" aria-pressed="true"></button>
+      </div></div>
       <button id="options-done" class="action-btn primary" type="button">Done</button>
     </div>
   </dialog>
@@ -1383,6 +1392,63 @@
       // ---------- Sound Engine (Web Audio API) ----------
       let audioCtx = null;
       let muted = false;
+      let musicEnabled = false;
+      let musicTimer = null;
+      let musicBus = null;
+      let soundBus = null;
+      let musicStep = 0;
+      let audioUnlocked = false;
+
+      function stopMusic() {
+        clearInterval(musicTimer);
+        musicTimer = null;
+        if (musicBus && audioCtx) {
+          musicBus.gain.cancelScheduledValues(audioCtx.currentTime);
+          musicBus.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
+        }
+      }
+
+      // Original, quiet accompaniment using the game's existing Web Audio engine.
+      function updateMusic() {
+        if (!musicEnabled || !audioUnlocked || document.hidden) { stopMusic(); return; }
+        ensureAudio();
+        if (!audioCtx || musicTimer) return;
+        if (!musicBus) { musicBus = audioCtx.createGain(); musicBus.connect(audioCtx.destination); }
+        musicBus.gain.cancelScheduledValues(audioCtx.currentTime);
+        musicBus.gain.setTargetAtTime(0.12, audioCtx.currentTime, 0.05);
+        const chords = [[48,55,60,64], [45,52,57,60], [53,57,60,65], [43,50,55,62]];
+        const tick = () => {
+          const chord = chords[Math.floor(musicStep / 8) % chords.length];
+          const note = chord[[0,2,1,3,2,1,3,1][musicStep % 8]] + 12;
+          const osc = audioCtx.createOscillator();
+          const envelope = audioCtx.createGain();
+          const now = audioCtx.currentTime;
+          osc.type = 'sine';
+          osc.frequency.value = 440 * Math.pow(2, (note - 69) / 12);
+          envelope.gain.setValueAtTime(0, now);
+          envelope.gain.linearRampToValueAtTime(0.3, now + 0.025);
+          envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+          osc.connect(envelope); envelope.connect(musicBus);
+          osc.start(now); osc.stop(now + 0.7);
+          osc.onended = () => { osc.disconnect(); envelope.disconnect(); };
+          musicStep++;
+        };
+        tick();
+        musicTimer = setInterval(tick, 375);
+      }
+      function unlockAudio() {
+        audioUnlocked = true;
+        ensureAudio();
+        updateMusic();
+      }
+      document.addEventListener('pointerdown', unlockAudio, {once: true});
+      document.addEventListener('keydown', unlockAudio, {once: true});
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { stopMusic(); if (audioCtx) audioCtx.suspend().catch(() => {}); }
+        else if (audioUnlocked) { ensureAudio(); updateMusic(); }
+      });
+      window.addEventListener('pagehide', stopMusic);
+      window.addEventListener('pageshow', () => { if (audioUnlocked) updateMusic(); });
 
       function ensureAudio() {
         if (!audioCtx) {
@@ -1395,7 +1461,7 @@
       }
 
       function playTone(freq, duration = 0.08, type = 'triangle', gainAmt = 0.12, delay = 0) {
-        if (muted) return;
+        if (muted || document.hidden) return;
         ensureAudio();
         if (!audioCtx) return;
         const now = audioCtx.currentTime + delay;
@@ -1407,7 +1473,9 @@
         gain.gain.linearRampToValueAtTime(gainAmt, now + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        if (!soundBus) { soundBus = audioCtx.createGain(); soundBus.connect(audioCtx.destination); }
+        soundBus.gain.value = muted ? 0 : 1;
+        gain.connect(soundBus);
         osc.start(now);
         osc.stop(now + duration + 0.02);
       }
@@ -2055,7 +2123,7 @@
       }
 
       function writeSave() {
-        Object.assign(save, { theme: state.theme, size: state.size, mode: state.mode, muted });
+        Object.assign(save, { theme: state.theme, size: state.size, mode: state.mode, muted, musicEnabled });
         if (state.mode === 'pictures') save.pic = getCurrentPuzzle().id;
         else save.idx = state.puzzleIdx;
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* lasts for this visit */ }
@@ -2842,7 +2910,11 @@
         const label = document.querySelector(`button[data-mode="${state.mode}"]`).textContent;
         optionsBtn.textContent = `${label} ${state.size}×${state.size} ▾`;
         optionsBtn.setAttribute('aria-label', `Options. Now playing ${label}, ${state.size} by ${state.size}`);
-        muteBtn.textContent = muted ? '🔇 Sound is off' : '🔊 Sound is on';
+        muteBtn.textContent = muted ? '🔇 Sounds off' : '🔊 Sounds on';
+        muteBtn.setAttribute('aria-pressed', String(!muted));
+        const musicBtn = document.getElementById('music-btn');
+        musicBtn.textContent = musicEnabled ? '♫ Music on' : '♫ Music off';
+        musicBtn.setAttribute('aria-pressed', String(musicEnabled));
       }
 
       // ---------- Wire Controls ----------
@@ -2966,8 +3038,55 @@
 
       muteBtn.addEventListener('click', () => {
         muted = !muted;
+        if (soundBus) soundBus.gain.value = muted ? 0 : 1;
         syncControls();
         writeSave();
+      });
+
+      document.getElementById('music-btn').addEventListener('click', () => {
+        musicEnabled = !musicEnabled;
+        audioUnlocked = true;
+        updateMusic();
+        syncControls();
+        writeSave();
+      });
+
+      const fullscreenBtn = document.getElementById('fullscreen-btn');
+      const nativeFullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
+      const expanded = () => !!nativeFullscreen() || document.documentElement.classList.contains('expanded-play');
+      function syncFullscreen() {
+        const on = expanded();
+        fullscreenBtn.textContent = on ? '⤢' : '⛶';
+        fullscreenBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
+        fullscreenBtn.title = on ? 'Exit fullscreen' : 'Enter fullscreen';
+        fullscreenBtn.setAttribute('aria-pressed', String(on));
+        window.dispatchEvent(new Event('resize'));
+      }
+      fullscreenBtn.addEventListener('click', async () => {
+        try {
+          if (nativeFullscreen()) {
+            await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen());
+          } else if (expanded()) {
+            document.documentElement.classList.remove('expanded-play');
+          } else {
+            const root = document.documentElement;
+            const request = root.requestFullscreen || root.webkitRequestFullscreen;
+            if (request) await request.call(root);
+            else root.classList.add('expanded-play');
+          }
+        } catch {
+          document.documentElement.classList.add('expanded-play');
+          document.getElementById('live').textContent = 'Expanded view enabled. Browser fullscreen is unavailable here.';
+        }
+        syncFullscreen();
+      });
+      document.addEventListener('fullscreenchange', syncFullscreen);
+      document.addEventListener('webkitfullscreenchange', syncFullscreen);
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && document.documentElement.classList.contains('expanded-play')) {
+          document.documentElement.classList.remove('expanded-play');
+          syncFullscreen();
+        }
       });
 
       // Keyboard controls
@@ -3349,6 +3468,7 @@
       if (save.size === 4) state.size = 4;
       state.mode = ['letters', 'numbers'].includes(save.mode) ? save.mode : 'pictures'; // new players start with pictures
       muted = save.muted === true;
+      musicEnabled = save.musicEnabled === true;
       loadPhotos().then(() => {
         if (state.mode === 'pictures') state.puzzleIdx = pictureIdx(save.pic);
         else if (Number.isInteger(save.idx) && save.idx >= 0) state.puzzleIdx = save.idx;
