@@ -23,6 +23,23 @@ function renderJoin() {
   app.innerHTML = `<main class="phone join">${logo(true)}<div class="eyebrow">YOUR NEWSROOM NEEDS YOU</div><h1>Get on<br>the air.</h1><form id="join"><label>ROOM CODE<input name="code" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="ABCD" value="${esc(preset)}" required pattern="[A-Za-z]{4}"></label><label>YOUR ON-AIR NAME<input name="name" autocomplete="nickname" maxlength="20" placeholder="e.g. Jamie" required></label><button class="red" type="submit">Join the newsroom →</button></form><p class="muted">Use the address shown on the TV. Keep the TV host open. Phones join this room over the internet.</p></main>`;
 }
 function joinAddress(){return location.origin+location.pathname+'?mode=play';}
+const joinQrCache = new Map();
+function joinLink(code) {
+  const url = new URL(joinAddress());
+  url.searchParams.set('room',code);
+  return url.href;
+}
+function joinQr(code) {
+  const target=joinLink(code);
+  if(joinQrCache.has(target))return joinQrCache.get(target);
+  if(!globalThis.LfsQRCode?.create)return '<p class="muted">Use the address and room code beside this panel.</p>';
+  const {modules}=globalThis.LfsQRCode.create(target,{errorCorrectionLevel:'M'});
+  const size=modules.size+8;let pixels='';
+  for(let y=0;y<modules.size;y++)for(let x=0;x<modules.size;x++)if(modules.get(y,x))pixels+=`M${x+4} ${y+4}h1v1h-1z`;
+  const svg=`<a class="join-qr" href="${esc(target)}" aria-label="Join room ${esc(code)} on your phone"><svg role="img" aria-label="Scan to join room ${esc(code)}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="264" height="264" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/><path fill="#000" d="${pixels}"/></svg></a>`;
+  if(joinQrCache.size>=8)joinQrCache.delete(joinQrCache.keys().next().value);
+  joinQrCache.set(target,svg);return svg;
+}
 function header(s) { return `<header>${logo(true)}<div class="room-tag">ROOM <strong>${s.code}</strong></div><div class="clock ${s.seconds < 11 ? 'urgent' : ''}" id="clock">${s.paused ? 'Ⅱ ' : ''}${String(Math.floor(s.seconds / 60)).padStart(2, '0')}:${String(s.seconds % 60).padStart(2, '0')}</div></header>`; }
 function tvCue(s) {
   const c=s.cue||{phones:[],speakers:[]};
@@ -35,7 +52,7 @@ function hostControls(s) {
 function renderHost(s) {
   const cast = s.players.map(p => `<div class="cast-player ${!p.connected ? 'offline' : ''}"><span class="avatar">${esc(p.name.slice(0, 1))}</span><div><strong>${esc(p.name)}</strong><small>${p.role ? roles[p.role] : 'Ready for assignment'}${!p.connected ? ' · reconnecting' : ''}</small></div>${s.phase === 'prep' && p.ready ? '<span class="ready-mark">✓</span>' : ''}</div>`).join('');
   if (s.phase === 'lobby') {
-    app.innerHTML = `<div class="tv">${header(s)}<main class="lobby"><section><div class="eyebrow">THE NEWS IS ABOUT TO GET WEIRD</div><h1>Your newsroom<br>is assembling.</h1><p class="lede">Join on your phone. We’ll make the headlines together.</p><div class="join-panel"><div><small>01 / ON THE TV + PHONES, OPEN</small><strong class="join-url">${esc(joinAddress())}</strong></div><div><small>02 / ENTER ROOM CODE</small><div class="big-code">${s.code}</div></div></div><p class="muted">3–8 players · Speak aloud in the room · Keep this TV tab open</p></section><aside><div class="panel-label">THE NEWS TEAM <span>${s.players.length}/8</span></div><div class="cast">${cast || '<p class="muted empty">Your first correspondent is on the way…</p>'}</div><div class="desk-note">The TV sets the scene.<br>Your phones pull the strings.</div></aside></main>${hostControls(s)}</div>`; return;
+    app.innerHTML = `<div class="tv">${header(s)}<main class="lobby"><section><div class="eyebrow">THE NEWS IS ABOUT TO GET WEIRD</div><h1>Your newsroom<br>is assembling.</h1><p class="lede">Join on your phone. We’ll make the headlines together.</p><div class="join-panel qr-panel"><figure class="scan-join">${joinQr(s.code)}<figcaption>SCAN TO JOIN</figcaption></figure><div class="join-details"><small>OR OPEN ON YOUR PHONE</small><strong class="join-url">${esc(joinAddress())}</strong><small class="room-code-label">ROOM CODE</small><div class="big-code">${s.code}</div><p class="qr-hint">Scanning fills in the room code.<br>Just enter your name and join.</p></div></div><p class="muted">3–8 players · Speak aloud in the room · Keep this TV tab open</p></section><aside><div class="panel-label">THE NEWS TEAM <span>${s.players.length}/8</span></div><div class="cast">${cast || '<p class="muted empty">Your first correspondent is on the way…</p>'}</div><div class="desk-note">The TV sets the scene.<br>Your phones pull the strings.</div></aside></main>${hostControls(s)}</div>`; return;
   }
   if(s.phase==='tutorial') {
     app.innerHTML=`<div class="tv">${header(s)}<main class="broadcast tutorial"><div class="eyebrow">FIRST BROADCAST / NO TIMER YET</div><h1>A quick sound check.<br>Then we’re live.</h1><div class="tutorial-steps"><article><b>1 / SCENE SOUND</b><p>Look at the TV. A new part of the story is starting.</p></article><article><b>2 / PHONE PING</b><p>Read the names on the TV. If yours appears, check your phone.</p></article><article><b>3 / ON AIR</b><p>Speak aloud in the room. Treat every new fact as true.</p></article></div><p class="stage-instruction">${s.players.filter(p=>p.ready).length} / ${s.players.length} phones ready. Sound is optional; all cues also appear on screen.</p><button class="red" data-action="ready">Go live →</button>${tvCue(s)}</main>${hostControls(s)}</div>`;return;
