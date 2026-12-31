@@ -1393,7 +1393,7 @@
       // ---------- Sound Engine (Web Audio API) ----------
       let audioCtx = null;
       let muted = false;
-      let musicEnabled = false;
+      let musicEnabled = true;
       let soundBus = null;
       let audioUnlocked = false;
       const backgroundMusic = document.getElementById('background-music');
@@ -3444,7 +3444,7 @@
       if (save.size === 4) state.size = 4;
       state.mode = ['letters', 'numbers'].includes(save.mode) ? save.mode : 'pictures'; // new players start with pictures
       muted = save.muted === true;
-      musicEnabled = save.musicEnabled === true;
+      musicEnabled = save.musicEnabled !== false;
       loadPhotos().then(() => {
         if (state.mode === 'pictures') state.puzzleIdx = pictureIdx(save.pic);
         else if (Number.isInteger(save.idx) && save.idx >= 0) state.puzzleIdx = save.idx;
