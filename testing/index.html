@@ -36,14 +36,6 @@
     <span class="label">Work in play</span>
     <h1>Pocket Playroom Testing</h1>
     <p class="intro">A little room to try things out. Test games, explore designs, and smooth out the kinks before release.</p>
-    <section class="empty" aria-labelledby="slide-and-shine-title">
-      <p class="preview-meta">Pocket Games · Sliding picture puzzle</p>
-      <img src="/testing/games/slide-and-shine/cover.png" alt="Slide &amp; Shine picture puzzles and enamel pins" width="1200" height="630" style="display:block;width:100%;height:auto;border-radius:12px;margin-bottom:20px">
-      <h2 id="slide-and-shine-title">Slide &amp; Shine <span id="slide-and-shine-completed" hidden>✓ Completed</span></h2>
-      <p>Slide the tiles. Uncover the picture. Keep the pin.</p>
-      <a class="preview-link" href="/testing/games/slide-and-shine/">Play Slide &amp; Shine</a>
-      <p style="margin-top:16px;font-size:13px">Progress and photos stay in your browser. Nothing is uploaded.</p>
-    </section>
     <section class="empty" aria-labelledby="bluff-title">
       <p class="preview-meta">Bluffing trivia · TV host + private phone controllers</p>
       <h2 id="bluff-title">Bluffalo</h2>
@@ -116,12 +108,6 @@
     </section>
   </main>
   <footer class="wrap">Unlisted testing area. Previews may change, reset, or disappear.</footer>
-<script>
-(() => {
-  const update = () => { try { document.getElementById('slide-and-shine-completed').hidden = !JSON.parse(localStorage.getItem('room-for-play:completed:slide-and-shine')); } catch {} };
-  update(); window.addEventListener('pageshow', update); window.addEventListener('storage', update);
-})();
-</script>
 </body>
 </html>
 

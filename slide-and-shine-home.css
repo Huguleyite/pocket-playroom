@@ -1,0 +1,18 @@
+/* Approved Slide & Shine artwork stays visible without cropping. */
+body.home-page .home-feature.slide-shine-feature{height:auto;min-height:0;background:#082c65;padding-bottom:38px}
+body.home-page .slide-shine-feature::after{display:none}
+.slide-shine-feature-image{display:block;width:100%;height:auto;max-height:450px;object-fit:contain;background:#1c5252}
+.slide-shine-feature-copy{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 44px 12px;color:#fff}
+body.home-page .slide-shine-feature h1{font-size:clamp(24px,2.6vw,36px);margin:9px 0;line-height:1.1}
+body.home-page .slide-shine-feature p{max-width:650px;margin:0;font-size:15px;line-height:1.5}
+.slide-shine-feature-copy .home-feature-play{flex-shrink:0;white-space:nowrap}
+body.home-page .slide-shine-feature .home-feature-arrow{top:35%}
+body.home-page .slide-shine-card .card-art{height:auto!important;min-height:0!important;aspect-ratio:1200/630!important;padding:0!important;background:#1c5252}
+.slide-shine-card .card-art img{display:block!important;position:static!important;width:100%!important;height:auto!important;max-width:100%!important;object-fit:contain!important;transform:none!important}
+body.home-page .slide-shine-card .card-body{padding:18px}
+body.home-page .slide-shine-card .card-category{display:block;color:#80deed;font-size:10px;letter-spacing:1px;margin-bottom:8px}
+body.home-page .slide-shine-card .card-body h3{font-size:24px;margin-bottom:10px}
+body.home-page .slide-shine-card .card-body p{font-size:14px;line-height:1.5;margin-bottom:18px}
+body.home-page .slide-shine-card .card-bottom{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:10px;color:#b6cbea}
+body.home-page .slide-shine-card .play-label{display:inline-block;background:#714bd2;border:1px solid #b288fb;border-radius:20px;padding:9px 11px;color:#fff;white-space:nowrap}
+@media(max-width:700px){.slide-shine-feature-copy{flex-wrap:wrap;padding:18px 22px 14px;gap:16px}body.home-page .slide-shine-feature h1{font-size:25px}body.home-page .slide-shine-feature p{font-size:14px}body.home-page .slide-shine-card .card-body{padding:12px}body.home-page .slide-shine-card .card-body h3{font-size:18px}body.home-page .slide-shine-card .card-body p{font-size:12px}body.home-page .slide-shine-card .card-bottom{flex-wrap:wrap}body.home-page .slide-shine-feature .home-feature-arrow{top:22%}}
