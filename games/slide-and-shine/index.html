@@ -9,7 +9,12 @@
   <meta property="og:image" content="https://pocketplayroom.com/games/slide-and-shine/cover.png" />
   <link rel="stylesheet" href="pocket.css" />
   <meta name="description" content="Slide tiles to uncover hidden pictures and collect an enamel pin for each one. Free sliding puzzle for phones, foldables and desktop." />
-  <style>
+  <link rel="stylesheet" href="../../pocket-share.css">
+<link rel="stylesheet" href="../../daily-sharing.css?v=1">
+<script src="../../pocket-challenge.js?v=daily-sliders1"></script>
+<script src="../../pocket-share.js?v=daily-sliders1"></script>
+<script src="../../daily-clock.js"></script>
+<style>
     :root {
       /* Height taken by a site header or sticky ad. The board shrinks to make room. */
       --site-bar: 44px;
@@ -1236,6 +1241,20 @@
     html:fullscreen, html.expanded-play { --site-bar: 0px !important; }
     #fullscreen-btn { flex-shrink: 0; min-width: 40px; font-size: 1.25rem; }
     .top-actions { display: flex; gap: 6px; align-items: center; }
+    /* Give daily navigation and sharing their own space in every layout. */
+    .app {height:auto;min-height:calc(100dvh - var(--site-bar));grid-template:"top" auto "daily" auto "meta" auto "board" auto "controls" auto / minmax(0,1fr)}
+    .app > .daily-round-nav {grid-area:daily}
+    .stage {min-height:var(--board)}
+    .controls {flex-wrap:nowrap;flex-direction:column;align-items:stretch}
+    .controls #daily-sharing {flex:none;width:100%}
+    @media(min-width:600px) and (max-aspect-ratio:23/20) {
+      .app {grid-template:"meta opts" auto "daily daily" auto "board board" auto "controls controls" auto / minmax(0,1fr) auto}
+    }
+    @media(min-aspect-ratio:23/20) {
+      .app {grid-template:"board top" auto "board daily" auto "board meta" auto "board controls" 1fr / var(--board) minmax(0,360px);align-content:start}
+      .top-actions {display:grid;grid-template-columns:44px minmax(0,1fr)}
+      #options-btn {min-width:0;white-space:normal;width:100%}
+    }
   </style>
 </head>
 <body data-theme="enamel">
@@ -1275,6 +1294,7 @@
       </div>
     </header>
 
+    <nav class="daily-round-nav" aria-label="Puzzle edition"><a id="slide-daily-link" href="?daily=1">Daily puzzle</a><a id="slide-free-link" href="./">Free play</a><p id="daily-round-label" role="status"></p></nav>
     <section class="puzzle-meta">
       <div class="puzzle-nav">
         <button id="prev-puzzle" class="nav-arrow" type="button" title="Previous Puzzle">‹</button>
@@ -1331,6 +1351,7 @@
         <p id="photo-error" class="photo-error" role="alert" hidden></p>
       </div>
 
+    <section id="daily-sharing" class="daily-round-share" hidden aria-label="Share daily challenge"></section>
     <p class="tip">Tap any tile in the blank's row or column to push a whole line • Arrow keys also work</p>
     </div>
   </main>
@@ -1390,6 +1411,19 @@
 
   <script>
     (() => {
+      const challenge = PocketChallenge.incoming?.id === 'slide-and-shine' ? PocketChallenge.incoming : null;
+      const dailyMode = !!challenge || new URLSearchParams(location.search).has('daily');
+      // Keep the round date fixed even if midnight passes during play.
+      const dailyDay = challenge?.day || PocketDay.today();
+      const dailyNumber = Math.floor(Date.parse(dailyDay + 'T12:00:00Z') / 864e5);
+      function dailyRandom() {
+        let seed = (dailyNumber ^ 0x534c4944) >>> 0;
+        return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+      }
+      document.getElementById('daily-round-label').textContent = PocketChallenge.invalid || (PocketChallenge.incoming && !challenge)
+        ? 'This challenge link is unavailable. You can still play today’s puzzle.'
+        : dailyMode ? `${challenge ? 'Friend challenge' : 'Daily puzzle'} · ${dailyDay} · 3×3 · ${challenge ? `Beat ${challenge.target} moves. Separate challenge save.` : 'Same picture and starting tiles for everyone. New puzzle at midnight Eastern.'} Peek is allowed.` : '';
+      document.getElementById(dailyMode ? 'slide-daily-link' : 'slide-free-link').setAttribute('aria-current', 'page');
       // ---------- Sound Engine (Web Audio API) ----------
       let audioCtx = null;
       let muted = false;
@@ -2071,6 +2105,10 @@
 
       // Pictures you can play: everything found, the next hidden one on each open board, then photos
       function getPuzzleList() {
+        if (dailyMode) {
+          const [id, title] = BOARDS[0].pics[((dailyNumber % BOARDS[0].pics.length) + BOARDS[0].pics.length) % BOARDS[0].pics.length];
+          return [{id, title, sub: `Daily ${dailyDay} · 3×3 · Peek allowed`}];
+        }
         if (state.mode !== 'pictures') return PUZZLES[state.mode][state.size];
         const list = [];
         BOARDS.filter(isOpen).forEach(b => {
@@ -2086,7 +2124,7 @@
       const SAVE_KEY = 'slideAndShine.v1';
       let save = { best: {}, games: {} };
       try {
-        const raw = JSON.parse(localStorage.getItem(SAVE_KEY));
+        const raw = JSON.parse(PocketChallenge.storage.getItem(SAVE_KEY));
         if (raw && typeof raw === 'object') save = { ...raw, best: raw.best || {}, games: raw.games || {} };
       } catch (e) { /* start fresh */ }
 
@@ -2095,14 +2133,15 @@
 
       function puzzleKey() {
         const p = getCurrentPuzzle();
-        return `${state.mode}-${state.size}-${p.id || p.title}`;
+        return `${dailyMode ? `daily-1-${dailyDay}-` : ""}${state.mode}-${state.size}-${p.id || p.title}`;
       }
 
       function writeSave() {
-        Object.assign(save, { theme: state.theme, size: state.size, mode: state.mode, muted, musicEnabled });
-        if (state.mode === 'pictures') save.pic = getCurrentPuzzle().id;
-        else save.idx = state.puzzleIdx;
-        try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* lasts for this visit */ }
+        Object.assign(save, { theme: state.theme, muted, musicEnabled });
+        if (!dailyMode) Object.assign(save, {size: state.size, mode: state.mode});
+        if (!dailyMode && state.mode === 'pictures') save.pic = getCurrentPuzzle().id;
+        else if (!dailyMode) save.idx = state.puzzleIdx;
+        try { PocketChallenge.storage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* lasts for this visit */ }
       }
 
       function snapshot() {
@@ -2205,7 +2244,7 @@
       }
 
       // Generate guaranteed solvable scramble via random legal walks
-      function createScramble(size) {
+      function createScramble(size, random = Math.random) {
         const total = size * size;
         const arr = Array.from({ length: total }, (_, i) => i);
         let bPos = total - 1;
@@ -2221,13 +2260,13 @@
           if (c > 0) neighbors.push(bPos - 1);
           if (c < size - 1) neighbors.push(bPos + 1);
           const filtered = neighbors.filter(n => n !== lastPos);
-          const pick = filtered[Math.floor(Math.random() * filtered.length)];
+          const pick = filtered[Math.floor(random() * filtered.length)];
           [arr[bPos], arr[pick]] = [arr[pick], arr[bPos]];
           lastPos = bPos;
           bPos = pick;
         }
 
-        if (isSolvedBoard(arr)) return createScramble(size);
+        if (isSolvedBoard(arr)) return createScramble(size, random);
         return arr;
       }
 
@@ -2548,6 +2587,16 @@
       }
 
       function scoreWin() {
+        if (dailyMode) {
+          const stars = state.moves <= 35 ? 3 : state.moves <= 70 ? 2 : 1;
+          state.result = {stars, note: challenge ? PocketChallenge.compare('slide-and-shine', state.moves) : 'Daily complete! Challenge a friend to beat your moves.'};
+          const old = save.best[puzzleKey()];
+          save.best[puzzleKey()] = {stars: Math.max(stars, old?.stars || 0), moves: Math.min(state.moves, old?.moves ?? Infinity), ms: Math.min(state.ms, old?.ms ?? Infinity)};
+          if (!challenge) pocketCompleted();
+          showTitle();
+          document.getElementById('daily-sharing').hidden = false;
+          return;
+        }
         pocketCompleted();
         const [three, two] = STAR_MOVES[state.size];
         const { moves, ms } = state;
@@ -2837,6 +2886,7 @@
       // ---------- Start / Switch Puzzle ----------
       function startPuzzle(keepIndex = true, fresh = false) {
         stopReplay();
+        document.getElementById('daily-sharing').hidden = true;
         if (!keepIndex) state.puzzleIdx = 0;
         const list = getPuzzleList();
         state.puzzleIdx = ((state.puzzleIdx % list.length) + list.length) % list.length;
@@ -2849,7 +2899,7 @@
         if (!fresh && validGame(saved)) {
           loadGame(saved);
         } else {
-          state.tiles = createScramble(state.size);
+          state.tiles = createScramble(state.size, dailyMode ? dailyRandom() : Math.random);
           state.initialBoard = [...state.tiles];
           state.history = [];
           state.moves = 0;
@@ -2874,6 +2924,11 @@
       }
 
       function syncControls() {
+        if (dailyMode) {
+          document.querySelectorAll('button[data-size],button[data-mode],#prev-puzzle,#next-puzzle').forEach(button => { button.disabled = true; });
+          document.querySelectorAll('#win-next-btn,#boards-btn,#photo-btn').forEach(button => { button.hidden = true; });
+          document.getElementById('shuffle-btn').setAttribute('aria-label','Restart the same daily puzzle');
+        }
         body.dataset.theme = state.theme;
         body.dataset.mode = state.mode;
         [['theme-choice', state.theme], ['size', state.size], ['mode', state.mode]].forEach(([name, value]) => {
@@ -3007,7 +3062,7 @@
       peekBtn.addEventListener('click', () => setPeek(!peekPinned));
 
       // Test Win is a developer preview: add ?test to the address to show it
-      if (new URLSearchParams(location.search).has('test')) {
+      if (!dailyMode && new URLSearchParams(location.search).has('test')) {
         document.getElementById('demo-btn').hidden = false;
         document.getElementById('actions-row').classList.add('with-test');
       }
@@ -3445,8 +3500,13 @@
       state.mode = ['letters', 'numbers'].includes(save.mode) ? save.mode : 'pictures'; // new players start with pictures
       muted = save.muted === true;
       musicEnabled = save.musicEnabled !== false;
+      PocketShare.install({id:'slide-and-shine', title:'Slide & Shine Daily', container:'#daily-sharing',
+        result: () => `Slide & Shine Daily · ${dailyDay}\n${state.moves} moves · Peek allowed`,
+        challenge: () => dailyMode && state.result ? {day:dailyDay, mode:'daily', value:state.moves} : null});
+      if (dailyMode) { state.mode = 'pictures'; state.size = 3; state.puzzleIdx = 0; }
       loadPhotos().then(() => {
-        if (state.mode === 'pictures') state.puzzleIdx = pictureIdx(save.pic);
+        if (dailyMode) state.puzzleIdx = 0;
+        else if (state.mode === 'pictures') state.puzzleIdx = pictureIdx(save.pic);
         else if (Number.isInteger(save.idx) && save.idx >= 0) state.puzzleIdx = save.idx;
         startPuzzle(true);
       });

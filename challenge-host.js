@@ -3,6 +3,8 @@
   let version=0;
   titles['tilt-and-tumble']='Cascade Club';
   titles['daily-stars']='Daily Stars';
+  titles['slide-and-shine']='Slide & Shine';
+  titles['shady-business']='Shady Business';
   const clock=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
   window.PocketChallengeHost={render(){
     const n=++version;

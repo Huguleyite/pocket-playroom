@@ -10,6 +10,10 @@
 <link rel="stylesheet" href="site.css?v=responsive2">
 <script src="../../daily-clock.js"></script>
 <script src="site.js?v=responsive2" defer></script>
+<link rel="stylesheet" href="../../pocket-share.css">
+<link rel="stylesheet" href="../../daily-sharing.css?v=1">
+<script src="../../pocket-challenge.js?v=daily-sliders1"></script>
+<script src="../../pocket-share.js?v=daily-sliders1"></script>
 <style>
 :root{color-scheme:dark;--a:#8a55e6;--b:#5a28b4;--c:#3a1684;--ink:#fff;--btn:#fff;--btnk:#4a1f9c;--gold:#ffd23f}
 :root.night{--a:#22326f;--b:#111a42;--c:#0b1130;--btn:#30448f;--btnk:#eaf6ff}
@@ -59,10 +63,10 @@ button.go{background:var(--gold);color:#3a1684}.night button.go{color:#111a42}
 <header><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="11" fill="#ffc24a"/><g stroke="#ffc24a" stroke-width="3.500" stroke-linecap="round"><path d="M24 4V8M24 40V44M4 24H8M40 24H44M10 10L13 13M35 35L38 38M10 38L13 35M35 13L38 10"/></g></svg><h1>Shady Business</h1></header>
 <section id="map" hidden aria-label="Level map"><div id="day"><div><b id="dayT"></b><p id="dayS"></p></div><button id="dayGo" class="go">Play</button></div><p id="tally"></p><div id="city"></div><button id="resume" class="go">Keep playing</button></section>
 <div id="play" style="display:contents"><div class="top"><button id="tomap">Map</button><b id="lv"></b><span id="cnt"></span></div>
-<p id="say" role="status"></p>
+<div class="daily-round-nav"><p id="daily-round-label" role="status"></p></div><p id="say" role="status"></p>
 <div id="stage"><canvas id="c" width="1500" height="1320" tabindex="0" role="img" aria-label="Puzzle board. Press Space to choose a piece, then the arrow keys to slide it."></canvas><div id="ban" aria-hidden="true"></div></div>
 <div class="bar" id="won" hidden><button id="again">Play again</button><button id="next" class="go">Next level</button></div>
-<div class="bar" id="tools"><button id="undo">Undo</button><button id="reset">Start over</button><button id="hint">Hint</button></div>
+<section id="daily-sharing" class="daily-round-share" hidden aria-label="Share daily challenge"></section><div class="bar" id="tools"><button id="undo">Undo</button><button id="reset">Start over</button><button id="hint">Hint</button></div>
 </div><div class="bar" id="preferences"><button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500V14.500H7.500L12 18.500V5.500L7.500 9.500Z" fill="currentColor"/><path class="w" d="M15.500 9.200A4 4 0 0 1 15.500 14.800M18.200 6.500A8 8 0 0 1 18.200 17.500"/><path class="m" d="M16 9.500L21 14.500M21 9.500L16 14.500"/></svg></button><button id="swap">Swap buildings</button><button id="night" aria-pressed="false">Night Play: Off</button></div>
 <footer class="site-footer"><p>Progress stays in this browser. <button id="site-privacy" aria-haspopup="dialog">Progress &amp; privacy</button></p><p id="site-completion" role="status" hidden></p></footer>
 </main>
@@ -74,6 +78,7 @@ const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),N=4,U=312.
 // Rules. H = how many squares to its right a building shades. A shaded piece is locked, unless its square is lit.
 const H={s:1,t:2,l:3,m:2},MARKS=['cityhall','museum','station','observatory'],LV=SHADY_CHAPTERS.flatMap(c=>c.levels),SAVE='shady-progress';
 let lv=0,L=LV[0],prog={},hinted=false,tip=null,drop=0;try{prog=JSON.parse(localStorage.getItem(SAVE))||{}}catch{}
+const challenge=PocketChallenge.incoming?.id==='shady-business'?PocketChallenge.incoming:null;
 // Daily puzzle: use Pocket Playroom's Eastern calendar date.
 const dayNo=()=>{const [year,month,date]=PocketDay.today().split('-').map(Number);return Date.UTC(year,month-1,date)/864e5};
 const DAY0=Date.UTC(2026,11,21)/864e5; // a Monday
@@ -135,16 +140,17 @@ function frame(t){raf=0;let busy=false;
     const arrow=()=>{x.beginPath();x.moveTo(a,b);x.lineTo(u-Math.cos(n)*50,v-Math.sin(n)*50);x.stroke();x.beginPath();x.moveTo(u,v);x.lineTo(u-Math.cos(n-.5)*(74+z),v-Math.sin(n-.5)*(74+z));x.lineTo(u-Math.cos(n+.5)*(74+z),v-Math.sin(n+.5)*(74+z));x.closePath();x.stroke();x.fill()};
     x.lineWidth=40;arrow();x.strokeStyle='#39f0ff';x.lineWidth=20;arrow();if(!still)busy=true}
   if(busy)kick()}
-const kick=()=>{if(!raf&&I['board-night'])raf=requestAnimationFrame(frame)};
+let artworkReady=false;
+const kick=()=>{if(!raf&&artworkReady)raf=requestAnimationFrame(frame)};
 function move(k,a,n){const was=s.map(p=>[...p]);past.push(was);tip=null;s[k][a+1]+=n;const p=s[k];won=solved();play('land',isB(k)?'T':p[0]);if(won){winT=performance.now();party();finish()}else{if(L.lit?.includes(p[1]*N+p[2]))play('sunny');else shadeSound(was,s);const p0=p[0]==='G'&&!L.stars.includes(p[1]*N+p[2])&&markOf(k)>=0;say(p0?"The gold is stuck in a landmark's shade. Undo to get it back.":ask())}count();kick()}
 function finish(){const n=past.length,v=rate(n);
-  if(day!==null){if(!(streak.last>=day)){streak.run=streak.last===day-1?(streak.run||0)+1:1;streak.last=day;streak.stars=0}
+  if(day!==null&&!challenge){if(!(streak.last>=day)){streak.run=streak.last===day-1?(streak.run||0)+1:1;streak.last=day;streak.stars=0}
     if(streak.last===day)streak.stars=Math.max(streak.stars||0,v);streak.top=Math.max(streak.top||0,streak.run);try{localStorage.setItem('shady-daily',JSON.stringify(streak))}catch{}}
-  else{const old=prog[lv]||{};prog[lv]={stars:Math.max(v,old.stars||0),slides:Math.min(n,old.slides||99)};save()}
+  else if(day===null){const old=prog[lv]||{};prog[lv]={stars:Math.max(v,old.stars||0),slides:Math.min(n,old.slides||99)};save()}
   $('say').innerHTML='<span><span class="st">'+starRow(v)+'</span>'+(n<=L.best?`${n} slides. That is the fewest possible!`:`${n} slides. It can be done in ${L.best}.`)+(day===null&&hinted&&n<=L.best?' No hints next time for 3 stars.':'')+'</span>';
   [...$('say').querySelectorAll('.on')].forEach((e,i)=>e.style.animationDelay=.5+i*.22+'s');
-  if(day!==null)$('say').querySelector('span').append(` Streak: ${streak.run} day${streak.run===1?'':'s'}.`);
-  $('next').textContent=day!==null?'Back to the map':lv+1===LV.length?'See your city':lv+1===chOf(lv).to?'Next: '+CH[CH.indexOf(chOf(lv))+1].name:'Next level';$('won').hidden=false;$('tools').hidden=true;window.ShadySite?.complete({day,level:lv,stars:v,slides:n,streak:day!==null?streak.run:0})}
+  if(day!==null&&!challenge)$('say').querySelector('span').append(` Streak: ${streak.run} day${streak.run===1?'':'s'}.`);
+  $('next').textContent=day!==null?'Back to the map':lv+1===LV.length?'See your city':lv+1===chOf(lv).to?'Next: '+CH[CH.indexOf(chOf(lv))+1].name:'Next level';$('won').hidden=false;$('tools').hidden=true;$('daily-sharing').hidden=day===null;if(!challenge)window.ShadySite?.complete({day,level:lv,stars:v,slides:n,streak:day!==null?streak.run:0})}
 const starRow=v=>[1,2,3].map(i=>`<svg class="star${i<=v?' on':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.800L15 8.600L22.400 9.300L16.800 14.200L18.500 21.500L12 17.600L5.500 21.500L7.200 14.200L1.600 9.300L9 8.600Z"/></svg>`).join('');
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(prog))}catch{}};
 const count=()=>{$('lv').textContent=day!==null?'Daily puzzle':'Level '+(lv+1);$('cnt').textContent=past.length+(past.length===1?' slide':' slides')};
@@ -228,11 +234,11 @@ cv.onpointerup=end;cv.onpointercancel=end;
 cv.onkeydown=e=>{if(e.key===' '){e.preventDefault();sel=(sel+1)%s.length;say(`${{G:'Gold block',c:'White piece',m:'Landmark'}[s[sel][0]]||'Building'} chosen, row ${s[sel][1]+1}, column ${s[sel][2]+1}${by(sel)>=0?', in the shade':''}.`)}
   const d={ArrowUp:[0,0],ArrowDown:[0,1],ArrowLeft:[1,0],ArrowRight:[1,1]}[e.key];if(!d||won)return;e.preventDefault();if(s[sel][0]==='m'||by(sel)>=0)return no(sel);const r=range(sel,d[0])[d[1]];if(r)move(sel,d[0],Math.sign(r))};
 $('undo').onclick=()=>{if(past.length){s=past.pop();won=false;tip=null;stopParty();play('undo');say(ask());count();kick()}else say('Nothing to undo yet. '+ASK)};
-const fresh=()=>{s=parse(L);past=[];won=false;tip=null;goldN=0;stopParty();$('won').hidden=true;$('tools').hidden=false;say(L.tip||ask());count();kick()};
+const fresh=()=>{$('daily-sharing').hidden=true;s=parse(L);past=[];won=false;tip=null;goldN=0;stopParty();$('won').hidden=true;$('tools').hidden=false;say(L.tip||ask());count();kick()};
 $('reset').onclick=$('again').onclick=()=>{fresh();hinted=false;play('reset')};
 const open=n=>{day=null;lv=n;try{localStorage.setItem('shady-at',n)}catch{}L=LV[n];begin()};
 const openDaily=()=>{day=dayNo();L=dailyOf(day);begin()};
-const begin=()=>{window.ShadySite?.begin();s=parse(L);thin=[];pos=s.map(p=>[p[1],p[2]]);dark=s.map((_,k)=>+(by(k)>=0));sel=s.findIndex(p=>p[0]==='G');hinted=false;g=null;drop=still?0:performance.now();$('map').hidden=true;$('play').hidden=$('swap').hidden=false;fresh();scrollTo(0,0)};
+const begin=()=>{$('daily-round-label').textContent=day!==null?`${challenge?'Friend challenge':'Daily puzzle'} · ${new Date(day*864e5).toISOString().slice(0,10)} · ${challenge?`Beat ${challenge.target} moves. Separate challenge result.`:'Same board for everyone.'} Hints allowed.`:PocketChallenge.invalid?'This challenge link is unavailable. Play today’s daily from the map.':'';window.ShadySite?.begin();s=parse(L);thin=[];pos=s.map(p=>[p[1],p[2]]);dark=s.map((_,k)=>+(by(k)>=0));sel=s.findIndex(p=>p[0]==='G');hinted=false;g=null;drop=still?0:performance.now();$('map').hidden=true;$('play').hidden=$('swap').hidden=false;fresh();scrollTo(0,0)};
 const CH=[];SHADY_CHAPTERS.reduce((a,c)=>(CH.push({name:c.name,from:a,to:a+c.levels.length}),a+c.levels.length),0);
 const chOf=i=>CH.find(c=>i<c.to);
 const upTo=(c=chOf(lv))=>{for(let i=c.from;i<c.to;i++)if(!prog[i])return i;return c.to};
@@ -258,9 +264,12 @@ $('night').onclick=()=>{night=!night;play('night');try{localStorage.setItem('sha
 const sndUI=()=>$('snd').setAttribute('aria-pressed',!quiet);
 $('snd').onclick=()=>{quiet=!quiet;try{localStorage.setItem('shady-quiet',quiet?1:0)}catch{}if(quiet){glide(0);if(out)out.gain.value=0}else{wake();if(out)out.gain.value=.8;play('swap')}sndUI()};sndUI();
 try{lv=Math.min(LV.length-1,+localStorage.getItem('shady-at')||0)}catch{}
-open(goOn());
+PocketShare.install({id:'shady-business',title:'Shady Business Daily',container:'#daily-sharing',
+  result:()=>`Shady Business Daily · ${new Date(day*864e5).toISOString().slice(0,10)}\n${past.length} moves · Hints allowed${hinted?' (used)':''}`,
+  challenge:()=>day!==null&&won?{day:new Date(day*864e5).toISOString().slice(0,10),mode:'daily',value:past.length}:null});
+if(challenge||new URLSearchParams(location.search).has('daily'))openDaily();else open(goOn());
 mode();
 addEventListener('shady:site-ready',()=>window.ShadySite.connectNight(value=>{night=value;try{localStorage.setItem('shady-night',night?1:0)}catch{}mode()},night),{once:true});
-Promise.all(['board-day','board-night','shadow-day','shadow-night','gold','piece','star','light','diner','tower',...MARKS,...SETS.flat()].map(load)).then(kick,()=>say('The artwork did not load. Please reload the page.'));
+Promise.all(['board-day','board-night','shadow-day','shadow-night','gold','piece','star','light','diner','tower',...MARKS,...SETS.flat()].map(load)).then(()=>{artworkReady=true;kick()},()=>say('The artwork did not load. Please reload the page.'));
 }
 </script></body></html>

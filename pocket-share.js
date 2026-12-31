@@ -84,7 +84,7 @@
     }
     // Observe the game's result container, not this group, to avoid feedback loops.
     const observer=new MutationObserver(records=>{if(records.some(r=>!group.contains(r.target)))updateChallenge();});
-    observer.observe(host,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['open']});
+    observer.observe(host,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['open','hidden']});
     updateChallenge();
     if (host.tagName === 'DIALOG') {
       new MutationObserver(reset).observe(host, {attributes:true, attributeFilter:['open']});

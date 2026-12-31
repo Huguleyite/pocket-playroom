@@ -1,7 +1,7 @@
 /* Versioned round identities. No changes to the browser clock or native storage API. */
 (() => {
   'use strict';
-  const VERSION = '1', ids = ['weave','tide','shift','lock','deli','binario','futoshiki','signal','draw','draw-scorecard','daily-stars','tilt-and-tumble'];
+  const VERSION = '1', ids = ['weave','tide','shift','lock','deli','binario','futoshiki','signal','draw','draw-scorecard','daily-stars','tilt-and-tumble','slide-and-shine','shady-business'];
   const raw = new URLSearchParams(location.search).get('challenge');
   let incoming = null, invalid = false, roundSeed = crypto.getRandomValues(new Uint32Array(1))[0], rng, randomCount=0;
   function decode(value) {
@@ -16,6 +16,8 @@
     if(c.variant!==undefined && (c.id!=='binario'||!['balanced-v1','balanced-v2','wired-v3'].includes(c.variant)))throw Error('Invalid puzzle edition');
     if(c.id==='daily-stars'&&(c.edition!=='stars-1'||!Number.isSafeInteger(c.hints)||c.hints<0||c.hints>1000000))throw Error('Invalid Stars challenge');
     if(c.id==='tilt-and-tumble' && c.edition!=='cascade-1')throw Error('Invalid Cascade Club challenge');
+    const editions={'slide-and-shine':'slide-daily-1','shady-business':'shady-daily-1'};
+    if(editions[c.id] && (c.edition!==editions[c.id] || c.day<'2026-12-21' || c.day>'2099-12-31'))throw Error('Invalid daily edition');
     return c;
   }
   if (raw) { try { incoming=decode(raw); } catch { invalid=true; } }
@@ -43,6 +45,8 @@
   function link(id,data) {
     const c={v:VERSION,id,day:data.day||incoming?.day||localDay(),seed:roundSeed,mode:data.mode||'daily',target:data.value,...(data.variant?{variant:data.variant}:{}),...(id==='daily-stars'?{edition:'stars-1',hints:data.hints||0}:{})};
     if(id==='tilt-and-tumble')c.edition='cascade-1';
+    if(id==='slide-and-shine')c.edition='slide-daily-1';
+    if(id==='shady-business')c.edition='shady-daily-1';
     decode(encode(c));
     const url=new URL('../../index.html',location.href);
     url.search='';url.hash=`challenge/${encode(c)}`;
@@ -54,7 +58,7 @@
     return (metric(id).lower ? value<incoming.target : value>incoming.target) ? 'You beat the challenge!' : 'Challenge complete.';
   }
   function banner() {
-    if (!incoming || incoming.id==='tilt-and-tumble' || incoming.id==='daily-stars') return;
+    if (!incoming || ['tilt-and-tumble','daily-stars','slide-and-shine','shady-business'].includes(incoming.id)) return;
     const box=document.createElement('section');box.className='pocket-challenge-banner';
     const h=document.createElement('strong');h.textContent=`Beat ${incoming.target} ${metric(incoming.id).unit}`;
     const p=document.createElement('p');p.textContent=`${incoming.day} · ${incoming.mode} · Separate challenge save`;
