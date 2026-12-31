@@ -1,0 +1,97 @@
+{
+  "source": "Family Game Night Suite.wav",
+  "sourceSeconds": 158.8,
+  "sourceSha256": "2495bb59bfc17486ab0869d6e8bfc923e2badbe2755503243fd8961a6b136dcb",
+  "finalScoresSourceStart": 8,
+  "finalScoresPlaybackOffset": 6.8,
+  "clips": [
+    {
+      "id": "setup",
+      "sourceStart": 0,
+      "sourceEnd": 24,
+      "crossfadeSeconds": 0.7,
+      "loop": true,
+      "duration": 23.3,
+      "peakDbFS": -4.57,
+      "rmsDbFS": -20.89,
+      "mp3Bytes": 507356
+    },
+    {
+      "id": "writing",
+      "sourceStart": 8,
+      "sourceEnd": 28,
+      "crossfadeSeconds": 0.8,
+      "loop": true,
+      "duration": 19.2,
+      "peakDbFS": -6.59,
+      "rmsDbFS": -20.98,
+      "mp3Bytes": 426524
+    },
+    {
+      "id": "voting",
+      "sourceStart": 28,
+      "sourceEnd": 48,
+      "crossfadeSeconds": 0.7,
+      "loop": true,
+      "duration": 19.3,
+      "peakDbFS": -5.79,
+      "rmsDbFS": -20.08,
+      "mp3Bytes": 446540
+    },
+    {
+      "id": "reveals",
+      "sourceStart": 48,
+      "sourceEnd": 64,
+      "crossfadeSeconds": 0.7,
+      "loop": true,
+      "duration": 15.3,
+      "peakDbFS": -6.27,
+      "rmsDbFS": -21.34,
+      "mp3Bytes": 348092
+    },
+    {
+      "id": "round-results",
+      "sourceStart": 84,
+      "sourceEnd": 108,
+      "crossfadeSeconds": 1.0,
+      "loop": true,
+      "duration": 23.0,
+      "peakDbFS": -4.91,
+      "rmsDbFS": -20.53,
+      "mp3Bytes": 521252
+    },
+    {
+      "id": "round-start",
+      "sourceStart": 64,
+      "sourceEnd": 67,
+      "crossfadeSeconds": 0,
+      "loop": false,
+      "duration": 3.0,
+      "peakDbFS": -6.89,
+      "rmsDbFS": -20.41,
+      "mp3Bytes": 67820
+    },
+    {
+      "id": "truth-reveal",
+      "sourceStart": 108,
+      "sourceEnd": 111,
+      "crossfadeSeconds": 0,
+      "loop": false,
+      "duration": 3.0,
+      "peakDbFS": -8.24,
+      "rmsDbFS": -21.18,
+      "mp3Bytes": 68348
+    },
+    {
+      "id": "full-suite",
+      "sourceStart": 0,
+      "sourceEnd": 158.8,
+      "crossfadeSeconds": 1.2,
+      "loop": true,
+      "duration": 157.6,
+      "peakDbFS": -5.23,
+      "rmsDbFS": -20.21,
+      "mp3Bytes": 3534668
+    }
+  ]
+}
