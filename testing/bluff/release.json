@@ -1,8 +1,1 @@
-{
-  "name": "Bluffalo",
-  "release": "family-suite-icons-auto-rounds",
-  "bundle": "index-BsywiR00.js",
-  "tests": 43,
-  "musicClips": 8,
-  "finalScoreSourceStartSeconds": 8
-}
+{"name":"Bluffalo","release":"screens-sound-rounds-20270101","bundle":"index-C3SGXTbp.js","tests":46,"musicClips":8,"rounds":[3,5,7],"defaultRounds":5}
