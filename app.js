@@ -59,6 +59,7 @@
     {id:'aetheria',name:'Aetheria: Patchwork Realm',category:'Tactical puzzle adventure',line:'Shape the realm. Lead your heroes home.',image:'assets/aetheria/board-concept.png',href:'#big-screen/aetheria',status:'In development'}
   ];
   const quizCatalog=[
+    {id:'human-or-clanker',name:'Human or Clanker?',line:'Can you spot the AI-made image? Test your eye for the tiny tells.',image:'assets/home/quiz-human-or-clanker.svg',href:'discover/human-or-clanker/'},
     {name:'Do You Know Your Sign?',line:'A playful personality quiz about your sign and tendencies.',image:'assets/home/quiz-zodiac-fast.webp',href:'discover/your-sign/'},
     {name:'What Internet Trend Era Are You Stuck In?',line:'Find the internet era living rent-free in your head.',image:'assets/home/quiz-internet-era-fast.webp',href:'discover/internet-era/'},
     {id:'rainbow-color',name:'What Color of the Rainbow Are You?',line:'Discover your lead shade, your edge blend, and your full spectrum.',image:'assets/home/quiz-rainbow.svg',featureImage:'assets/home/rainbow-quiz-hero-fast.webp',featureLine:'10 instinctive answers. Seven archetypes. Discover your unique color blend.',addedOn:'2026-12-19',href:'discover/rainbow-color/'}

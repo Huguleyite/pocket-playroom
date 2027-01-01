@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+<rect width="640" height="400" fill="#07090f"/>
+<path d="M0 0H340L240 400H0Z" fill="#123d3c"/>
+<path d="M640 0H340L240 400H640Z" fill="#432333"/>
+<g fill="none" stroke="#23e6c8" stroke-width="12"><circle cx="177" cy="157" r="44"/><path d="M100 285v-18a77 77 0 0 1 154 0v18"/></g>
+<g fill="none" stroke="#ff4d6d" stroke-width="12"><rect x="392" y="117" width="133" height="108" rx="24"/><path d="M458 117V87m-40 108h80m-106-36h-19m152 0h19"/></g>
+<g fill="#ff4d6d"><circle cx="432" cy="157" r="10"/><circle cx="484" cy="157" r="10"/><circle cx="458" cy="81" r="9"/></g>
+<text x="320" y="350" text-anchor="middle" fill="#f5f7fc" font-family="Arial,sans-serif" font-size="35" font-weight="700">HUMAN OR CLANKER?</text>
+</svg>
